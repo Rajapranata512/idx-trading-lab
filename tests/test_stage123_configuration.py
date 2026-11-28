@@ -59,6 +59,16 @@ def test_daily_workflow_preflights_eod_reconciliation_secret():
     assert "EODHD_API_TOKEN: ${{ secrets.EODHD_API_TOKEN }}" in workflow
 
 
+def test_daily_workflow_keeps_yahoo_refresh_running_when_eod_reconciliation_is_unavailable():
+    workflow = Path(".github/workflows/daily-run.yml").read_text(encoding="utf-8")
+
+    step_start = workflow.index("- name: Verify EOD reconciliation configuration")
+    step_end = workflow.index("- name: Run Daily Pipeline", step_start)
+    preflight_step = workflow[step_start:step_end]
+
+    assert "continue-on-error: true" in preflight_step
+
+
 def test_daily_workflow_never_publishes_stale_generated_artifacts():
     workflow = Path(".github/workflows/daily-run.yml").read_text(encoding="utf-8")
 
