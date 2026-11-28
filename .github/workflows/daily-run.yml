@@ -83,7 +83,8 @@ jobs:
 
     - name: Export Static UI Data
       env:
-      run: |            
+        PYTHONPATH: .
+      run: |
         python scripts/export_static_web.py
 
     - name: Commit and Push Results
