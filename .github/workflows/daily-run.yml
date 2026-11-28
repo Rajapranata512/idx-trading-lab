@@ -52,6 +52,9 @@ jobs:
         pip install -r requirements.txt
 
     - name: Verify EOD reconciliation configuration
+      # EODHD is a deferred research reconciliation source. Its quota or
+      # entitlement must not stop the approved Yahoo daily refresh.
+      continue-on-error: true
       env:
         EODHD_API_TOKEN: ${{ secrets.EODHD_API_TOKEN }}
       run: |
@@ -80,8 +83,7 @@ jobs:
 
     - name: Export Static UI Data
       env:
-        PYTHONPATH: .
-      run: |
+            
         python scripts/export_static_web.py
 
     - name: Commit and Push Results
