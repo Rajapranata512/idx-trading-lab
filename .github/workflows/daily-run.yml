@@ -102,32 +102,33 @@ jobs:
       if: ${{ env.DATABRICKS_HOST != '' && env.DATABRICKS_TOKEN != '' }}
       run: |
         set -euo pipefail
-        databricks_fs_base="dbfs:/Volumes/workspace/idx_trading_lab"
-        databricks fs cp data/raw/prices_daily.csv "${databricks_fs_base}_bronze/inputs/prices_daily.csv" --overwrite
-        databricks fs cp data/processed/features.parquet "${databricks_fs_base}_gold/inputs/features.parquet" --overwrite
+        volume_base="/Volumes/workspace/idx_trading_lab"
+        dbfs_base="dbfs:${volume_base}"
+        databricks fs cp data/raw/prices_daily.csv "${dbfs_base}_bronze/inputs/prices_daily.csv" --overwrite
+        databricks fs cp data/processed/features.parquet "${dbfs_base}_gold/inputs/features.parquet" --overwrite
 
         databricks bundle validate -t development \
-          --var="daily_prices_source=${databricks_fs_base}_bronze/inputs/prices_daily.csv" \
-          --var="feature_snapshot_source=${databricks_fs_base}_gold/inputs/features.parquet" \
-          --var="bronze_stage_output=${databricks_fs_base}_monitoring/runs/bronze_stage.json" \
-          --var="parity_output=${databricks_fs_base}_monitoring/runs/parity.json" \
-          --var="manifest_output=${databricks_fs_base}_monitoring/manifests/research_run.json"
+          --var="daily_prices_source=${volume_base}_bronze/inputs/prices_daily.csv" \
+          --var="feature_snapshot_source=${volume_base}_gold/inputs/features.parquet" \
+          --var="bronze_stage_output=${volume_base}_monitoring/runs/bronze_stage.json" \
+          --var="parity_output=${volume_base}_monitoring/runs/parity.json" \
+          --var="manifest_output=${volume_base}_monitoring/manifests/research_run.json"
         databricks bundle deploy -t development \
-          --var="daily_prices_source=${databricks_fs_base}_bronze/inputs/prices_daily.csv" \
-          --var="feature_snapshot_source=${databricks_fs_base}_gold/inputs/features.parquet" \
-          --var="bronze_stage_output=${databricks_fs_base}_monitoring/runs/bronze_stage.json" \
-          --var="parity_output=${databricks_fs_base}_monitoring/runs/parity.json" \
-          --var="manifest_output=${databricks_fs_base}_monitoring/manifests/research_run.json"
+          --var="daily_prices_source=${volume_base}_bronze/inputs/prices_daily.csv" \
+          --var="feature_snapshot_source=${volume_base}_gold/inputs/features.parquet" \
+          --var="bronze_stage_output=${volume_base}_monitoring/runs/bronze_stage.json" \
+          --var="parity_output=${volume_base}_monitoring/runs/parity.json" \
+          --var="manifest_output=${volume_base}_monitoring/manifests/research_run.json"
         databricks bundle run idx_research_foundation -t development \
-          --var="daily_prices_source=${databricks_fs_base}_bronze/inputs/prices_daily.csv" \
-          --var="feature_snapshot_source=${databricks_fs_base}_gold/inputs/features.parquet" \
-          --var="bronze_stage_output=${databricks_fs_base}_monitoring/runs/bronze_stage.json" \
-          --var="parity_output=${databricks_fs_base}_monitoring/runs/parity.json" \
-          --var="manifest_output=${databricks_fs_base}_monitoring/manifests/research_run.json"
+          --var="daily_prices_source=${volume_base}_bronze/inputs/prices_daily.csv" \
+          --var="feature_snapshot_source=${volume_base}_gold/inputs/features.parquet" \
+          --var="bronze_stage_output=${volume_base}_monitoring/runs/bronze_stage.json" \
+          --var="parity_output=${volume_base}_monitoring/runs/parity.json" \
+          --var="manifest_output=${volume_base}_monitoring/manifests/research_run.json"
 
         mkdir -p reports
-        databricks fs cp "${databricks_fs_base}_monitoring/manifests/research_run.json" reports/databricks_run_manifest.json --overwrite
-        databricks fs cp "${databricks_fs_base}_monitoring/runs/parity.json" reports/databricks_parity_report.json --overwrite
+        databricks fs cp "${dbfs_base}_monitoring/manifests/research_run.json" reports/databricks_run_manifest.json --overwrite
+        databricks fs cp "${dbfs_base}_monitoring/runs/parity.json" reports/databricks_parity_report.json --overwrite
         python - <<'PY'
         import json
         from pathlib import Path

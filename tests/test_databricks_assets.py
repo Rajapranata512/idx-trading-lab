@@ -98,6 +98,8 @@ def test_ci_has_guarded_databricks_publish_after_local_validation():
     assert "Publish validated snapshot to Databricks" in workflow
     assert "databricks/setup-cli@main" in workflow
     assert "databricks fs cp data/raw/prices_daily.csv" in workflow
+    assert 'volume_base="/Volumes/workspace/idx_trading_lab"' in workflow
+    assert 'dbfs_base="dbfs:${volume_base}"' in workflow
     assert "databricks bundle deploy" in workflow
     assert "EXECUTION_DISABLED" in workflow
 
