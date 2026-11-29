@@ -1,6 +1,6 @@
 # PRD - IDX Trading Lab
 
-Revision: 2026-09-08
+Revision: 2026-11-29
 
 Owner: Project repository
 Status: Active, research/shadow, not final decision
@@ -183,7 +183,7 @@ Authoritative paths:
 
 ## Current State
 
-Last verified on 2026-09-08:
+Model and production-data baseline last verified on 2026-09-08:
 
 - PR #25 deployed point-in-time research-universe enforcement. Training, candidate
   alignment, labels, and historical accuracy audits now reject uncovered dates and
@@ -234,6 +234,13 @@ Last verified on 2026-09-08:
   order is authorized.
 - The 5m/15m, sentiment, and pre-open auction foundations remain disabled until licensed
   data, qualified artifacts, timestamp-safe evidence, and real shadow sessions exist.
+- Databricks Lakehouse implementation is committed locally on branch
+  `codex/databricks-lakehouse-20261129` through `d080b74b`. It includes strict
+  `EXECUTION_DISABLED` configuration, Bronze/Silver Delta contracts, feature parity,
+  fail-closed manifests, MLflow shadow guards, sanitized website snapshots, Asset
+  Bundle resources, CI validation, and deployment documentation. Validation passes
+  278 Python tests and 16 JavaScript tests. The branch is not yet pushed, merged, or
+  workspace-deployed; Databricks CLI OAuth is still pending.
 
 This baseline may be replaced only by a newer versioned experiment using the same
 point-in-time, after-cost, leakage-safe evidence contract.
@@ -508,6 +515,10 @@ Portfolio quality:
     required by section 8 have not been collected.
 13. Live account activation is intentionally absent; current execution status is
     `EXECUTION_DISABLED`.
+14. Databricks browser login is valid, but the existing CLI profile has an invalid
+    refresh token and the new `idx-trading-lab` OAuth flow is waiting for the user to
+    select the workspace-linked Google identity. Bundle schema validation reaches
+    authentication and no workspace resource is deployed.
 
 These blockers are work items, not reasons to weaken thresholds or relabel the product.
 
@@ -650,7 +661,28 @@ and engineering quality without assuming guaranteed returns.
 
 ## Next Action
 
-`MODEL-05A OOS edge recovery and abstention diagnosis` is the single next action.
+`DATABRICKS-01 authenticated workspace validation and bounded dry run` is the single
+next action.
+
+Acceptance criteria:
+
+1. Complete the user-controlled OAuth account selection for CLI profile
+   `idx-trading-lab` without committing or displaying credentials.
+2. Validate the Asset Bundle against the authenticated Free Edition workspace and
+   preserve the `EXECUTION_DISABLED`, `broker_execution=disabled`, and
+   `promotion_state=shadow` tags with no schedule.
+3. Deploy only the development research job and run one bounded frozen-input test;
+   do not send Telegram, promote a model, alter rollout, or call a broker.
+4. Persist a sanitized deployment-state manifest and DuckDB/Databricks parity report.
+   Failed validation or parity must keep DuckDB primary and record the exact blocker.
+5. After local and repository checks pass, push the task branch, open a PR, wait for
+   required checks, merge, and verify passive CI/Vercel state separately from workspace
+   deployment.
+
+## Deferred Model Action
+
+`MODEL-05A OOS edge recovery and abstention diagnosis` remains the highest-priority
+model research action after the Databricks workspace milestone.
 
 DATA-04C is complete and production-verified. The point-in-time rebuild removed the
 survivorship-unsafe evidence but exposed the real blocker: T1 abstains on every outer fold,
