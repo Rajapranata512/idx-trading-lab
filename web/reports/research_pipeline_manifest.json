@@ -1,0 +1,93 @@
+{
+  "pipeline": "research_foundation",
+  "status": "success",
+  "runtime_mode": "EXECUTION_DISABLED",
+  "started_at": "2026-11-29T08:19:01.840221+00:00",
+  "finished_at": "2026-11-29T08:19:02.726439+00:00",
+  "stages": [
+    {
+      "name": "warehouse",
+      "warehouse_path": "warehouse/idx_trading_lab.duckdb",
+      "built_at": "2026-11-29T08:19:01.840455+00:00",
+      "datasets": [
+        {
+          "dataset_id": "daily_prices",
+          "path": "data/raw/prices_daily.csv",
+          "kind": "source",
+          "format": "csv",
+          "status": "built",
+          "row_count": 56333,
+          "built_at": "2026-11-29T08:19:01.840455+00:00",
+          "error": ""
+        },
+        {
+          "dataset_id": "universe_history",
+          "path": "data/reference/universe_history.csv",
+          "kind": "reference",
+          "format": "csv",
+          "status": "built",
+          "row_count": 750,
+          "built_at": "2026-11-29T08:19:01.840455+00:00",
+          "error": ""
+        },
+        {
+          "dataset_id": "event_risk_blacklist",
+          "path": "data/reference/event_risk_blacklist.csv",
+          "kind": "reference",
+          "format": "csv",
+          "status": "built",
+          "row_count": 850,
+          "built_at": "2026-11-29T08:19:01.840455+00:00",
+          "error": ""
+        },
+        {
+          "dataset_id": "features",
+          "path": "data/processed/features.parquet",
+          "kind": "derived",
+          "format": "parquet",
+          "status": "built",
+          "row_count": 56333,
+          "built_at": "2026-11-29T08:19:01.840455+00:00",
+          "error": ""
+        },
+        {
+          "dataset_id": "daily_signal",
+          "path": "reports/daily_signal.json",
+          "kind": "serving",
+          "format": "json",
+          "status": "built",
+          "row_count": 1,
+          "built_at": "2026-11-29T08:19:01.840455+00:00",
+          "error": ""
+        },
+        {
+          "dataset_id": "dashboard_snapshot",
+          "path": "web/public_dashboard.json",
+          "kind": "serving",
+          "format": "json",
+          "status": "built",
+          "row_count": 1,
+          "built_at": "2026-11-29T08:19:01.840455+00:00",
+          "error": ""
+        }
+      ],
+      "built_count": 6,
+      "missing_count": 0
+    },
+    {
+      "name": "feature_store",
+      "warehouse_path": "warehouse/idx_trading_lab.duckdb",
+      "store_table": "feature_store",
+      "source_table": "features",
+      "contract_version": "eod-technical-v1",
+      "feature_count": 40,
+      "row_count": 56333,
+      "built_at": "2026-11-29T08:19:02.422784+00:00"
+    }
+  ],
+  "safety": {
+    "execution_disabled": true,
+    "broker_orders_submitted": false,
+    "risk_gates_modified": false
+  }
+}
