@@ -61,7 +61,7 @@ def test_gold_snapshot_is_published_only_with_exact_feature_parity():
     )
 
     assert report["status"] == "pass"
-    assert report["gold_table"] == "idx_trading_lab.gold.features_daily"
+    assert report["gold_table"] == "workspace.idx_trading_lab_gold.features_daily"
     assert report["runtime_mode"] == "EXECUTION_DISABLED"
 
 

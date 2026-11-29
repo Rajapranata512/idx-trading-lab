@@ -62,8 +62,8 @@ def test_builds_deterministic_bronze_silver_stage_order():
     )
 
     assert [stage.name for stage in plan.stages] == ["bronze_daily_prices", "silver_daily_prices"]
-    assert plan.stages[0].target_table == "idx_trading_lab.bronze.daily_prices_raw"
-    assert plan.stages[1].target_table == "idx_trading_lab.silver.daily_prices_validated"
+    assert plan.stages[0].target_table == "workspace.idx_trading_lab_bronze.daily_prices_raw"
+    assert plan.stages[1].target_table == "workspace.idx_trading_lab_silver.daily_prices_validated"
     assert plan.required_metadata == ("_lakehouse_run_id", "_lakehouse_ingested_at_utc")
     assert plan.runtime_mode == "EXECUTION_DISABLED"
 
@@ -148,7 +148,6 @@ def test_namespace_bootstrap_is_bounded_to_validated_catalog_and_schemas():
 
     ensure_lakehouse_namespaces(spark, _config())
 
-    assert spark.statements[0] == "CREATE CATALOG IF NOT EXISTS `idx_trading_lab`"
-    assert len(spark.statements) == 6
-    assert "CREATE SCHEMA IF NOT EXISTS `idx_trading_lab`.`bronze`" in spark.statements
-    assert "CREATE SCHEMA IF NOT EXISTS `idx_trading_lab`.`monitoring`" in spark.statements
+    assert len(spark.statements) == 5
+    assert "CREATE SCHEMA IF NOT EXISTS `workspace`.`idx_trading_lab_bronze`" in spark.statements
+    assert "CREATE SCHEMA IF NOT EXISTS `workspace`.`idx_trading_lab_monitoring`" in spark.statements

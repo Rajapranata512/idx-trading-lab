@@ -59,10 +59,12 @@ def track_databricks_shadow_run(
     tags: Mapping[str, str] | None = None,
     artifact_paths: Sequence[str] = (),
     tracking_uri: str = "databricks",
+    registry_uri: str = "databricks-uc",
 ) -> dict[str, str]:
     """Track a Databricks run without exposing registry promotion operations."""
     client = mlflow_module or _load_mlflow()
     client.set_tracking_uri(tracking_uri)
+    client.set_registry_uri(registry_uri)
     return track_experiment_run(
         client,
         experiment_name=experiment_name,

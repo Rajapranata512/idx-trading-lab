@@ -15,6 +15,9 @@ class GuardedMlflow:
     def set_tracking_uri(self, uri):
         self.calls.append(("set_tracking_uri", uri))
 
+    def set_registry_uri(self, uri):
+        self.calls.append(("set_registry_uri", uri))
+
     def set_experiment(self, name):
         self.calls.append(("set_experiment", name))
 
@@ -71,5 +74,6 @@ def test_databricks_shadow_run_sets_tracking_uri_without_promoting_model():
 
     assert result == {"run_id": "db-run-1"}
     assert ("set_tracking_uri", "databricks") in fake.calls
+    assert ("set_registry_uri", "databricks-uc") in fake.calls
     assert not any(call[0] == "set_registered_model_alias" for call in fake.calls)
     assert not any(call[0] == "transition_model_version_stage" for call in fake.calls)

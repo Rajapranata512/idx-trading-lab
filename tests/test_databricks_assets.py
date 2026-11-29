@@ -53,6 +53,8 @@ def test_asset_bundle_has_shadow_tags_and_no_automatic_schedule():
     assert job["tasks"][1]["depends_on"] == [{"task_key": "bronze_silver"}]
     assert job["tasks"][2]["depends_on"] == [{"task_key": "gold_parity"}]
     assert job["tasks"][3]["depends_on"] == [{"task_key": "monitoring_manifest"}]
+    bronze_parameters = job["tasks"][0]["spark_python_task"]["parameters"]
+    assert bronze_parameters[bronze_parameters.index("--run-id") + 1] == "{{job.run_id}}"
 
 
 def test_bundle_includes_all_bounded_workspace_artifacts():
@@ -75,6 +77,17 @@ def test_bundle_includes_all_bounded_workspace_artifacts():
         "track_databricks_pipeline_shadow.py",
     ):
         assert (ROOT / "scripts" / script).is_file()
+
+    script_text = [
+        (ROOT / "scripts" / script).read_text(encoding="utf-8")
+        for script in (
+            "run_databricks_research_pipeline.py",
+            "run_databricks_gold_parity.py",
+            "finalize_databricks_research_run.py",
+            "track_databricks_pipeline_shadow.py",
+        )
+    ]
+    assert all("raise SystemExit" not in text for text in script_text)
 
 
 def test_ci_validates_databricks_assets_without_deploying_workspace():

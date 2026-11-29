@@ -18,6 +18,8 @@ resources:
             parameters:
               - --daily-prices
               - ${var.daily_prices_source}
+              - --run-id
+              - "{{job.run_id}}"
               - --stage-output
               - ${var.bronze_stage_output}
           environment_key: default

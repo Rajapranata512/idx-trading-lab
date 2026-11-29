@@ -5,7 +5,9 @@ import json
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+_SCRIPT = Path(sys.argv[0]).resolve()
+_ROOT = _SCRIPT.parents[1] if _SCRIPT.parent.name == "scripts" else Path.cwd().resolve()
+sys.path.insert(0, str(_ROOT))
 
 from src.model_tracking.mlflow_tracker import track_databricks_shadow_run
 
@@ -30,4 +32,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    exit_code = main()
+    if exit_code:
+        raise RuntimeError(f"MLflow shadow tracking exited with code {exit_code}")

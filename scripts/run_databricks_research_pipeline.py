@@ -6,7 +6,9 @@ import json
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+_SCRIPT = Path(sys.argv[0]).resolve()
+_ROOT = _SCRIPT.parents[1] if _SCRIPT.parent.name == "scripts" else Path.cwd().resolve()
+sys.path.insert(0, str(_ROOT))
 
 from src.lakehouse.config import load_lakehouse_config
 from src.lakehouse.delta_pipeline import (
@@ -20,9 +22,10 @@ def _arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run the research-only Databricks lakehouse pipeline")
     parser.add_argument(
         "--config",
-        default=str(Path(__file__).resolve().parents[1] / "config" / "databricks_lakehouse.json"),
+        default=str(_ROOT / "config" / "databricks_lakehouse.json"),
     )
     parser.add_argument("--daily-prices", required=True)
+    parser.add_argument("--run-id", required=True)
     parser.add_argument("--stage-output", required=True)
     return parser.parse_args()
 
@@ -31,7 +34,11 @@ def main() -> int:
     args = _arguments()
     started_at = datetime.now(timezone.utc).isoformat()
     config = load_lakehouse_config(args.config)
-    plan = build_bronze_silver_plan(config, {"daily_prices": args.daily_prices})
+    plan = build_bronze_silver_plan(
+        config,
+        {"daily_prices": args.daily_prices},
+        run_id=args.run_id,
+    )
     try:
         from pyspark.sql import SparkSession
 
@@ -64,4 +71,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    exit_code = main()
+    if exit_code:
+        raise RuntimeError(f"research pipeline exited with code {exit_code}")

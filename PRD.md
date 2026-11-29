@@ -234,14 +234,23 @@ Model and production-data baseline last verified on 2026-09-08:
   order is authorized.
 - The 5m/15m, sentiment, and pre-open auction foundations remain disabled until licensed
   data, qualified artifacts, timestamp-safe evidence, and real shadow sessions exist.
-- Databricks Lakehouse implementation is locally validated on branch
-  `codex/databricks-lakehouse-20261129`. It includes strict `EXECUTION_DISABLED`
+- Databricks Lakehouse foundation is merged to `main` through PR #30 at `67f92450`
+  and deployed as a development-only workspace bundle. It includes strict `EXECUTION_DISABLED`
   configuration, idempotent Bronze retry handling, fail-closed Silver validation,
   Gold feature publication with frozen DuckDB parity, monitoring manifests, MLflow
   shadow-only tracking, sanitized website snapshots, and a four-stage serverless Asset
-  Bundle with no schedule. Validation passes 284 Python tests and 16 JavaScript tests;
-  CLI bundle validation reaches authentication without a reported local schema error.
-  The latest hardening changes are not yet pushed, merged, or workspace-deployed.
+  Bundle with no schedule. Local validation passes 287 Python tests and 16 JavaScript tests.
+  The merge-triggered
+  Daily Pipeline run `46258681793` passed all stages, including Databricks asset validation,
+  and produced automated main commit `0505ec26`; Vercel reports that commit successfully
+  deployed. Workspace job `401651699731898` has no schedule and completed bounded run
+  `926763733334073` after repair of the MLflow-only task. Bronze/Silver/Gold processed
+  56,333 frozen rows; DuckDB/Databricks parity passed with zero missing rows, schema
+  differences, or value mismatches; MLflow shadow run
+  `4007dee3a36a4d5ca9669a6dad46450a` completed without model registration or promotion.
+  The manifest confirms zero broker orders, zero promotion override, and unchanged risk
+  gates. DuckDB remains primary; deployment and parity evidence are preserved as bounded
+  JSON reports, and no recurring Databricks schedule is enabled.
 
 This baseline may be replaced only by a newer versioned experiment using the same
 point-in-time, after-cost, leakage-safe evidence contract.
@@ -516,11 +525,6 @@ Portfolio quality:
     required by section 8 have not been collected.
 13. Live account activation is intentionally absent; current execution status is
     `EXECUTION_DISABLED`.
-14. Databricks browser login is valid, but the available CLI profile still returns
-    `invalid_grant` for its refresh token and the attempted new OAuth authorization
-    timed out. Bundle validation reaches authentication without a reported local schema
-    error, but no workspace resource is deployed and no dry-run evidence exists.
-
 These blockers are work items, not reasons to weaken thresholds or relabel the product.
 
 ## 10. Roadmap
@@ -580,9 +584,9 @@ unresolved active quality blocker.
 
 ### Parallel Platform Track - Databricks Lakehouse
 
-Status: target architecture approved; repository implementation and workspace
-deployment evidence are pending. DuckDB remains the active local analytical backend
-and parity oracle.
+Status: foundation exit passed with development deployment and frozen-input parity.
+DuckDB remains the active local analytical backend and parity oracle; recurring
+Databricks scheduling and analytical-backend cutover remain intentionally unapproved.
 
 - Implement governed Bronze, Silver, Gold, ML, and monitoring contracts.
 - Preserve immutable source provenance and point-in-time universe evidence.
@@ -662,28 +666,9 @@ and engineering quality without assuming guaranteed returns.
 
 ## Next Action
 
-`DATABRICKS-01 authenticated workspace validation and bounded dry run` is the single
-next action.
-
-Acceptance criteria:
-
-1. Complete the user-controlled OAuth account selection for CLI profile
-   `idx-trading-lab` without committing or displaying credentials.
-2. Validate the Asset Bundle against the authenticated Free Edition workspace and
-   preserve the `EXECUTION_DISABLED`, `broker_execution=disabled`, and
-   `promotion_state=shadow` tags with no schedule.
-3. Deploy only the development research job and run one bounded frozen-input test;
-   do not send Telegram, promote a model, alter rollout, or call a broker.
-4. Persist a sanitized deployment-state manifest and DuckDB/Databricks parity report.
-   Failed validation or parity must keep DuckDB primary and record the exact blocker.
-5. After local and repository checks pass, push the task branch, open a PR, wait for
-   required checks, merge, and verify passive CI/Vercel state separately from workspace
-   deployment.
-
-## Deferred Model Action
-
 `MODEL-05A OOS edge recovery and abstention diagnosis` remains the highest-priority
-model research action after the Databricks workspace milestone.
+model research action and is the single next action after completion of the Databricks
+workspace milestone.
 
 DATA-04C is complete and production-verified. The point-in-time rebuild removed the
 survivorship-unsafe evidence but exposed the real blocker: T1 abstains on every outer fold,

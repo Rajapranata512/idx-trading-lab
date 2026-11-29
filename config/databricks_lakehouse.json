@@ -2,13 +2,13 @@
   "version": "1.0",
   "runtime_mode": "EXECUTION_DISABLED",
   "execution_disabled": true,
-  "catalog": "idx_trading_lab",
+  "catalog": "workspace",
   "schemas": {
-    "bronze": "bronze",
-    "silver": "silver",
-    "gold": "gold",
-    "ml": "ml",
-    "monitoring": "monitoring"
+    "bronze": "idx_trading_lab_bronze",
+    "silver": "idx_trading_lab_silver",
+    "gold": "idx_trading_lab_gold",
+    "ml": "idx_trading_lab_ml",
+    "monitoring": "idx_trading_lab_monitoring"
   },
   "tables": {
     "bronze": {
