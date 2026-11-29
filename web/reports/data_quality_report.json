@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T16:49:09.281054+00:00",
+  "generated_at": "2026-11-29T17:27:27.163101+00:00",
   "status": "warning",
   "pass": true,
   "reason_codes": [],
@@ -92,7 +92,7 @@
       "history_path": "reports/price_reconciliation_evidence.json",
       "session": {
         "market_date": "2026-11-27",
-        "recorded_at": "2026-11-29T16:49:09.245684+00:00",
+        "recorded_at": "2026-11-29T17:27:27.118460+00:00",
         "eligible": false,
         "reasons": [
           "reconciliation_not_passed",
@@ -109,7 +109,7 @@
         "rows_compared": 0,
         "evidence": {
           "primary_path": "data/raw/price_reconciliation/2026-11-27/primary_yfinance_primary.csv",
-          "primary_sha256": "79a123223eec5e195899e1e5dd150a2edd6cae001fa400c50d78b290185c2d9f",
+          "primary_sha256": "d2a40524ecb8ba5c55dc2d98d4cc111535f01e6182286bee3dbefda50e478f26",
           "reference_path": "",
           "reference_sha256": "",
           "comparison_path": "data/raw/price_reconciliation/2026-11-27/comparison.csv",

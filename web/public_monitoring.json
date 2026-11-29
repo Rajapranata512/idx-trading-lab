@@ -1,18 +1,18 @@
 {
   "schema_version": "1.0",
   "pipeline": "databricks_research_foundation",
-  "run_id": "926763733334073",
+  "run_id": "99159653634388",
   "status": "success",
   "runtime_mode": "EXECUTION_DISABLED",
-  "started_at": "2026-11-29T13:39:42.307106+00:00",
-  "finished_at": "2026-11-29T13:40:32.121265+00:00",
+  "started_at": "2026-11-29T17:30:02.045685+00:00",
+  "finished_at": "2026-11-29T17:30:48.531690+00:00",
   "stages": [
     {
       "name": "bronze_silver",
       "status": "success",
-      "started_at": "2026-11-29T13:39:42.307106+00:00",
+      "started_at": "2026-11-29T17:30:02.045685+00:00",
       "runtime_mode": "EXECUTION_DISABLED",
-      "run_id": "926763733334073",
+      "run_id": "99159653634388",
       "bronze_written": true,
       "row_count": 56333,
       "stages": [
@@ -24,7 +24,7 @@
         "broker_orders_submitted": false,
         "promotion_override": false
       },
-      "finished_at": "2026-11-29T13:39:51.193436+00:00"
+      "finished_at": "2026-11-29T17:30:11.012818+00:00"
     }
   ],
   "parity": {
