@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T08:18:56.326674",
+  "generated_at": "2026-11-29T11:45:40.861417",
   "status": "ok",
   "message": "Model V2 accuracy audit generated",
   "input": {
@@ -123,7 +123,7 @@
           "risk_off": 0.55
         },
         "metadata": {
-          "saved_at": "2026-11-29T07:57:14.461189",
+          "saved_at": "2026-11-29T11:45:23.605171",
           "train_rows": 554,
           "fit_rows": 292,
           "positive_rate": 0.4691780821917808,
@@ -999,7 +999,7 @@
           },
           "mode": "swing",
           "horizon_days": 10,
-          "trained_at": "2026-11-29T07:56:39.004422"
+          "trained_at": "2026-11-29T11:44:58.634852"
         },
         "ready": true,
         "block_reason": ""
@@ -1012,7 +1012,7 @@
           "default": 0.52
         },
         "metadata": {
-          "saved_at": "2026-11-29T07:56:50.416513",
+          "saved_at": "2026-11-29T11:45:06.679514",
           "train_rows": 1748,
           "fit_rows": 998,
           "positive_rate": 0.2935871743486974,
@@ -1885,7 +1885,7 @@
           },
           "mode": "t1",
           "horizon_days": 1,
-          "trained_at": "2026-11-29T07:56:39.004422"
+          "trained_at": "2026-11-29T11:44:58.634852"
         },
         "ready": true,
         "block_reason": ""
@@ -1907,13 +1907,13 @@
         "source": "model",
         "rows": 2215,
         "threshold": 0.55,
-        "version": "2026-11-29T07:56:39.004422"
+        "version": "2026-11-29T11:44:58.634852"
       },
       "t1": {
         "source": "model",
         "rows": 2490,
         "threshold": 0.52,
-        "version": "2026-11-29T07:56:39.004422"
+        "version": "2026-11-29T11:44:58.634852"
       }
     },
     "has_fallback": false,

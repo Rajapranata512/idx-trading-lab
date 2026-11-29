@@ -2,13 +2,13 @@
   "pipeline": "research_foundation",
   "status": "success",
   "runtime_mode": "EXECUTION_DISABLED",
-  "started_at": "2026-11-29T08:19:01.840221+00:00",
-  "finished_at": "2026-11-29T08:19:02.726439+00:00",
+  "started_at": "2026-11-29T11:45:45.083909+00:00",
+  "finished_at": "2026-11-29T11:45:45.784943+00:00",
   "stages": [
     {
       "name": "warehouse",
       "warehouse_path": "warehouse/idx_trading_lab.duckdb",
-      "built_at": "2026-11-29T08:19:01.840455+00:00",
+      "built_at": "2026-11-29T11:45:45.084220+00:00",
       "datasets": [
         {
           "dataset_id": "daily_prices",
@@ -17,7 +17,7 @@
           "format": "csv",
           "status": "built",
           "row_count": 56333,
-          "built_at": "2026-11-29T08:19:01.840455+00:00",
+          "built_at": "2026-11-29T11:45:45.084220+00:00",
           "error": ""
         },
         {
@@ -27,7 +27,7 @@
           "format": "csv",
           "status": "built",
           "row_count": 750,
-          "built_at": "2026-11-29T08:19:01.840455+00:00",
+          "built_at": "2026-11-29T11:45:45.084220+00:00",
           "error": ""
         },
         {
@@ -37,7 +37,7 @@
           "format": "csv",
           "status": "built",
           "row_count": 850,
-          "built_at": "2026-11-29T08:19:01.840455+00:00",
+          "built_at": "2026-11-29T11:45:45.084220+00:00",
           "error": ""
         },
         {
@@ -47,7 +47,7 @@
           "format": "parquet",
           "status": "built",
           "row_count": 56333,
-          "built_at": "2026-11-29T08:19:01.840455+00:00",
+          "built_at": "2026-11-29T11:45:45.084220+00:00",
           "error": ""
         },
         {
@@ -57,7 +57,7 @@
           "format": "json",
           "status": "built",
           "row_count": 1,
-          "built_at": "2026-11-29T08:19:01.840455+00:00",
+          "built_at": "2026-11-29T11:45:45.084220+00:00",
           "error": ""
         },
         {
@@ -67,7 +67,7 @@
           "format": "json",
           "status": "built",
           "row_count": 1,
-          "built_at": "2026-11-29T08:19:01.840455+00:00",
+          "built_at": "2026-11-29T11:45:45.084220+00:00",
           "error": ""
         }
       ],
@@ -82,7 +82,7 @@
       "contract_version": "eod-technical-v1",
       "feature_count": 40,
       "row_count": 56333,
-      "built_at": "2026-11-29T08:19:02.422784+00:00"
+      "built_at": "2026-11-29T11:45:45.561509+00:00"
     }
   ],
   "safety": {

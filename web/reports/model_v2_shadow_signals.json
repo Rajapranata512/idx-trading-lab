@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-29T08:18:26.510959",
-  "run_id": "20261129_081810",
+  "generated_at": "2026-11-29T11:45:23.627396",
+  "run_id": "20261129_114446",
   "data_date": "2026-11-27",
   "signals": [
     {
@@ -54,7 +54,7 @@
           "risk_off": 0.55
         },
         "metadata": {
-          "saved_at": "2026-11-29T07:57:14.461189",
+          "saved_at": "2026-11-29T11:45:23.605171",
           "train_rows": 554,
           "fit_rows": 292,
           "positive_rate": 0.4691780821917808,
@@ -930,7 +930,7 @@
           },
           "mode": "swing",
           "horizon_days": 10,
-          "trained_at": "2026-11-29T07:56:39.004422"
+          "trained_at": "2026-11-29T11:44:58.634852"
         },
         "ready": true,
         "block_reason": ""
@@ -943,7 +943,7 @@
           "default": 0.52
         },
         "metadata": {
-          "saved_at": "2026-11-29T07:56:50.416513",
+          "saved_at": "2026-11-29T11:45:06.679514",
           "train_rows": 1748,
           "fit_rows": 998,
           "positive_rate": 0.2935871743486974,
@@ -1816,7 +1816,7 @@
           },
           "mode": "t1",
           "horizon_days": 1,
-          "trained_at": "2026-11-29T07:56:39.004422"
+          "trained_at": "2026-11-29T11:44:58.634852"
         },
         "ready": true,
         "block_reason": ""
@@ -1830,10 +1830,11 @@
     "blocked_modes": []
   },
   "train": {
-    "status": "skipped_interval",
-    "message": "Last model_v2 training still within 7 days interval",
-    "updated": false,
+    "status": "updated",
+    "message": "Model v2 trained for modes: t1, swing",
+    "updated": true,
     "state_path": "reports/model_v2_state.json",
+    "model_dir": "models/model_v2",
     "modes": {
       "t1": {
         "status": "trained",
@@ -3591,11 +3592,12 @@
         "metadata_path": "models/model_v2/swing.meta.json"
       }
     },
+    "errors": [],
     "artifact_check": {
       "ready": true,
       "missing_modes": [],
       "diagnostics_refresh_modes": [],
-      "forced_retrain": false
+      "forced_retrain": true
     }
   }
 }
