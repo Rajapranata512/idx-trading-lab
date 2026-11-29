@@ -1,0 +1,357 @@
+{
+  "schema_version": "1.0",
+  "source_state_at": "2026-11-29T11:44:58.634852",
+  "evidence_role": "nested_challenger_selection_research",
+  "promotion_eligible": false,
+  "final_execution_eligible": false,
+  "runtime_mode": "EXECUTION_DISABLED",
+  "modes": {
+    "t1": {
+      "status": "trained",
+      "training_rows": 1748,
+      "holdout_auc": 0.4741,
+      "holdout_ece": 0.073841,
+      "experiment_id": "3c620bc4072cdbe42295ecf36f06705c56b2b014a4237eab38eabeac23129363",
+      "training_frame_sha256": "cc67b2bb0734f4846fd879d5611a2a2bf0a8cde5ed17261d408079c120b10f7e",
+      "random_seed": 42,
+      "completed_folds": 5,
+      "total_oos_trades": 0,
+      "zero_trade_folds": 5,
+      "abstention_reasons": {
+        "all_probabilities_below_threshold": 5
+      },
+      "promotion_eligible": false,
+      "folds": [
+        {
+          "fold": 1,
+          "selected_model": "xgboost_unweighted_full",
+          "locked_threshold": 0.52,
+          "holdout_auc": 0.5575,
+          "holdout_ece": 0.066902,
+          "test_probability": {
+            "input_rows": 225,
+            "valid_rows": 225,
+            "non_finite_rows": 0,
+            "threshold": 0.52,
+            "selected_rows": 0,
+            "selected_rate_pct": 0.0,
+            "min": 0.361403,
+            "p05": 0.362085,
+            "p25": 0.363251,
+            "median": 0.364271,
+            "p75": 0.366023,
+            "p95": 0.368102,
+            "max": 0.37012,
+            "mean": 0.36468,
+            "abstention_reason": "all_probabilities_below_threshold"
+          },
+          "abstention_reason": "all_probabilities_below_threshold",
+          "metrics": {
+            "ProfitFactor": 0.0,
+            "Expectancy": 0.0,
+            "MaxDD": 0.0,
+            "Trades": 0
+          }
+        },
+        {
+          "fold": 2,
+          "selected_model": "lightgbm_unweighted_full",
+          "locked_threshold": 0.52,
+          "holdout_auc": 0.5299,
+          "holdout_ece": 0.036954,
+          "test_probability": {
+            "input_rows": 286,
+            "valid_rows": 286,
+            "non_finite_rows": 0,
+            "threshold": 0.52,
+            "selected_rows": 0,
+            "selected_rate_pct": 0.0,
+            "min": 0.250163,
+            "p05": 0.250774,
+            "p25": 0.251909,
+            "median": 0.253052,
+            "p75": 0.25437,
+            "p95": 0.256971,
+            "max": 0.260159,
+            "mean": 0.253256,
+            "abstention_reason": "all_probabilities_below_threshold"
+          },
+          "abstention_reason": "all_probabilities_below_threshold",
+          "metrics": {
+            "ProfitFactor": 0.0,
+            "Expectancy": 0.0,
+            "MaxDD": 0.0,
+            "Trades": 0
+          }
+        },
+        {
+          "fold": 3,
+          "selected_model": "lightgbm_unweighted_full",
+          "locked_threshold": 0.52,
+          "holdout_auc": 0.5252,
+          "holdout_ece": 0.041544,
+          "test_probability": {
+            "input_rows": 250,
+            "valid_rows": 250,
+            "non_finite_rows": 0,
+            "threshold": 0.52,
+            "selected_rows": 0,
+            "selected_rate_pct": 0.0,
+            "min": 0.001,
+            "p05": 0.267857,
+            "p25": 0.269231,
+            "median": 0.269231,
+            "p75": 0.304348,
+            "p95": 0.304348,
+            "max": 0.304348,
+            "mean": 0.277544,
+            "abstention_reason": "all_probabilities_below_threshold"
+          },
+          "abstention_reason": "all_probabilities_below_threshold",
+          "metrics": {
+            "ProfitFactor": 0.0,
+            "Expectancy": 0.0,
+            "MaxDD": 0.0,
+            "Trades": 0
+          }
+        },
+        {
+          "fold": 4,
+          "selected_model": "lightgbm_balanced_full",
+          "locked_threshold": 0.52,
+          "holdout_auc": 0.5613,
+          "holdout_ece": 0.031867,
+          "test_probability": {
+            "input_rows": 221,
+            "valid_rows": 221,
+            "non_finite_rows": 0,
+            "threshold": 0.52,
+            "selected_rows": 0,
+            "selected_rate_pct": 0.0,
+            "min": 0.133333,
+            "p05": 0.133333,
+            "p25": 0.133333,
+            "median": 0.24031,
+            "p75": 0.24031,
+            "p95": 0.333333,
+            "max": 0.5,
+            "mean": 0.217002,
+            "abstention_reason": "all_probabilities_below_threshold"
+          },
+          "abstention_reason": "all_probabilities_below_threshold",
+          "metrics": {
+            "ProfitFactor": 0.0,
+            "Expectancy": 0.0,
+            "MaxDD": 0.0,
+            "Trades": 0
+          }
+        },
+        {
+          "fold": 5,
+          "selected_model": "logreg_unweighted_full",
+          "locked_threshold": 0.52,
+          "holdout_auc": 0.5537,
+          "holdout_ece": 0.111424,
+          "test_probability": {
+            "input_rows": 314,
+            "valid_rows": 314,
+            "non_finite_rows": 0,
+            "threshold": 0.52,
+            "selected_rows": 0,
+            "selected_rate_pct": 0.0,
+            "min": 0.001,
+            "p05": 0.2,
+            "p25": 0.219512,
+            "median": 0.232877,
+            "p75": 0.232877,
+            "p95": 0.232877,
+            "max": 0.5,
+            "mean": 0.226156,
+            "abstention_reason": "all_probabilities_below_threshold"
+          },
+          "abstention_reason": "all_probabilities_below_threshold",
+          "metrics": {
+            "ProfitFactor": 0.0,
+            "Expectancy": 0.0,
+            "MaxDD": 0.0,
+            "Trades": 0
+          }
+        }
+      ]
+    },
+    "swing": {
+      "status": "trained",
+      "training_rows": 554,
+      "holdout_auc": 0.4418,
+      "holdout_ece": 0.147553,
+      "experiment_id": "d6909b918eac4f11b201a1aeb88df0c65bccd9bdedabff51c9c6042fb421500f",
+      "training_frame_sha256": "db5361324ac117e5da458f48d1bc721f37c1bf119ccb6c4c22c105fc0cfd1b31",
+      "random_seed": 42,
+      "completed_folds": 5,
+      "total_oos_trades": 121,
+      "zero_trade_folds": 3,
+      "abstention_reasons": {
+        "selected": 2,
+        "all_probabilities_below_threshold": 3
+      },
+      "promotion_eligible": false,
+      "folds": [
+        {
+          "fold": 1,
+          "selected_model": "lightgbm_unweighted_full",
+          "locked_threshold": 0.55,
+          "holdout_auc": 0.3945,
+          "holdout_ece": 0.075074,
+          "test_probability": {
+            "input_rows": 62,
+            "valid_rows": 62,
+            "non_finite_rows": 0,
+            "threshold": 0.55,
+            "selected_rows": 62,
+            "selected_rate_pct": 100.0,
+            "min": 0.605066,
+            "p05": 0.605284,
+            "p25": 0.605892,
+            "median": 0.606961,
+            "p75": 0.608956,
+            "p95": 0.609658,
+            "max": 0.609872,
+            "mean": 0.607332,
+            "abstention_reason": "selected"
+          },
+          "abstention_reason": "selected",
+          "metrics": {
+            "ProfitFactor": 0.973365,
+            "Expectancy": -0.011831,
+            "MaxDD": 7.2518,
+            "Trades": 62
+          }
+        },
+        {
+          "fold": 2,
+          "selected_model": "lightgbm_balanced_full",
+          "locked_threshold": 0.55,
+          "holdout_auc": 0.5309,
+          "holdout_ece": 0.245143,
+          "test_probability": {
+            "input_rows": 97,
+            "valid_rows": 97,
+            "non_finite_rows": 0,
+            "threshold": 0.55,
+            "selected_rows": 59,
+            "selected_rate_pct": 60.8247,
+            "min": 0.001,
+            "p05": 0.001,
+            "p25": 0.001,
+            "median": 0.592593,
+            "p75": 0.592593,
+            "p95": 0.592593,
+            "max": 0.592593,
+            "mean": 0.368864,
+            "abstention_reason": "selected"
+          },
+          "abstention_reason": "selected",
+          "metrics": {
+            "ProfitFactor": 0.969684,
+            "Expectancy": -0.010987,
+            "MaxDD": 6.6085,
+            "Trades": 59
+          }
+        },
+        {
+          "fold": 3,
+          "selected_model": "logreg_balanced_no_raw_levels",
+          "locked_threshold": 0.55,
+          "holdout_auc": 0.51,
+          "holdout_ece": 0.160932,
+          "test_probability": {
+            "input_rows": 93,
+            "valid_rows": 93,
+            "non_finite_rows": 0,
+            "threshold": 0.55,
+            "selected_rows": 0,
+            "selected_rate_pct": 0.0,
+            "min": 0.333333,
+            "p05": 0.373333,
+            "p25": 0.416667,
+            "median": 0.5,
+            "p75": 0.5,
+            "p95": 0.5,
+            "max": 0.5,
+            "mean": 0.47276,
+            "abstention_reason": "all_probabilities_below_threshold"
+          },
+          "abstention_reason": "all_probabilities_below_threshold",
+          "metrics": {
+            "ProfitFactor": 0.0,
+            "Expectancy": 0.0,
+            "MaxDD": 0.0,
+            "Trades": 0
+          }
+        },
+        {
+          "fold": 4,
+          "selected_model": "logreg_balanced_full",
+          "locked_threshold": 0.55,
+          "holdout_auc": 0.5082,
+          "holdout_ece": 0.111676,
+          "test_probability": {
+            "input_rows": 71,
+            "valid_rows": 71,
+            "non_finite_rows": 0,
+            "threshold": 0.55,
+            "selected_rows": 0,
+            "selected_rate_pct": 0.0,
+            "min": 0.312786,
+            "p05": 0.318308,
+            "p25": 0.3941,
+            "median": 0.428427,
+            "p75": 0.493984,
+            "p95": 0.53579,
+            "max": 0.540727,
+            "mean": 0.435619,
+            "abstention_reason": "all_probabilities_below_threshold"
+          },
+          "abstention_reason": "all_probabilities_below_threshold",
+          "metrics": {
+            "ProfitFactor": 0.0,
+            "Expectancy": 0.0,
+            "MaxDD": 0.0,
+            "Trades": 0
+          }
+        },
+        {
+          "fold": 5,
+          "selected_model": "logreg_balanced_full",
+          "locked_threshold": 0.55,
+          "holdout_auc": 0.4785,
+          "holdout_ece": 0.280604,
+          "test_probability": {
+            "input_rows": 73,
+            "valid_rows": 73,
+            "non_finite_rows": 0,
+            "threshold": 0.55,
+            "selected_rows": 0,
+            "selected_rate_pct": 0.0,
+            "min": 0.125272,
+            "p05": 0.135631,
+            "p25": 0.149613,
+            "median": 0.161466,
+            "p75": 0.170373,
+            "p95": 0.196208,
+            "max": 0.251766,
+            "mean": 0.162098,
+            "abstention_reason": "all_probabilities_below_threshold"
+          },
+          "abstention_reason": "all_probabilities_below_threshold",
+          "metrics": {
+            "ProfitFactor": 0.0,
+            "Expectancy": 0.0,
+            "MaxDD": 0.0,
+            "Trades": 0
+          }
+        }
+      ]
+    }
+  }
+}
