@@ -90,12 +90,16 @@ def test_bundle_includes_all_bounded_workspace_artifacts():
     assert all("raise SystemExit" not in text for text in script_text)
 
 
-def test_ci_validates_databricks_assets_without_deploying_workspace():
+def test_ci_has_guarded_databricks_publish_after_local_validation():
     workflow = (ROOT / ".github/workflows/daily-run.yml").read_text(encoding="utf-8")
 
     assert "Validate Databricks Assets" in workflow
     assert "tests/test_databricks_assets.py" in workflow
-    assert "databricks bundle deploy" not in workflow
+    assert "Publish validated snapshot to Databricks" in workflow
+    assert "databricks/setup-cli@main" in workflow
+    assert "databricks fs cp data/raw/prices_daily.csv" in workflow
+    assert "databricks bundle deploy" in workflow
+    assert "EXECUTION_DISABLED" in workflow
 
 
 def test_deployment_runbook_documents_validate_deploy_run_and_rollback():
