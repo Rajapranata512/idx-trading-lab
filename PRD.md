@@ -253,9 +253,10 @@ Model and production-data baseline last verified on 2026-09-08:
   The manifest confirms zero broker orders, zero promotion override, and unchanged risk
   gates. DuckDB remains primary; deployment and parity evidence are preserved as bounded
   JSON reports, and no recurring Databricks schedule is enabled. The daily workflow now
-  contains a guarded upload/deploy/run/download path for Databricks; it is pending only
-  the GitHub Actions `DATABRICKS_HOST` and `DATABRICKS_TOKEN` secrets, which are not
-  currently present. Local daily publication remains independent and safe.
+  contains a guarded upload/deploy/run/download path for Databricks. The connector was
+  verified by workflow run `46289578424` and Databricks run `99159653634388`: all four
+  research stages succeeded, parity passed, and the public snapshot reported
+  `source_backend=databricks`. The bundle remains unscheduled and execution disabled.
 
 This baseline may be replaced only by a newer versioned experiment using the same
 point-in-time, after-cost, leakage-safe evidence contract.
@@ -675,22 +676,24 @@ and engineering quality without assuming guaranteed returns.
 
 ## Next Action
 
-`DATABRICKS-AUTO-01` is the single next action: configure the two GitHub Actions
-connector secrets and run one manual daily workflow to verify upload, bounded job
-success, downloaded parity evidence, and the Databricks-backed website snapshot.
+`MODEL-05B locked-artifact outer evaluation` is the single next action. The Databricks
+connector is now configured and verified; MODEL-05A remains shadow-only and does not
+authorize the saved artifact for promotion.
 
 Acceptance criteria:
 
-1. `DATABRICKS_HOST` and `DATABRICKS_TOKEN` exist in GitHub Actions without appearing
-   in logs, reports, or repository files.
-2. The workflow uploads the validated frozen inputs, runs the existing unscheduled
-   development bundle, and downloads a successful manifest and parity report.
-3. Website monitoring uses only the sanitized Databricks manifest after parity passes;
-   otherwise it remains on the local snapshot.
-4. `EXECUTION_DISABLED`, Model V2 `SHADOW/BLOCKED`, rollout 0%, and
-   `final_execution_eligible=false` remain unchanged.
-
-After this connector verification, resume `MODEL-05B locked-artifact outer evaluation`.
+1. Freeze each saved artifact hash, training-frame hash, feature contract, calibration
+   method, and locked threshold before reading any new outer-evaluation row.
+2. Evaluate T1 and Swing independently on a chronological outer block not used for
+   challenger selection, fitting, calibration, or threshold choice.
+3. Persist exact-artifact provenance, point-in-time universe diagnostics, candidate
+   alignment, probability coverage, AUC, ECE, trades, PF, expectancy, MaxDD, and
+   abstention reasons in a versioned machine-readable report.
+4. Fail closed on artifact/data hash mismatch, uncovered universe dates, missing outcome
+   bars, non-finite probabilities, or insufficient sample; never lower thresholds to
+   create trades.
+5. Keep `EXECUTION_DISABLED`, Model V2 `SHADOW/BLOCKED`, rollout 0%, and
+   `final_execution_eligible=false`.
 
 ## 11. Portfolio Release Checklist
 
