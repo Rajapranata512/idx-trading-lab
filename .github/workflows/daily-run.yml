@@ -54,6 +54,7 @@ jobs:
     - name: Verify EOD reconciliation configuration
       # EODHD is a deferred research reconciliation source. Its quota or
       # entitlement must not stop the approved Yahoo daily refresh.
+      # Point-in-time universe snapshots are validated by the pipeline gate.
       continue-on-error: true
       env:
         EODHD_API_TOKEN: ${{ secrets.EODHD_API_TOKEN }}

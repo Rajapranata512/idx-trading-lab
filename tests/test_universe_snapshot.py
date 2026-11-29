@@ -103,6 +103,8 @@ def test_tracked_history_contains_current_august_2026_snapshot():
         (date(2026, 2, 10), "2026-02-02", "2026-04-30"),
         (date(2026, 5, 10), "2026-05-04", "2026-07-31"),
         (date(2026, 8, 10), "2026-08-03", "2026-10-30"),
+        (date(2026, 11, 10), "2026-11-02", "2026-11-17"),
+        (date(2026, 11, 20), "2026-11-18", "2027-01-29"),
     ],
 )
 def test_tracked_history_resolves_each_official_period(
@@ -127,9 +129,9 @@ def test_tracked_history_has_traceable_non_overlapping_official_periods():
     history = pd.read_csv("data/reference/universe_history.csv")
     periods = history[["effective_from", "effective_until"]].drop_duplicates()
 
-    assert len(history) == 600
-    assert len(periods) == 8
-    assert history["source_document"].nunique() == 8
+    assert len(history) == 750
+    assert len(periods) == 10
+    assert history["source_document"].nunique() == 10
     assert history["source"].eq("IDX_OFFICIAL_ANNOUNCEMENT").all()
     assert history["source_document"].str.startswith(
         ("https://www.idx.id/", "https://www.idx.co.id/")
