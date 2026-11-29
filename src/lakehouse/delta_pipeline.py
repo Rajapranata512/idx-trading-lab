@@ -179,7 +179,8 @@ def _coerce_backend(spark_or_backend: Any):
 
 def ensure_lakehouse_namespaces(spark: Any, config: LakehouseConfig) -> None:
     """Create only the governed catalog and schemas declared by validated config."""
-    spark.sql(f"CREATE CATALOG IF NOT EXISTS `{config.catalog}`")
+    if config.catalog != "workspace":
+        spark.sql(f"CREATE CATALOG IF NOT EXISTS `{config.catalog}`")
     for schema in config.schemas.values():
         spark.sql(f"CREATE SCHEMA IF NOT EXISTS `{config.catalog}`.`{schema}`")
 

@@ -6,7 +6,9 @@ import json
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+_SCRIPT = Path(sys.argv[0]).resolve()
+_ROOT = _SCRIPT.parents[1] if _SCRIPT.parent.name == "scripts" else Path.cwd().resolve()
+sys.path.insert(0, str(_ROOT))
 
 from src.lakehouse.config import load_lakehouse_config
 from src.lakehouse.manifest import build_run_manifest
@@ -16,7 +18,7 @@ def _arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Finalize the bounded Databricks research manifest")
     parser.add_argument(
         "--config",
-        default=str(Path(__file__).resolve().parents[1] / "config" / "databricks_lakehouse.json"),
+        default=str(_ROOT / "config" / "databricks_lakehouse.json"),
     )
     parser.add_argument("--bronze-stage", required=True)
     parser.add_argument("--parity-report", required=True)
@@ -57,4 +59,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    exit_code = main()
+    if exit_code:
+        raise RuntimeError(f"manifest finalization exited with code {exit_code}")

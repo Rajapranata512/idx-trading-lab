@@ -11,13 +11,13 @@ def _payload() -> dict[str, object]:
     return {
         "version": "1.0",
         "runtime_mode": "EXECUTION_DISABLED",
-        "catalog": "idx_trading_lab",
+        "catalog": "workspace",
         "schemas": {
-            "bronze": "bronze",
-            "silver": "silver",
-            "gold": "gold",
-            "ml": "ml",
-            "monitoring": "monitoring",
+            "bronze": "idx_trading_lab_bronze",
+            "silver": "idx_trading_lab_silver",
+            "gold": "idx_trading_lab_gold",
+            "ml": "idx_trading_lab_ml",
+            "monitoring": "idx_trading_lab_monitoring",
         },
         "tables": {
             "bronze": {"daily_prices_raw": "daily_prices_raw"},
@@ -42,7 +42,7 @@ def test_loads_safe_lakehouse_config_and_resolves_qualified_table(tmp_path):
 
     assert config.runtime_mode == "EXECUTION_DISABLED"
     assert config.execution_disabled is True
-    assert config.table("gold", "features_daily") == "idx_trading_lab.gold.features_daily"
+    assert config.table("gold", "features_daily") == "workspace.idx_trading_lab_gold.features_daily"
 
 
 def test_rejects_invalid_databricks_identifier(tmp_path):

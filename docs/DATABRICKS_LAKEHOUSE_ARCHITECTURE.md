@@ -6,6 +6,11 @@ Status: target architecture; implementation and workspace deployment require ind
 
 IDX Trading Lab will use Databricks as its target data and ML platform while retaining the local DuckDB pipeline as a reproducible fallback and parity oracle. Databricks adoption does not authorize broker execution, model promotion, universe promotion, or weaker evidence gates.
 
+Databricks Free Edition maps these layers to project-prefixed schemas inside the
+managed `workspace` catalog (`idx_trading_lab_bronze`, `idx_trading_lab_silver`,
+`idx_trading_lab_gold`, `idx_trading_lab_ml`, and `idx_trading_lab_monitoring`).
+This preserves project isolation while using the account's Default Storage.
+
 ## Non-Negotiable Safety Contract
 
 - Runtime mode remains `EXECUTION_DISABLED` by default.

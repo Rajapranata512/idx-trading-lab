@@ -10,6 +10,7 @@ This runbook deploys the research-only Lakehouse job. It does not activate a sch
 - The input is a frozen, authorized data snapshot in a workspace file or volume.
 - A frozen local feature snapshot contains the complete `eod-technical-v1` contract and is used as the DuckDB parity oracle.
 - The manifest output is a non-public workspace file or volume path.
+- Free Edition uses project-prefixed schemas in the managed `workspace` catalog because Default Storage does not support CLI creation of a separate managed catalog.
 
 Never place a personal access token, OAuth refresh token, password, or client secret in the repository, bundle variables, reports, or website artifacts.
 
@@ -27,11 +28,11 @@ Authentication is a user-controlled security step. Browser login alone does not 
 
 ```powershell
 databricks bundle validate -t development `
-  --var="daily_prices_source=/Volumes/idx_trading_lab/bronze/inputs/prices_daily.csv" `
-  --var="feature_snapshot_source=/Volumes/idx_trading_lab/gold/inputs/features.csv" `
-  --var="bronze_stage_output=/Volumes/idx_trading_lab/monitoring/runs/bronze_stage.json" `
-  --var="parity_output=/Volumes/idx_trading_lab/monitoring/runs/parity.json" `
-  --var="manifest_output=/Volumes/idx_trading_lab/monitoring/manifests/research_run.json"
+  --var="daily_prices_source=/Volumes/workspace/idx_trading_lab_bronze/inputs/prices_daily.csv" `
+  --var="feature_snapshot_source=/Volumes/workspace/idx_trading_lab_gold/inputs/features.parquet" `
+  --var="bronze_stage_output=/Volumes/workspace/idx_trading_lab_monitoring/runs/bronze_stage.json" `
+  --var="parity_output=/Volumes/workspace/idx_trading_lab_monitoring/runs/parity.json" `
+  --var="manifest_output=/Volumes/workspace/idx_trading_lab_monitoring/manifests/research_run.json"
 ```
 
 Validation must show the research job without a schedule and with the `EXECUTION_DISABLED`, `broker_execution=disabled`, and `promotion_state=shadow` tags.
@@ -40,11 +41,11 @@ Validation must show the research job without a schedule and with the `EXECUTION
 
 ```powershell
 databricks bundle deploy -t development `
-  --var="daily_prices_source=/Volumes/idx_trading_lab/bronze/inputs/prices_daily.csv" `
-  --var="feature_snapshot_source=/Volumes/idx_trading_lab/gold/inputs/features.csv" `
-  --var="bronze_stage_output=/Volumes/idx_trading_lab/monitoring/runs/bronze_stage.json" `
-  --var="parity_output=/Volumes/idx_trading_lab/monitoring/runs/parity.json" `
-  --var="manifest_output=/Volumes/idx_trading_lab/monitoring/manifests/research_run.json"
+  --var="daily_prices_source=/Volumes/workspace/idx_trading_lab_bronze/inputs/prices_daily.csv" `
+  --var="feature_snapshot_source=/Volumes/workspace/idx_trading_lab_gold/inputs/features.parquet" `
+  --var="bronze_stage_output=/Volumes/workspace/idx_trading_lab_monitoring/runs/bronze_stage.json" `
+  --var="parity_output=/Volumes/workspace/idx_trading_lab_monitoring/runs/parity.json" `
+  --var="manifest_output=/Volumes/workspace/idx_trading_lab_monitoring/manifests/research_run.json"
 ```
 
 Deployment changes the state from `pushed` to `workspace-deployed`. It does not mean data parity passed and does not make Databricks the primary backend.
@@ -53,11 +54,11 @@ Deployment changes the state from `pushed` to `workspace-deployed`. It does not 
 
 ```powershell
 databricks bundle run idx_research_foundation -t development `
-  --var="daily_prices_source=/Volumes/idx_trading_lab/bronze/inputs/prices_daily.csv" `
-  --var="feature_snapshot_source=/Volumes/idx_trading_lab/gold/inputs/features.csv" `
-  --var="bronze_stage_output=/Volumes/idx_trading_lab/monitoring/runs/bronze_stage.json" `
-  --var="parity_output=/Volumes/idx_trading_lab/monitoring/runs/parity.json" `
-  --var="manifest_output=/Volumes/idx_trading_lab/monitoring/manifests/research_run.json"
+  --var="daily_prices_source=/Volumes/workspace/idx_trading_lab_bronze/inputs/prices_daily.csv" `
+  --var="feature_snapshot_source=/Volumes/workspace/idx_trading_lab_gold/inputs/features.parquet" `
+  --var="bronze_stage_output=/Volumes/workspace/idx_trading_lab_monitoring/runs/bronze_stage.json" `
+  --var="parity_output=/Volumes/workspace/idx_trading_lab_monitoring/runs/parity.json" `
+  --var="manifest_output=/Volumes/workspace/idx_trading_lab_monitoring/manifests/research_run.json"
 ```
 
 Accept the run only when the manifest confirms:
