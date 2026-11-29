@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "pipeline": "databricks_research_foundation",
+  "run_id": "926763733334073",
+  "status": "success",
+  "runtime_mode": "EXECUTION_DISABLED",
+  "started_at": "2026-11-29T13:39:42.307106+00:00",
+  "finished_at": "2026-11-29T13:40:32.121265+00:00",
+  "stages": [
+    {
+      "name": "bronze_silver",
+      "status": "success",
+      "started_at": "2026-11-29T13:39:42.307106+00:00",
+      "runtime_mode": "EXECUTION_DISABLED",
+      "run_id": "926763733334073",
+      "bronze_written": true,
+      "row_count": 56333,
+      "stages": [
+        "bronze_daily_prices",
+        "silver_daily_prices"
+      ],
+      "safety": {
+        "execution_disabled": true,
+        "broker_orders_submitted": false,
+        "promotion_override": false
+      },
+      "finished_at": "2026-11-29T13:39:51.193436+00:00"
+    }
+  ],
+  "parity": {
+    "status": "pass",
+    "tolerance": 1e-09,
+    "reference_rows": 56333,
+    "candidate_rows": 56333,
+    "missing_candidate_columns": [],
+    "extra_candidate_columns": [],
+    "missing_in_candidate": 0,
+    "missing_in_reference": 0,
+    "value_mismatch_count": 0,
+    "value_mismatches": [],
+    "contract_version": "eod-technical-v1",
+    "gold_table": "workspace.idx_trading_lab_gold.features_daily",
+    "runtime_mode": "EXECUTION_DISABLED"
+  },
+  "safety": {
+    "execution_disabled": true,
+    "broker_orders_submitted": false,
+    "promotion_override": false,
+    "risk_gates_modified": false
+  }
+}

@@ -21,7 +21,7 @@
         "format": "csv",
         "grain": "one row per ticker and trading date",
         "owner_stage": "ingest",
-        "databricks_table": "idx_trading_lab.bronze.daily_prices_raw",
+        "databricks_table": "workspace.idx_trading_lab_bronze.daily_prices_raw",
         "quality_contract": [
           "date",
           "ticker",
@@ -41,7 +41,7 @@
         "format": "csv",
         "grain": "one row per ticker, index, and effective period",
         "owner_stage": "universe_gate",
-        "databricks_table": "idx_trading_lab.silver.universe_membership_history",
+        "databricks_table": "workspace.idx_trading_lab_silver.universe_membership_history",
         "quality_contract": [
           "ticker",
           "index",
@@ -58,7 +58,7 @@
         "format": "csv",
         "grain": "one row per ticker and event record",
         "owner_stage": "event_risk_gate",
-        "databricks_table": "idx_trading_lab.silver.event_risk_blacklist"
+        "databricks_table": "workspace.idx_trading_lab_silver.event_risk_blacklist"
       },
       {
         "id": "features",
@@ -67,7 +67,7 @@
         "format": "parquet",
         "grain": "one row per ticker and trading date",
         "owner_stage": "feature_engineering",
-        "databricks_table": "idx_trading_lab.gold.features_daily",
+        "databricks_table": "workspace.idx_trading_lab_gold.features_daily",
         "upstream": [
           "daily_prices",
           "universe_history"
@@ -80,7 +80,7 @@
         "format": "json",
         "grain": "one pipeline decision snapshot",
         "owner_stage": "live_gate",
-        "databricks_table": "idx_trading_lab.gold.signal_candidates",
+        "databricks_table": "workspace.idx_trading_lab_gold.signal_candidates",
         "upstream": [
           "features",
           "event_risk_blacklist"
@@ -93,7 +93,7 @@
         "format": "json",
         "grain": "one published dashboard snapshot",
         "owner_stage": "static_export",
-        "databricks_table": "idx_trading_lab.monitoring.pipeline_runs",
+        "databricks_table": "workspace.idx_trading_lab_monitoring.pipeline_runs",
         "upstream": [
           "daily_signal",
           "features"
