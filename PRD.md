@@ -205,26 +205,28 @@ Model and production-data baseline last verified on 2026-09-08:
 - The enforced point-in-time research panel covers 2024-11-01 through 2026-10-30:
   20,107 of 71,185 scored rows are eligible, 51,078 are excluded, 424 dates and
   52 tickers are eligible, and `current_universe_substitution=false`.
-- The production Model V2 artifacts were retrained at
-  `2026-08-14T17:32:01.108150` with separate calibration and untouched holdout windows.
-- T1: 1,482 labeled rows, holdout AUC 0.5289, ECE 6.525%, five purged folds, and
-  zero OOS trades at the locked 0.52 threshold. Calibration passes numerically, but
-  candidate abstention prevents edge evidence and fails the 120-trade contract.
-- Swing: 490 labeled rows, holdout AUC 0.5012, ECE 19.5131%, five purged folds, and
-  140 OOS trades. Only fold 1 is positive; folds 2-4 have PF below 1 and negative
-  expectancy, while fold 5 abstains. Calibration and stability fail.
-- The accuracy audit contains 3,992 resolved candidates and 0 V2 recommendations.
-  Overall candidate PF is 0.5616 with -0.1519R expectancy; both T1 and Swing remain
-  negative after costs. No fallback/non-model candidate is treated as model evidence.
-- MODEL-05A implementation is locally validated but not yet production-published. Each
-  outer fold now records probability/threshold coverage, explicit abstention reason,
-  seven bounded model/weight/feature challengers selected only inside its fit window,
-  deterministic seed 42, feature contract, rejection status, and experiment fingerprint.
-  Full validation passes 226 Python tests and 16 JavaScript tests.
-- The local nested comparison remains negative. T1 selects 36 trades in one of five
-  folds (PF 0.5806, expectancy -0.0637R) and abstains in four; Swing selects 165 trades,
-  has no profitable fold, and reaches expectancy as low as -0.8354R. No challenger is
-  eligible to become a locked candidate from this evidence.
+- The production Model V2 research artifacts were retrained on 2026-11-29 with separate
+  calibration and holdout windows. T1 has 1,748 labeled rows, holdout AUC 0.4741,
+  ECE 7.3841%, five purged folds, and zero OOS trades at the locked 0.52 threshold.
+- Swing has 554 labeled rows, holdout AUC 0.4418, ECE 14.7553%, five purged folds,
+  and 121 OOS trades. Its two selected folds are both negative after costs; three folds
+  abstain. Discrimination, calibration, sample, edge, and stability gates do not pass.
+- The current accuracy audit contains 4,649 resolved candidates and 0 V2 recommendations.
+  Overall candidate PF is 0.5348 with -0.1625R expectancy; T1 candidate PF is 0.4284
+  with -0.1220R expectancy and Swing candidate PF is 0.5864 with -0.2091R expectancy.
+  No fallback/non-model candidate is treated as model evidence.
+- MODEL-05A is production-published in `reports/model_v2_state.json` from the automated
+  2026-11-29 run. Each outer fold records probability/threshold coverage, explicit
+  abstention reason, bounded model/weight/feature challengers selected only inside its
+  fit window, deterministic seed 42, feature contract, rejection status, and experiment
+  identity. The bounded machine-readable comparison is exported to
+  `reports/model_v2_challenger_comparison.json`.
+- The published nested comparison remains negative. T1 has 1,748 training rows,
+  holdout AUC 0.4741, ECE 7.3841%, and zero selected trades in all five folds because
+  every probability stays below the locked 0.52 threshold. Swing has 554 training rows,
+  holdout AUC 0.4418, ECE 14.7553%, and 121 trades in two selected folds; both are
+  negative after costs (PF 0.9734/-0.0118R and PF 0.9697/-0.0110R), while three folds
+  abstain. No challenger is eligible to become a locked candidate from this evidence.
 - Challenger comparison is explicitly `promotion_eligible=false`. Promotion readiness
   now also requires a separately locked exact-artifact outer evaluation, diagnostics
   schema v1, a deterministic experiment identity, and valid point-in-time provenance.
@@ -525,6 +527,10 @@ Portfolio quality:
     required by section 8 have not been collected.
 13. Live account activation is intentionally absent; current execution status is
     `EXECUTION_DISABLED`.
+14. MODEL-05B has no post-lock chronological outer block. Current market data ends on
+    2026-11-27, the same latest dataset used by the 2026-11-29 artifact refresh; reusing
+    those rows would contaminate exact-artifact evidence. Evaluation must wait for new
+    completed IDX sessions with resolved outcomes and point-in-time universe coverage.
 These blockers are work items, not reasons to weaken thresholds or relabel the product.
 
 ## 10. Roadmap
@@ -666,43 +672,28 @@ and engineering quality without assuming guaranteed returns.
 
 ## Next Action
 
-`MODEL-05A OOS edge recovery and abstention diagnosis` remains the highest-priority
-model research action and is the single next action after completion of the Databricks
-workspace milestone.
-
-DATA-04C is complete and production-verified. The point-in-time rebuild removed the
-survivorship-unsafe evidence but exposed the real blocker: T1 abstains on every outer fold,
-while Swing has weak discrimination, poor calibration, and unstable negative returns.
-MODEL-05A must diagnose and test bounded challengers without selecting on outer-fold
-results or weakening the Final Decision Contract.
+`MODEL-05B locked-artifact outer evaluation` is the single next action. MODEL-05A is
+production-published and confirms that nested challenger research cannot authorize the
+saved artifact: T1 fully abstains and Swing remains negative after costs.
 
 Acceptance criteria:
 
-1. Freeze dataset
-   `1cb9682a3d166001a21ada14abfa13ce1e9abc1e258a133fb389e22d6e6fa5c2`, the
-   point-in-time membership filter, after-cost labels, purged date splits, and candidate
-   policy as the baseline. Any contract change must create a separately named experiment.
-2. Publish per-mode and per-fold probability diagnostics before model changes: score
-   quantiles, threshold coverage, selected/non-selected counts, class balance, AUC, ECE,
-   PF, expectancy, MaxDD, and explicit abstention reasons. T1's zero-trade result must be
-   reproducible and distinguish model confidence collapse from candidate-filter rejection.
-3. Compare a bounded challenger set that matches available sample size, including a
-   regularized linear baseline, the current tree model, class-weight alternatives, and
-   train-only feature ablations. Deep learning remains excluded until effective sample
-   depth and an untouched validation budget justify it.
-4. Use nested, chronological evaluation: all feature/model/calibration/threshold choices
-   are made inside training/calibration windows; each outer fold remains untouched until
-   its single evaluation. Persist every attempted configuration, seed, feature contract,
-   rejection reason, and aggregate/segment result to prevent winner-only reporting.
-5. Evaluate T1 and Swing independently against section 7 without relaxing it: at least
-   five purged folds, at least 120 eligible OOS trades, holdout ECE <= 10%, AUC >= 0.52,
-   median PF >= 1.25, median expectancy > 0.03R, MaxDD <= 12%, and at least 60% profitable
-   folds. A mode that cannot meet the sample or edge requirements remains no-trade.
-6. Add regression tests for leakage boundaries, deterministic experiment identity,
-   zero-trade diagnostics, outer-fold isolation, and fail-closed promotion. Publish a
-   versioned research comparison, update the manifest/PRD, and keep
-   `EXECUTION_DISABLED`, Model V2 `SHADOW/BLOCKED`, rollout 0%, and
-   `final_execution_eligible=false` unless every later promotion stage separately passes.
+1. Freeze each saved artifact hash, training-frame hash, feature contract, calibration
+   method, and locked threshold before reading any new outer-evaluation row.
+2. Evaluate T1 and Swing independently on a chronological outer block that was not used
+   for challenger selection, fitting, calibration, or threshold choice. Do not aggregate
+   heterogeneous nested challengers as evidence for the saved artifact.
+3. Persist exact-artifact provenance, point-in-time universe diagnostics, candidate
+   alignment, probability coverage, AUC, ECE, trades, PF, expectancy, MaxDD, and explicit
+   abstention reasons in a versioned machine-readable report.
+4. Fail closed on artifact/data hash mismatch, uncovered universe dates, missing outcome
+   bars, non-finite probabilities, or insufficient sample. Never lower a threshold to
+   create trades.
+5. Add regression tests for exact-artifact matching, outer-block isolation, deterministic
+   report identity, and promotion rejection when evidence belongs to a different artifact.
+6. Keep `EXECUTION_DISABLED`, Model V2 `SHADOW/BLOCKED`, rollout 0%, and
+   `final_execution_eligible=false`; a later promotion review remains separate even if the
+   outer evaluation passes numerically.
 
 Likely files: `src/model_v2/train.py`, a focused research-comparison module,
 Model V2 diagnostics/reports, configuration, regression tests, manifest evidence,
