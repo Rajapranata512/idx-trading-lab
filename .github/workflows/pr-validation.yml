@@ -32,6 +32,9 @@ jobs:
       - name: Run Python tests
         run: python -m pytest -q
 
+      - name: Validate research foundation pipeline
+        run: python scripts/run_research_pipeline.py
+
   javascript-tests:
     runs-on: ubuntu-latest
     steps:

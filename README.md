@@ -26,6 +26,22 @@ It generates:
 - HTML / CSV / JSON reports
 - optional Telegram summary
 
+## Data Engineer + AI Engineer foundation
+
+The repository also includes a reproducible research foundation for portfolio
+and ML engineering review:
+
+- data catalog and lineage: `config/data_catalog.json`;
+- DuckDB warehouse: `python scripts/build_duckdb_warehouse.py`;
+- point-in-time feature store: `python scripts/build_feature_store.py`;
+- ordered foundation pipeline: `python scripts/run_research_pipeline.py`;
+- MLflow tracking/registry: `python scripts/track_model_v2_mlflow.py`;
+- advisory feature/model drift monitoring: `python scripts/monitor_feature_drift.py`.
+
+All tracking and monitoring artifacts remain research-only. They cannot promote
+Model V2, weaken risk gates, or activate broker execution. The runtime remains
+`EXECUTION_DISABLED`.
+
 ## Runtime config
 
 Primary runtime config:

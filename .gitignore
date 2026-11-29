@@ -36,3 +36,8 @@ USER.md
 # Allow web static exports (needed by Vercel frontend)
 !web/reports/
 !web/public_*.json
+
+# Local analytical warehouse artifacts
+warehouse/*.duckdb
+warehouse/*.duckdb.wal
+mlruns/

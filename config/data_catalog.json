@@ -1,0 +1,74 @@
+{
+  "catalog_version": "1.0",
+  "project": "idx-trading-lab",
+  "runtime_mode": "EXECUTION_DISABLED",
+  "datasets": [
+    {
+      "id": "daily_prices",
+      "path": "data/raw/prices_daily.csv",
+      "kind": "source",
+      "format": "csv",
+      "grain": "one row per ticker and trading date",
+      "owner_stage": "ingest",
+      "quality_contract": ["date", "ticker", "open", "high", "low", "close", "volume", "source", "ingested_at"]
+    },
+    {
+      "id": "universe_history",
+      "path": "data/reference/universe_history.csv",
+      "kind": "reference",
+      "format": "csv",
+      "grain": "one row per ticker, index, and effective period",
+      "owner_stage": "universe_gate",
+      "quality_contract": ["ticker", "index", "effective_from", "effective_until", "source", "source_document"]
+    },
+    {
+      "id": "event_risk_blacklist",
+      "path": "data/reference/event_risk_blacklist.csv",
+      "kind": "reference",
+      "format": "csv",
+      "grain": "one row per ticker and event record",
+      "owner_stage": "event_risk_gate"
+    },
+    {
+      "id": "features",
+      "path": "data/processed/features.parquet",
+      "kind": "derived",
+      "format": "parquet",
+      "grain": "one row per ticker and trading date",
+      "owner_stage": "feature_engineering",
+      "upstream": ["daily_prices", "universe_history"]
+    },
+    {
+      "id": "daily_signal",
+      "path": "reports/daily_signal.json",
+      "kind": "serving",
+      "format": "json",
+      "grain": "one pipeline decision snapshot",
+      "owner_stage": "live_gate",
+      "upstream": ["features", "event_risk_blacklist"]
+    },
+    {
+      "id": "dashboard_snapshot",
+      "path": "web/public_dashboard.json",
+      "kind": "serving",
+      "format": "json",
+      "grain": "one published dashboard snapshot",
+      "owner_stage": "static_export",
+      "upstream": ["daily_signal", "features"]
+    }
+  ],
+  "lineage": [
+    ["daily_prices", "features"],
+    ["universe_history", "features"],
+    ["features", "daily_signal"],
+    ["event_risk_blacklist", "daily_signal"],
+    ["daily_signal", "dashboard_snapshot"],
+    ["features", "dashboard_snapshot"]
+  ],
+  "safety_invariants": [
+    "Universe periods must pass point-in-time validation before daily scoring.",
+    "Data freshness failure must block the run rather than silently reuse stale membership.",
+    "EXECUTION_DISABLED remains the default runtime posture.",
+    "Dashboard output is research-only and does not activate broker execution."
+  ]
+}
