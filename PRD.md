@@ -13,6 +13,9 @@ runbooks; volatile run output stays in structured reports.
 Read this block after `AGENTS.md`. Do not scan the repository.
 
 - Product: regime-aware, risk-first decision and execution platform for IDX equities.
+- Target platform: Databricks Lakehouse for governed Bronze/Silver/Gold data,
+  feature lifecycle, MLflow shadow experiments, orchestration, and observability;
+  DuckDB remains the parity reference and local fallback until cutover gates pass.
 - Policies: every T1/Swing, bullish/sideways/bearish, and long/short/hedge policy is
   evaluated and promoted independently.
 - End state: an evidence-gated portfolio engine seeks positive after-cost expectancy
@@ -79,6 +82,12 @@ Long-term multi-regime objective:
 This is an engineering and research objective, not a guarantee of profit in every
 session or regime. Capital preservation and abstention remain successful decisions
 when no policy has proven positive edge.
+
+The final data and ML platform target is a Databricks Lakehouse described in
+`docs/DATABRICKS_LAKEHOUSE_ARCHITECTURE.md`. Platform migration is independent
+of trading authorization: Delta tables, Databricks Jobs, Feature Store, MLflow,
+and Databricks SQL remain research/shadow infrastructure until local parity,
+data-quality, model, operational, and human-authorization gates pass.
 
 ## 2. Users And Value
 
@@ -556,6 +565,23 @@ same-day production reconciliation remains incomplete.
 
 Exit: reproducible point-in-time research window with documented coverage and no
 unresolved active quality blocker.
+
+### Parallel Platform Track - Databricks Lakehouse
+
+Status: target architecture approved; repository implementation and workspace
+deployment evidence are pending. DuckDB remains the active local analytical backend
+and parity oracle.
+
+- Implement governed Bronze, Silver, Gold, ML, and monitoring contracts.
+- Preserve immutable source provenance and point-in-time universe evidence.
+- Orchestrate fail-closed research jobs with no broker side effects.
+- Track T1 and Swing shadow experiments independently in MLflow.
+- Require machine-readable DuckDB/Databricks feature and gate parity.
+- Publish only sanitized observability snapshots to the public website.
+- Cut over the analytical backend only after parity and operational gates pass.
+
+Exit: one frozen-input workspace run passes data, feature, gate, and monitoring
+parity without changing model promotion, rollout, or execution state.
 
 ### Phase 4 - Candidate Edge Redesign
 
