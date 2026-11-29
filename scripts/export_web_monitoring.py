@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import importlib.util
 import json
 import sys
@@ -148,4 +149,10 @@ def export_web_monitoring(
 
 
 if __name__ == "__main__":
-    print(export_web_monitoring())
+    parser = argparse.ArgumentParser(description="Export the public observability snapshot")
+    parser.add_argument(
+        "--databricks-snapshot",
+        help="Use a validated Databricks manifest instead of rebuilding the local snapshot",
+    )
+    args = parser.parse_args()
+    print(export_web_monitoring(databricks_snapshot_path=args.databricks_snapshot))

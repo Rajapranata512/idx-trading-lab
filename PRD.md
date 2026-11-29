@@ -252,7 +252,10 @@ Model and production-data baseline last verified on 2026-09-08:
   `4007dee3a36a4d5ca9669a6dad46450a` completed without model registration or promotion.
   The manifest confirms zero broker orders, zero promotion override, and unchanged risk
   gates. DuckDB remains primary; deployment and parity evidence are preserved as bounded
-  JSON reports, and no recurring Databricks schedule is enabled.
+  JSON reports, and no recurring Databricks schedule is enabled. The daily workflow now
+  contains a guarded upload/deploy/run/download path for Databricks; it is pending only
+  the GitHub Actions `DATABRICKS_HOST` and `DATABRICKS_TOKEN` secrets, which are not
+  currently present. Local daily publication remains independent and safe.
 
 This baseline may be replaced only by a newer versioned experiment using the same
 point-in-time, after-cost, leakage-safe evidence contract.
@@ -672,32 +675,22 @@ and engineering quality without assuming guaranteed returns.
 
 ## Next Action
 
-`MODEL-05B locked-artifact outer evaluation` is the single next action. MODEL-05A is
-production-published and confirms that nested challenger research cannot authorize the
-saved artifact: T1 fully abstains and Swing remains negative after costs.
+`DATABRICKS-AUTO-01` is the single next action: configure the two GitHub Actions
+connector secrets and run one manual daily workflow to verify upload, bounded job
+success, downloaded parity evidence, and the Databricks-backed website snapshot.
 
 Acceptance criteria:
 
-1. Freeze each saved artifact hash, training-frame hash, feature contract, calibration
-   method, and locked threshold before reading any new outer-evaluation row.
-2. Evaluate T1 and Swing independently on a chronological outer block that was not used
-   for challenger selection, fitting, calibration, or threshold choice. Do not aggregate
-   heterogeneous nested challengers as evidence for the saved artifact.
-3. Persist exact-artifact provenance, point-in-time universe diagnostics, candidate
-   alignment, probability coverage, AUC, ECE, trades, PF, expectancy, MaxDD, and explicit
-   abstention reasons in a versioned machine-readable report.
-4. Fail closed on artifact/data hash mismatch, uncovered universe dates, missing outcome
-   bars, non-finite probabilities, or insufficient sample. Never lower a threshold to
-   create trades.
-5. Add regression tests for exact-artifact matching, outer-block isolation, deterministic
-   report identity, and promotion rejection when evidence belongs to a different artifact.
-6. Keep `EXECUTION_DISABLED`, Model V2 `SHADOW/BLOCKED`, rollout 0%, and
-   `final_execution_eligible=false`; a later promotion review remains separate even if the
-   outer evaluation passes numerically.
+1. `DATABRICKS_HOST` and `DATABRICKS_TOKEN` exist in GitHub Actions without appearing
+   in logs, reports, or repository files.
+2. The workflow uploads the validated frozen inputs, runs the existing unscheduled
+   development bundle, and downloads a successful manifest and parity report.
+3. Website monitoring uses only the sanitized Databricks manifest after parity passes;
+   otherwise it remains on the local snapshot.
+4. `EXECUTION_DISABLED`, Model V2 `SHADOW/BLOCKED`, rollout 0%, and
+   `final_execution_eligible=false` remain unchanged.
 
-Likely files: `src/model_v2/train.py`, a focused research-comparison module,
-Model V2 diagnostics/reports, configuration, regression tests, manifest evidence,
-runbook, and this PRD.
+After this connector verification, resume `MODEL-05B locked-artifact outer evaluation`.
 
 ## 11. Portfolio Release Checklist
 

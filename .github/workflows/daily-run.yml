@@ -30,6 +30,10 @@ concurrency:
 jobs:
   run-pipeline:
     runs-on: ubuntu-latest
+    env:
+      # Optional until the repository owner configures the connector in GitHub Actions.
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
 
     steps:
     - name: Checkout repository
@@ -90,10 +94,71 @@ jobs:
         # Bind exact data and feature contracts to the checked-out source revision.
         python -m src.cli build-research-manifest
 
+    - name: Set up Databricks CLI
+      if: ${{ env.DATABRICKS_HOST != '' && env.DATABRICKS_TOKEN != '' }}
+      uses: databricks/setup-cli@main
+
+    - name: Publish validated snapshot to Databricks
+      if: ${{ env.DATABRICKS_HOST != '' && env.DATABRICKS_TOKEN != '' }}
+      run: |
+        set -euo pipefail
+        databricks_fs_base="dbfs:/Volumes/workspace/idx_trading_lab"
+        databricks fs cp data/raw/prices_daily.csv "${databricks_fs_base}_bronze/inputs/prices_daily.csv" --overwrite
+        databricks fs cp data/processed/features.parquet "${databricks_fs_base}_gold/inputs/features.parquet" --overwrite
+
+        databricks bundle validate -t development \
+          --var="daily_prices_source=${databricks_fs_base}_bronze/inputs/prices_daily.csv" \
+          --var="feature_snapshot_source=${databricks_fs_base}_gold/inputs/features.parquet" \
+          --var="bronze_stage_output=${databricks_fs_base}_monitoring/runs/bronze_stage.json" \
+          --var="parity_output=${databricks_fs_base}_monitoring/runs/parity.json" \
+          --var="manifest_output=${databricks_fs_base}_monitoring/manifests/research_run.json"
+        databricks bundle deploy -t development \
+          --var="daily_prices_source=${databricks_fs_base}_bronze/inputs/prices_daily.csv" \
+          --var="feature_snapshot_source=${databricks_fs_base}_gold/inputs/features.parquet" \
+          --var="bronze_stage_output=${databricks_fs_base}_monitoring/runs/bronze_stage.json" \
+          --var="parity_output=${databricks_fs_base}_monitoring/runs/parity.json" \
+          --var="manifest_output=${databricks_fs_base}_monitoring/manifests/research_run.json"
+        databricks bundle run idx_research_foundation -t development \
+          --var="daily_prices_source=${databricks_fs_base}_bronze/inputs/prices_daily.csv" \
+          --var="feature_snapshot_source=${databricks_fs_base}_gold/inputs/features.parquet" \
+          --var="bronze_stage_output=${databricks_fs_base}_monitoring/runs/bronze_stage.json" \
+          --var="parity_output=${databricks_fs_base}_monitoring/runs/parity.json" \
+          --var="manifest_output=${databricks_fs_base}_monitoring/manifests/research_run.json"
+
+        mkdir -p reports
+        databricks fs cp "${databricks_fs_base}_monitoring/manifests/research_run.json" reports/databricks_run_manifest.json --overwrite
+        databricks fs cp "${databricks_fs_base}_monitoring/runs/parity.json" reports/databricks_parity_report.json --overwrite
+        python - <<'PY'
+        import json
+        from pathlib import Path
+        manifest = json.loads(Path("reports/databricks_run_manifest.json").read_text())
+        parity = json.loads(Path("reports/databricks_parity_report.json").read_text())
+        if manifest.get("runtime_mode") != "EXECUTION_DISABLED" or manifest.get("status") != "success":
+            raise SystemExit("Databricks manifest did not pass the research-only safety gate")
+        if parity.get("status") != "pass":
+            raise SystemExit("Databricks parity did not pass")
+        PY
+        echo "### Databricks publish" >> "$GITHUB_STEP_SUMMARY"
+        echo "Validated snapshot uploaded and bounded research job completed with parity pass." >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Report Databricks connector status
+      if: ${{ env.DATABRICKS_HOST == '' || env.DATABRICKS_TOKEN == '' }}
+      run: |
+        {
+          echo "### Databricks publish pending"
+          echo ""
+          echo "GitHub Actions secrets DATABRICKS_HOST and DATABRICKS_TOKEN are not both configured."
+          echo "The local pipeline continues safely; no upload or Databricks job run was attempted."
+        } >> "$GITHUB_STEP_SUMMARY"
+
     - name: Export Website Observability Snapshot
       run: |
         # Publish catalog, pipeline, feature-store, MLflow, drift, and safety metadata.
-        python scripts/export_web_monitoring.py
+        if [ -f reports/databricks_run_manifest.json ]; then
+          python scripts/export_web_monitoring.py --databricks-snapshot reports/databricks_run_manifest.json
+        else
+          python scripts/export_web_monitoring.py
+        fi
 
     - name: Export Static UI Data
       env:

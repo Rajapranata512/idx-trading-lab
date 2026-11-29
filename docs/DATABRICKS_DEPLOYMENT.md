@@ -2,6 +2,23 @@
 
 This runbook deploys the research-only Lakehouse job. It does not activate a schedule, model promotion, universe promotion, Telegram delivery, or broker execution.
 
+## Automatic Daily Publish
+
+The GitHub Actions daily workflow now performs the controlled handoff after the local
+pipeline and research manifest pass: it uploads `prices_daily.csv` and
+`features.parquet` to the governed volumes, validates and deploys the bundle, waits for
+the bounded four-stage job, downloads parity and manifest evidence, and only then uses
+the sanitized Databricks manifest for the public observability snapshot.
+
+Configure these repository secrets once in GitHub Actions; never commit their values:
+
+- `DATABRICKS_HOST`: the workspace URL;
+- `DATABRICKS_TOKEN`: a least-privilege non-interactive credential for bundle and volume operations.
+
+When either secret is absent, the workflow writes a visible pending status to the run
+summary and continues the local DuckDB pipeline. It does not upload, skip safety gates,
+or claim that Databricks ran. The Databricks bundle itself remains unscheduled.
+
 ## Required State
 
 - Repository tests and Databricks asset tests pass.
