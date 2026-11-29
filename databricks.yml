@@ -1,0 +1,16 @@
+bundle:
+  name: idx-trading-lab
+
+include:
+  - resources/*.yml
+
+variables:
+  daily_prices_source:
+    description: Workspace or volume path to the frozen daily-prices input
+  manifest_output:
+    description: Workspace or volume path for the research run manifest
+
+targets:
+  development:
+    mode: development
+    default: true

@@ -1,0 +1,18 @@
+resources:
+  jobs:
+    idx_research_foundation:
+      name: idx-trading-lab-research-foundation
+      max_concurrent_runs: 1
+      tags:
+        runtime_mode: EXECUTION_DISABLED
+        broker_execution: disabled
+        promotion_state: shadow
+      tasks:
+        - task_key: bronze_silver
+          spark_python_task:
+            python_file: ../scripts/run_databricks_research_pipeline.py
+            parameters:
+              - --daily-prices
+              - ${var.daily_prices_source}
+              - --manifest-output
+              - ${var.manifest_output}
