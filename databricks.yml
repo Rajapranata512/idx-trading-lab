@@ -1,0 +1,25 @@
+bundle:
+  name: idx-trading-lab
+
+include:
+  - resources/*.yml
+
+variables:
+  daily_prices_source:
+    description: Workspace or volume path to the frozen daily-prices input
+  feature_snapshot_source:
+    description: Workspace or volume path to a frozen local feature snapshot
+  bronze_stage_output:
+    description: Volume path for the Bronze and Silver stage result
+  parity_output:
+    description: Volume path for the machine-readable parity report
+  manifest_output:
+    description: Workspace or volume path for the research run manifest
+  mlflow_experiment:
+    description: Workspace experiment path for shadow-only pipeline tracking
+    default: /Shared/idx-trading-lab-shadow
+
+targets:
+  development:
+    mode: development
+    default: true

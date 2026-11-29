@@ -34,8 +34,8 @@ def track_experiment_run(
     """
     client = mlflow_module or _load_mlflow()
     client.set_experiment(experiment_name)
-    run_tags = {"execution_disabled": "true", "promotion_state": "shadow"}
-    run_tags.update(tags or {})
+    run_tags = dict(tags or {})
+    run_tags.update({"execution_disabled": "true", "promotion_state": "shadow"})
     with client.start_run() as run:
         client.log_params(dict(params))
         client.log_metrics({key: float(value) for key, value in metrics.items()})
@@ -48,6 +48,29 @@ def track_experiment_run(
         version = client.register_model(model_uri, registered_model_name)
         result.update({"registered_model": str(version.name), "version": str(version.version)})
     return result
+
+
+def track_databricks_shadow_run(
+    mlflow_module: Any | None = None,
+    *,
+    experiment_name: str,
+    params: Mapping[str, Any],
+    metrics: Mapping[str, float],
+    tags: Mapping[str, str] | None = None,
+    artifact_paths: Sequence[str] = (),
+    tracking_uri: str = "databricks",
+) -> dict[str, str]:
+    """Track a Databricks run without exposing registry promotion operations."""
+    client = mlflow_module or _load_mlflow()
+    client.set_tracking_uri(tracking_uri)
+    return track_experiment_run(
+        client,
+        experiment_name=experiment_name,
+        params=params,
+        metrics=metrics,
+        tags=tags,
+        artifact_paths=artifact_paths,
+    )
 
 
 def log_model_state_report(

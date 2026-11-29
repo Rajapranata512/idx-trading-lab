@@ -10,6 +10,15 @@ import duckdb
 from src.features.contract import DERIVED_FEATURE_COLUMNS, FEATURE_CONTRACT_VERSION
 
 
+def feature_store_contract() -> dict[str, object]:
+    """Return the immutable entity-time and feature contract for backend parity."""
+    return {
+        "contract_version": FEATURE_CONTRACT_VERSION,
+        "entity_keys": ["ticker", "date"],
+        "feature_columns": list(DERIVED_FEATURE_COLUMNS),
+    }
+
+
 def _quote_identifier(value: str) -> str:
     if not value or any(not (character.isalnum() or character == "_") for character in value):
         raise ValueError(f"Invalid feature-store identifier: {value!r}")

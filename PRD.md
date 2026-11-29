@@ -1,6 +1,6 @@
 # PRD - IDX Trading Lab
 
-Revision: 2026-09-08
+Revision: 2026-11-29
 
 Owner: Project repository
 Status: Active, research/shadow, not final decision
@@ -13,6 +13,9 @@ runbooks; volatile run output stays in structured reports.
 Read this block after `AGENTS.md`. Do not scan the repository.
 
 - Product: regime-aware, risk-first decision and execution platform for IDX equities.
+- Target platform: Databricks Lakehouse for governed Bronze/Silver/Gold data,
+  feature lifecycle, MLflow shadow experiments, orchestration, and observability;
+  DuckDB remains the parity reference and local fallback until cutover gates pass.
 - Policies: every T1/Swing, bullish/sideways/bearish, and long/short/hedge policy is
   evaluated and promoted independently.
 - End state: an evidence-gated portfolio engine seeks positive after-cost expectancy
@@ -79,6 +82,12 @@ Long-term multi-regime objective:
 This is an engineering and research objective, not a guarantee of profit in every
 session or regime. Capital preservation and abstention remain successful decisions
 when no policy has proven positive edge.
+
+The final data and ML platform target is a Databricks Lakehouse described in
+`docs/DATABRICKS_LAKEHOUSE_ARCHITECTURE.md`. Platform migration is independent
+of trading authorization: Delta tables, Databricks Jobs, Feature Store, MLflow,
+and Databricks SQL remain research/shadow infrastructure until local parity,
+data-quality, model, operational, and human-authorization gates pass.
 
 ## 2. Users And Value
 
@@ -174,7 +183,7 @@ Authoritative paths:
 
 ## Current State
 
-Last verified on 2026-09-08:
+Model and production-data baseline last verified on 2026-09-08:
 
 - PR #25 deployed point-in-time research-universe enforcement. Training, candidate
   alignment, labels, and historical accuracy audits now reject uncovered dates and
@@ -225,6 +234,14 @@ Last verified on 2026-09-08:
   order is authorized.
 - The 5m/15m, sentiment, and pre-open auction foundations remain disabled until licensed
   data, qualified artifacts, timestamp-safe evidence, and real shadow sessions exist.
+- Databricks Lakehouse implementation is locally validated on branch
+  `codex/databricks-lakehouse-20261129`. It includes strict `EXECUTION_DISABLED`
+  configuration, idempotent Bronze retry handling, fail-closed Silver validation,
+  Gold feature publication with frozen DuckDB parity, monitoring manifests, MLflow
+  shadow-only tracking, sanitized website snapshots, and a four-stage serverless Asset
+  Bundle with no schedule. Validation passes 284 Python tests and 16 JavaScript tests;
+  CLI bundle validation reaches authentication without a reported local schema error.
+  The latest hardening changes are not yet pushed, merged, or workspace-deployed.
 
 This baseline may be replaced only by a newer versioned experiment using the same
 point-in-time, after-cost, leakage-safe evidence contract.
@@ -499,6 +516,10 @@ Portfolio quality:
     required by section 8 have not been collected.
 13. Live account activation is intentionally absent; current execution status is
     `EXECUTION_DISABLED`.
+14. Databricks browser login is valid, but the available CLI profile still returns
+    `invalid_grant` for its refresh token and the attempted new OAuth authorization
+    timed out. Bundle validation reaches authentication without a reported local schema
+    error, but no workspace resource is deployed and no dry-run evidence exists.
 
 These blockers are work items, not reasons to weaken thresholds or relabel the product.
 
@@ -556,6 +577,23 @@ same-day production reconciliation remains incomplete.
 
 Exit: reproducible point-in-time research window with documented coverage and no
 unresolved active quality blocker.
+
+### Parallel Platform Track - Databricks Lakehouse
+
+Status: target architecture approved; repository implementation and workspace
+deployment evidence are pending. DuckDB remains the active local analytical backend
+and parity oracle.
+
+- Implement governed Bronze, Silver, Gold, ML, and monitoring contracts.
+- Preserve immutable source provenance and point-in-time universe evidence.
+- Orchestrate fail-closed research jobs with no broker side effects.
+- Track T1 and Swing shadow experiments independently in MLflow.
+- Require machine-readable DuckDB/Databricks feature and gate parity.
+- Publish only sanitized observability snapshots to the public website.
+- Cut over the analytical backend only after parity and operational gates pass.
+
+Exit: one frozen-input workspace run passes data, feature, gate, and monitoring
+parity without changing model promotion, rollout, or execution state.
 
 ### Phase 4 - Candidate Edge Redesign
 
@@ -624,7 +662,28 @@ and engineering quality without assuming guaranteed returns.
 
 ## Next Action
 
-`MODEL-05A OOS edge recovery and abstention diagnosis` is the single next action.
+`DATABRICKS-01 authenticated workspace validation and bounded dry run` is the single
+next action.
+
+Acceptance criteria:
+
+1. Complete the user-controlled OAuth account selection for CLI profile
+   `idx-trading-lab` without committing or displaying credentials.
+2. Validate the Asset Bundle against the authenticated Free Edition workspace and
+   preserve the `EXECUTION_DISABLED`, `broker_execution=disabled`, and
+   `promotion_state=shadow` tags with no schedule.
+3. Deploy only the development research job and run one bounded frozen-input test;
+   do not send Telegram, promote a model, alter rollout, or call a broker.
+4. Persist a sanitized deployment-state manifest and DuckDB/Databricks parity report.
+   Failed validation or parity must keep DuckDB primary and record the exact blocker.
+5. After local and repository checks pass, push the task branch, open a PR, wait for
+   required checks, merge, and verify passive CI/Vercel state separately from workspace
+   deployment.
+
+## Deferred Model Action
+
+`MODEL-05A OOS edge recovery and abstention diagnosis` remains the highest-priority
+model research action after the Databricks workspace milestone.
 
 DATA-04C is complete and production-verified. The point-in-time rebuild removed the
 survivorship-unsafe evidence but exposed the real blocker: T1 abstains on every outer fold,

@@ -1,0 +1,58 @@
+resources:
+  jobs:
+    idx_research_foundation:
+      name: idx-trading-lab-research-foundation
+      max_concurrent_runs: 1
+      tags:
+        runtime_mode: EXECUTION_DISABLED
+        broker_execution: disabled
+        promotion_state: shadow
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "2"
+      tasks:
+        - task_key: bronze_silver
+          spark_python_task:
+            python_file: ../scripts/run_databricks_research_pipeline.py
+            parameters:
+              - --daily-prices
+              - ${var.daily_prices_source}
+              - --stage-output
+              - ${var.bronze_stage_output}
+          environment_key: default
+        - task_key: gold_parity
+          depends_on:
+            - task_key: bronze_silver
+          spark_python_task:
+            python_file: ../scripts/run_databricks_gold_parity.py
+            parameters:
+              - --feature-snapshot
+              - ${var.feature_snapshot_source}
+              - --parity-output
+              - ${var.parity_output}
+          environment_key: default
+        - task_key: monitoring_manifest
+          depends_on:
+            - task_key: gold_parity
+          spark_python_task:
+            python_file: ../scripts/finalize_databricks_research_run.py
+            parameters:
+              - --bronze-stage
+              - ${var.bronze_stage_output}
+              - --parity-report
+              - ${var.parity_output}
+              - --manifest-output
+              - ${var.manifest_output}
+          environment_key: default
+        - task_key: mlflow_shadow
+          depends_on:
+            - task_key: monitoring_manifest
+          spark_python_task:
+            python_file: ../scripts/track_databricks_pipeline_shadow.py
+            parameters:
+              - --manifest
+              - ${var.manifest_output}
+              - --experiment
+              - ${var.mlflow_experiment}
+          environment_key: default

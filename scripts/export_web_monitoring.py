@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.features.contract import DERIVED_FEATURE_COLUMNS
 from src.monitoring import monitor_feature_drift
 from src.orchestration import run_research_foundation
+from src.lakehouse.public_snapshot import sanitize_public_snapshot
 
 
 def _load_json(path: Path, default: Any) -> Any:
@@ -77,8 +78,25 @@ def _table_row_count(warehouse: Path, table: str) -> int:
         return int(connection.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0])
 
 
-def export_web_monitoring(root: str | Path = ".", output_path: str | Path = "web/public_monitoring.json") -> Path:
+def export_web_monitoring(
+    root: str | Path = ".",
+    output_path: str | Path = "web/public_monitoring.json",
+    *,
+    databricks_snapshot_path: str | Path | None = None,
+) -> Path:
     root_path = Path(root)
+    output = root_path / output_path if not Path(output_path).is_absolute() else Path(output_path)
+    if databricks_snapshot_path is not None:
+        source = Path(databricks_snapshot_path)
+        if not source.is_absolute():
+            source = root_path / source
+        source_payload = json.loads(source.read_text(encoding="utf-8"))
+        payload = sanitize_public_snapshot(source_payload)
+        payload["source_backend"] = "databricks"
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(payload, indent=2, ensure_ascii=True), encoding="utf-8")
+        return output
+
     warehouse = root_path / "warehouse/idx_trading_lab.duckdb"
     requested_columns = _catalog_feature_columns(root_path)
     pipeline = run_research_foundation(
@@ -124,7 +142,6 @@ def export_web_monitoring(root: str | Path = ".", output_path: str | Path = "web
             "broker_orders_submitted": False,
         },
     }
-    output = root_path / output_path if not Path(output_path).is_absolute() else Path(output_path)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(payload, indent=2, ensure_ascii=True), encoding="utf-8")
     return output

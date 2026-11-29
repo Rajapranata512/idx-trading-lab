@@ -36,6 +36,19 @@ and ML engineering review:
 - point-in-time feature store: `python scripts/build_feature_store.py`;
 - ordered foundation pipeline: `python scripts/run_research_pipeline.py`;
 - MLflow tracking/registry: `python scripts/track_model_v2_mlflow.py`;
+
+### Databricks target platform
+
+Databricks is the target governed Lakehouse backend for Bronze/Silver/Gold
+data, orchestration, feature lifecycle, MLflow shadow experiments, drift
+monitoring, and website observability. DuckDB remains the local fallback and
+parity oracle until a frozen-input comparison passes.
+
+- Architecture: `docs/DATABRICKS_LAKEHOUSE_ARCHITECTURE.md`.
+- Deployment runbook: `docs/DATABRICKS_DEPLOYMENT.md`.
+- Bundle entrypoint: `databricks.yml`.
+- Safety posture: `EXECUTION_DISABLED`; no schedule or broker side effect is
+  enabled by the bundle.
 - advisory feature/model drift monitoring: `python scripts/monitor_feature_drift.py`.
 
 All tracking and monitoring artifacts remain research-only. They cannot promote

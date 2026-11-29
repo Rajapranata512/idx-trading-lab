@@ -1,0 +1,39 @@
+{
+  "version": "1.0",
+  "runtime_mode": "EXECUTION_DISABLED",
+  "execution_disabled": true,
+  "catalog": "idx_trading_lab",
+  "schemas": {
+    "bronze": "bronze",
+    "silver": "silver",
+    "gold": "gold",
+    "ml": "ml",
+    "monitoring": "monitoring"
+  },
+  "tables": {
+    "bronze": {
+      "daily_prices_raw": "daily_prices_raw",
+      "provider_runs": "provider_runs"
+    },
+    "silver": {
+      "daily_prices_validated": "daily_prices_validated",
+      "universe_membership_history": "universe_membership_history",
+      "event_risk_blacklist": "event_risk_blacklist"
+    },
+    "gold": {
+      "features_daily": "features_daily",
+      "signal_candidates": "signal_candidates",
+      "execution_plan_shadow": "execution_plan_shadow"
+    },
+    "ml": {
+      "feature_metadata": "feature_metadata",
+      "candidate_models": "candidate_models"
+    },
+    "monitoring": {
+      "data_quality_metrics": "data_quality_metrics",
+      "feature_drift_metrics": "feature_drift_metrics",
+      "pipeline_runs": "pipeline_runs"
+    }
+  },
+  "feature_contract_version": "eod-technical-v1"
+}

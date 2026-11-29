@@ -15,6 +15,9 @@ on:
       - 'src/**'
       - 'scripts/**'
       - 'config/**'
+      - 'databricks.yml'
+      - 'resources/**'
+      - 'docs/DATABRICKS_*.md'
   workflow_dispatch: # Allows manual trigger from GitHub UI
 
 permissions:
@@ -50,6 +53,11 @@ jobs:
       run: |
         python -m pip install --upgrade pip
         pip install -r requirements.txt
+
+    - name: Validate Databricks Assets
+      run: |
+        # Validate static safety and bundle contracts only. Workspace deployment is opt-in.
+        python -m pytest --rootdir . -p no:cacheprovider tests/test_databricks_assets.py -q
 
     - name: Verify EOD reconciliation configuration
       # EODHD is a deferred research reconciliation source. Its quota or
