@@ -82,6 +82,11 @@ jobs:
         # Bind exact data and feature contracts to the checked-out source revision.
         python -m src.cli build-research-manifest
 
+    - name: Export Website Observability Snapshot
+      run: |
+        # Publish catalog, pipeline, feature-store, MLflow, drift, and safety metadata.
+        python scripts/export_web_monitoring.py
+
     - name: Export Static UI Data
       env:
         PYTHONPATH: .
