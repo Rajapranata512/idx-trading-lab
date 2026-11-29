@@ -41,6 +41,40 @@ def test_asset_bundle_has_shadow_tags_and_no_automatic_schedule():
     assert "schedule" not in job
     assert "trigger" not in job
     assert "continuous" not in job
+    assert job["environments"][0]["environment_key"] == "default"
+    assert job["environments"][0]["spec"]["environment_version"] == "2"
+    assert [task["task_key"] for task in job["tasks"]] == [
+        "bronze_silver",
+        "gold_parity",
+        "monitoring_manifest",
+        "mlflow_shadow",
+    ]
+    assert all(task["environment_key"] == "default" for task in job["tasks"])
+    assert job["tasks"][1]["depends_on"] == [{"task_key": "bronze_silver"}]
+    assert job["tasks"][2]["depends_on"] == [{"task_key": "gold_parity"}]
+    assert job["tasks"][3]["depends_on"] == [{"task_key": "monitoring_manifest"}]
+
+
+def test_bundle_includes_all_bounded_workspace_artifacts():
+    bundle = yaml.safe_load((ROOT / "databricks.yml").read_text(encoding="utf-8"))
+    variables = bundle["variables"]
+
+    for name in (
+        "daily_prices_source",
+        "feature_snapshot_source",
+        "bronze_stage_output",
+        "parity_output",
+        "manifest_output",
+        "mlflow_experiment",
+    ):
+        assert name in variables
+    for script in (
+        "run_databricks_research_pipeline.py",
+        "run_databricks_gold_parity.py",
+        "finalize_databricks_research_run.py",
+        "track_databricks_pipeline_shadow.py",
+    ):
+        assert (ROOT / "scripts" / script).is_file()
 
 
 def test_ci_validates_databricks_assets_without_deploying_workspace():
@@ -63,6 +97,9 @@ def test_deployment_runbook_documents_validate_deploy_run_and_rollback():
         assert command in runbook
     assert "EXECUTION_DISABLED" in runbook
     assert "workspace-deployed" in runbook
+    assert "feature_snapshot_source" in runbook
+    assert "bronze_stage_output" in runbook
+    assert "parity_output" in runbook
 
 
 def test_yaml_parser_is_declared_dependency():

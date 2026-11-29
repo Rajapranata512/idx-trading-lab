@@ -234,13 +234,14 @@ Model and production-data baseline last verified on 2026-09-08:
   order is authorized.
 - The 5m/15m, sentiment, and pre-open auction foundations remain disabled until licensed
   data, qualified artifacts, timestamp-safe evidence, and real shadow sessions exist.
-- Databricks Lakehouse implementation is committed locally on branch
-  `codex/databricks-lakehouse-20261129` through `d080b74b`. It includes strict
-  `EXECUTION_DISABLED` configuration, Bronze/Silver Delta contracts, feature parity,
-  fail-closed manifests, MLflow shadow guards, sanitized website snapshots, Asset
-  Bundle resources, CI validation, and deployment documentation. Validation passes
-  278 Python tests and 16 JavaScript tests. The branch is not yet pushed, merged, or
-  workspace-deployed; Databricks CLI OAuth is still pending.
+- Databricks Lakehouse implementation is locally validated on branch
+  `codex/databricks-lakehouse-20261129`. It includes strict `EXECUTION_DISABLED`
+  configuration, idempotent Bronze retry handling, fail-closed Silver validation,
+  Gold feature publication with frozen DuckDB parity, monitoring manifests, MLflow
+  shadow-only tracking, sanitized website snapshots, and a four-stage serverless Asset
+  Bundle with no schedule. Validation passes 284 Python tests and 16 JavaScript tests;
+  CLI bundle validation reaches authentication without a reported local schema error.
+  The latest hardening changes are not yet pushed, merged, or workspace-deployed.
 
 This baseline may be replaced only by a newer versioned experiment using the same
 point-in-time, after-cost, leakage-safe evidence contract.
@@ -515,10 +516,10 @@ Portfolio quality:
     required by section 8 have not been collected.
 13. Live account activation is intentionally absent; current execution status is
     `EXECUTION_DISABLED`.
-14. Databricks browser login is valid, but the existing CLI profile has an invalid
-    refresh token and the new `idx-trading-lab` OAuth flow is waiting for the user to
-    select the workspace-linked Google identity. Bundle schema validation reaches
-    authentication and no workspace resource is deployed.
+14. Databricks browser login is valid, but the available CLI profile still returns
+    `invalid_grant` for its refresh token and the attempted new OAuth authorization
+    timed out. Bundle validation reaches authentication without a reported local schema
+    error, but no workspace resource is deployed and no dry-run evidence exists.
 
 These blockers are work items, not reasons to weaken thresholds or relabel the product.
 

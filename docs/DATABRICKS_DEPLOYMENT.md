@@ -8,6 +8,7 @@ This runbook deploys the research-only Lakehouse job. It does not activate a sch
 - The workspace identity is authenticated outside Git.
 - `config/databricks_lakehouse.json` reports `EXECUTION_DISABLED`.
 - The input is a frozen, authorized data snapshot in a workspace file or volume.
+- A frozen local feature snapshot contains the complete `eod-technical-v1` contract and is used as the DuckDB parity oracle.
 - The manifest output is a non-public workspace file or volume path.
 
 Never place a personal access token, OAuth refresh token, password, or client secret in the repository, bundle variables, reports, or website artifacts.
@@ -27,6 +28,9 @@ Authentication is a user-controlled security step. Browser login alone does not 
 ```powershell
 databricks bundle validate -t development `
   --var="daily_prices_source=/Volumes/idx_trading_lab/bronze/inputs/prices_daily.csv" `
+  --var="feature_snapshot_source=/Volumes/idx_trading_lab/gold/inputs/features.csv" `
+  --var="bronze_stage_output=/Volumes/idx_trading_lab/monitoring/runs/bronze_stage.json" `
+  --var="parity_output=/Volumes/idx_trading_lab/monitoring/runs/parity.json" `
   --var="manifest_output=/Volumes/idx_trading_lab/monitoring/manifests/research_run.json"
 ```
 
@@ -37,6 +41,9 @@ Validation must show the research job without a schedule and with the `EXECUTION
 ```powershell
 databricks bundle deploy -t development `
   --var="daily_prices_source=/Volumes/idx_trading_lab/bronze/inputs/prices_daily.csv" `
+  --var="feature_snapshot_source=/Volumes/idx_trading_lab/gold/inputs/features.csv" `
+  --var="bronze_stage_output=/Volumes/idx_trading_lab/monitoring/runs/bronze_stage.json" `
+  --var="parity_output=/Volumes/idx_trading_lab/monitoring/runs/parity.json" `
   --var="manifest_output=/Volumes/idx_trading_lab/monitoring/manifests/research_run.json"
 ```
 
@@ -47,6 +54,9 @@ Deployment changes the state from `pushed` to `workspace-deployed`. It does not 
 ```powershell
 databricks bundle run idx_research_foundation -t development `
   --var="daily_prices_source=/Volumes/idx_trading_lab/bronze/inputs/prices_daily.csv" `
+  --var="feature_snapshot_source=/Volumes/idx_trading_lab/gold/inputs/features.csv" `
+  --var="bronze_stage_output=/Volumes/idx_trading_lab/monitoring/runs/bronze_stage.json" `
+  --var="parity_output=/Volumes/idx_trading_lab/monitoring/runs/parity.json" `
   --var="manifest_output=/Volumes/idx_trading_lab/monitoring/manifests/research_run.json"
 ```
 
@@ -56,7 +66,13 @@ Accept the run only when the manifest confirms:
 - zero broker orders and zero promotion override;
 - Bronze ingestion completed;
 - Silver validation either passed or blocked explicitly;
+- retrying the same `run_id` did not duplicate Bronze rows;
+- Gold contains the complete feature contract and the frozen DuckDB parity result passes;
 - the parity result is present before backend cutover.
+
+The job has four serverless stages in dependency order: Bronze/Silver, Gold/parity,
+monitoring manifest, and MLflow shadow tracking. The bundle has no schedule. MLflow
+records metadata only and cannot assign a model alias or promotion stage.
 
 ## Roll Back
 

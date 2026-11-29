@@ -7,6 +7,7 @@ import pytest
 from src.lakehouse.config import load_lakehouse_config
 from src.lakehouse.delta_pipeline import (
     build_bronze_silver_plan,
+    ensure_lakehouse_namespaces,
     execute_bronze_silver_plan,
 )
 
@@ -16,6 +17,13 @@ class MemoryDeltaBackend:
         self.rows = list(rows)
         self.appends = []
         self.replacements = []
+
+    def bronze_run_exists(self, table, run_id):
+        return any(
+            appended_table == table
+            and any(row.get("_lakehouse_run_id") == run_id for row in rows)
+            for appended_table, rows in self.appends
+        )
 
     def read_rows(self, path):
         assert path == "prices.csv"
@@ -72,11 +80,27 @@ def test_executes_append_only_bronze_and_atomic_silver_publication():
     assert len(backend.replacements) == 1
     assert backend.appends[0][1][0]["_lakehouse_run_id"] == "run-001"
     assert result["status"] == "success"
+    assert result["bronze_written"] is True
     assert result["safety"] == {
         "execution_disabled": True,
         "broker_orders_submitted": False,
         "promotion_override": False,
     }
+
+
+def test_retry_with_same_run_id_does_not_duplicate_bronze_rows():
+    backend = MemoryDeltaBackend([_row()])
+    plan = build_bronze_silver_plan(
+        _config(), {"daily_prices": "prices.csv"}, run_id="run-retry"
+    )
+
+    first = execute_bronze_silver_plan(backend, plan)
+    second = execute_bronze_silver_plan(backend, plan)
+
+    assert first["bronze_written"] is True
+    assert second["bronze_written"] is False
+    assert len(backend.appends) == 1
+    assert len(backend.replacements) == 2
 
 
 def test_missing_required_columns_block_silver_publication():
@@ -110,3 +134,21 @@ def test_duplicate_entity_dates_block_silver_publication():
 def test_plan_requires_daily_price_source():
     with pytest.raises(ValueError, match="daily_prices"):
         build_bronze_silver_plan(_config(), {}, run_id="run-004")
+
+
+def test_namespace_bootstrap_is_bounded_to_validated_catalog_and_schemas():
+    class SqlRecorder:
+        def __init__(self):
+            self.statements = []
+
+        def sql(self, statement):
+            self.statements.append(statement)
+
+    spark = SqlRecorder()
+
+    ensure_lakehouse_namespaces(spark, _config())
+
+    assert spark.statements[0] == "CREATE CATALOG IF NOT EXISTS `idx_trading_lab`"
+    assert len(spark.statements) == 6
+    assert "CREATE SCHEMA IF NOT EXISTS `idx_trading_lab`.`bronze`" in spark.statements
+    assert "CREATE SCHEMA IF NOT EXISTS `idx_trading_lab`.`monitoring`" in spark.statements

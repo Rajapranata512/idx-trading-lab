@@ -4,17 +4,26 @@ import argparse
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.lakehouse.config import load_lakehouse_config
-from src.lakehouse.delta_pipeline import build_bronze_silver_plan, execute_bronze_silver_plan
-from src.lakehouse.manifest import build_run_manifest
+from src.lakehouse.delta_pipeline import (
+    build_bronze_silver_plan,
+    ensure_lakehouse_namespaces,
+    execute_bronze_silver_plan,
+)
 
 
 def _arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run the research-only Databricks lakehouse pipeline")
-    parser.add_argument("--config", default="config/databricks_lakehouse.json")
+    parser.add_argument(
+        "--config",
+        default=str(Path(__file__).resolve().parents[1] / "config" / "databricks_lakehouse.json"),
+    )
     parser.add_argument("--daily-prices", required=True)
-    parser.add_argument("--manifest-output", required=True)
+    parser.add_argument("--stage-output", required=True)
     return parser.parse_args()
 
 
@@ -23,29 +32,35 @@ def main() -> int:
     started_at = datetime.now(timezone.utc).isoformat()
     config = load_lakehouse_config(args.config)
     plan = build_bronze_silver_plan(config, {"daily_prices": args.daily_prices})
-    stages: list[dict[str, object]] = []
-    parity: dict[str, object] = {"status": "not_run", "reason": "gold parity task pending"}
     try:
         from pyspark.sql import SparkSession
 
-        result = execute_bronze_silver_plan(SparkSession.getActiveSession(), plan)
-        stages.append({"name": "bronze_silver", "status": "success", **result})
+        spark = SparkSession.builder.getOrCreate()
+        ensure_lakehouse_namespaces(spark, config)
+        result = execute_bronze_silver_plan(spark, plan)
+        stage = {"name": "bronze_silver", "status": "success", "started_at": started_at, **result}
     except ValueError as exc:
-        stages.append({"name": "bronze_silver", "status": "blocked", "reason": str(exc)})
+        stage = {
+            "name": "bronze_silver",
+            "status": "blocked",
+            "reason": str(exc),
+            "run_id": plan.run_id,
+            "started_at": started_at,
+        }
     except Exception as exc:
-        stages.append({"name": "bronze_silver", "status": "failed", "reason": type(exc).__name__})
-    manifest = build_run_manifest(
-        stages,
-        parity,
-        run_id=plan.run_id,
-        started_at=started_at,
-        finished_at=datetime.now(timezone.utc).isoformat(),
-    )
-    output = Path(args.manifest_output)
+        stage = {
+            "name": "bronze_silver",
+            "status": "failed",
+            "reason": type(exc).__name__,
+            "run_id": plan.run_id,
+            "started_at": started_at,
+        }
+    stage["finished_at"] = datetime.now(timezone.utc).isoformat()
+    output = Path(args.stage_output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(manifest, indent=2, ensure_ascii=True), encoding="utf-8")
-    print(json.dumps(manifest, ensure_ascii=True))
-    return 0 if manifest["status"] in {"success", "blocked"} else 1
+    output.write_text(json.dumps(stage, indent=2, ensure_ascii=True), encoding="utf-8")
+    print(json.dumps(stage, ensure_ascii=True))
+    return 0
 
 
 if __name__ == "__main__":

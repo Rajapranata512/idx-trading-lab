@@ -96,8 +96,11 @@ class _RowBackendAdapter:
             for row in data
         ]
 
-    def append(self, table: str, data) -> None:
+    def append_once(self, table: str, data, run_id: str) -> bool:
+        if self.backend.bronze_run_exists(table, run_id):
+            return False
         self.backend.append_rows(table, data)
+        return True
 
     @staticmethod
     def duplicate_count(data, keys: tuple[str, ...]) -> int:
@@ -141,9 +144,19 @@ class SparkDeltaBackend:
             f"'{safe_ingested_at}' AS _lakehouse_ingested_at_utc",
         )
 
-    @staticmethod
-    def append(table: str, data) -> None:
+    def append_once(self, table: str, data, run_id: str) -> bool:
+        if self.spark.catalog.tableExists(table):
+            safe_run_id = run_id.replace("'", "''")
+            already_written = (
+                self.spark.table(table)
+                .where(f"_lakehouse_run_id = '{safe_run_id}'")
+                .limit(1)
+                .count()
+            )
+            if already_written:
+                return False
         data.write.format("delta").mode("append").saveAsTable(table)
+        return True
 
     @staticmethod
     def duplicate_count(data, keys: tuple[str, ...]) -> int:
@@ -164,6 +177,13 @@ def _coerce_backend(spark_or_backend: Any):
     return SparkDeltaBackend(spark_or_backend)
 
 
+def ensure_lakehouse_namespaces(spark: Any, config: LakehouseConfig) -> None:
+    """Create only the governed catalog and schemas declared by validated config."""
+    spark.sql(f"CREATE CATALOG IF NOT EXISTS `{config.catalog}`")
+    for schema in config.schemas.values():
+        spark.sql(f"CREATE SCHEMA IF NOT EXISTS `{config.catalog}`.`{schema}`")
+
+
 def execute_bronze_silver_plan(spark: Any, plan: DeltaPipelinePlan) -> dict[str, object]:
     if plan.runtime_mode != "EXECUTION_DISABLED" or plan.execution_disabled is not True:
         raise ValueError("Delta pipeline must remain EXECUTION_DISABLED")
@@ -171,7 +191,7 @@ def execute_bronze_silver_plan(spark: Any, plan: DeltaPipelinePlan) -> dict[str,
     source = backend.load_source(plan.stages[0].source_path)
     ingested_at = datetime.now(timezone.utc).isoformat()
     enriched = backend.add_metadata(source, plan.run_id, ingested_at)
-    backend.append(plan.stages[0].target_table, enriched)
+    bronze_written = backend.append_once(plan.stages[0].target_table, enriched, plan.run_id)
 
     missing = sorted(set(plan.required_columns) - backend.columns(source))
     if missing:
@@ -187,6 +207,7 @@ def execute_bronze_silver_plan(spark: Any, plan: DeltaPipelinePlan) -> dict[str,
         "status": "success",
         "runtime_mode": "EXECUTION_DISABLED",
         "run_id": plan.run_id,
+        "bronze_written": bronze_written,
         "row_count": backend.row_count(source),
         "stages": [stage.name for stage in plan.stages],
         "safety": {
