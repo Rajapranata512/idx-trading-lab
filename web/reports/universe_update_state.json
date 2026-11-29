@@ -1,24 +1,24 @@
 {
   "enabled": true,
   "forced": false,
-  "status": "validated_current",
+  "status": "updated_from_history",
   "message": "Point-in-time IDX universe snapshot is current and valid",
-  "updated": false,
-  "attempted_at": "2026-10-30T18:06:46.684147",
-  "last_success_at": "2026-10-30T18:06:46.684147",
+  "updated": true,
+  "attempted_at": "2026-11-29T07:07:27.676611",
+  "last_success_at": "2026-11-29T07:07:27.676611",
   "universe_path": "data/reference/universe_lq45_idx30.csv",
   "history_path": "data/reference/universe_history.csv",
-  "as_of": "2026-10-30",
-  "effective_from": "2026-08-03",
-  "effective_until": "2026-10-30",
-  "days_until_expiry": 0,
+  "as_of": "2026-11-29",
+  "effective_from": "2026-11-18",
+  "effective_until": "2027-01-29",
+  "days_until_expiry": 61,
   "counts": {
     "lq45": 45,
     "idx30": 30,
     "combined": 45
   },
   "source_documents": [
-    "https://www.idx.co.id/StaticData/NewsAndAnnouncement/ANNOUNCEMENTSTOCK/Exchange/No.%20Peng-00148_BEI.POP_07-2026-ID.zip"
+    "https://www.idx.co.id/StaticData/NewsAndAnnouncement/ANNOUNCEMENTSTOCK/Exchange/Pengumuman%20Evaluasi%20Insidental%20%20Indeks%20-%20%28IDN%29-No.%20Peng-00218BEI.POP11-2026.pdf"
   ],
   "errors": []
 }

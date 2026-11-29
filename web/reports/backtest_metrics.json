@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-30T18:07:20.407696",
+  "generated_at": "2026-11-29T07:08:50.125638",
   "equity_allocation_pct": 3.0,
   "min_live_score_t1": 95.0,
   "min_live_score_swing": 68.0,
@@ -21,21 +21,21 @@
       "LQ45"
     ],
     "timezone": "Asia/Jakarta",
-    "input_rows": 74190,
-    "eligible_rows": 23112,
-    "excluded_rows": 51078,
+    "input_rows": 75146,
+    "eligible_rows": 24067,
+    "excluded_rows": 51079,
     "excluded_uncovered_rows": 46391,
-    "excluded_non_member_rows": 4687,
-    "input_unique_dates": 1270,
-    "input_unique_tickers": 56,
-    "eligible_unique_dates": 478,
-    "eligible_unique_tickers": 52,
+    "excluded_non_member_rows": 4688,
+    "input_unique_dates": 1290,
+    "input_unique_tickers": 60,
+    "eligible_unique_dates": 498,
+    "eligible_unique_tickers": 56,
     "input_date_min": "2021-07-28",
-    "input_date_max": "2026-10-30",
+    "input_date_max": "2026-11-27",
     "coverage_effective_from": "2024-11-01",
-    "coverage_effective_until": "2026-10-30",
-    "source_period_count": 8,
-    "source_document_count": 8,
+    "coverage_effective_until": "2027-01-29",
+    "source_period_count": 10,
+    "source_document_count": 10,
     "excluded_uncovered_dates_count": 792,
     "excluded_uncovered_date_min": "2021-07-28",
     "excluded_uncovered_date_max": "2024-10-31",
@@ -83,20 +83,20 @@
   },
   "metrics": {
     "t1": {
-      "WinRate": 32.967032967032964,
-      "ProfitFactor": 0.4594826611984367,
-      "Expectancy": -0.009629778181875584,
-      "Trades": 455,
-      "CAGR": -7.019160039347183,
-      "MaxDD": -12.522401117839227
+      "WinRate": 33.89473684210526,
+      "ProfitFactor": 0.474467581209449,
+      "Expectancy": -0.009195153991491246,
+      "Trades": 475,
+      "CAGR": -6.714254570160138,
+      "MaxDD": -12.743537028133852
     },
     "swing": {
-      "WinRate": 44.37689969604863,
-      "ProfitFactor": 1.0806651936733989,
-      "Expectancy": 0.003528517096094576,
-      "Trades": 329,
-      "CAGR": 2.5213158610585262,
-      "MaxDD": -15.194373965415028
+      "WinRate": 45.26627218934911,
+      "ProfitFactor": 1.0821357256902762,
+      "Expectancy": 0.003554693092864716,
+      "Trades": 338,
+      "CAGR": 2.544969323610835,
+      "MaxDD": -15.795534070214368
     }
   },
   "walk_forward": {
@@ -382,15 +382,15 @@
   },
   "regime": {
     "enabled": true,
-    "as_of_date": "2026-10-30",
+    "as_of_date": "2026-11-27",
     "pass": false,
     "status": "risk_off",
-    "reason": "Failed checks: breadth_ma50_ok, breadth_ma20_ok, avg_ret20_ok",
+    "reason": "Failed checks: breadth_ma50_ok",
     "values": {
-      "breadth_ma50_pct": 6.666666666666667,
-      "breadth_ma20_pct": 6.666666666666667,
-      "avg_ret20_pct": -16.824086683402907,
-      "median_atr_pct": 5.5191476054132185,
+      "breadth_ma50_pct": 31.70731707317073,
+      "breadth_ma20_pct": 68.88888888888889,
+      "avg_ret20_pct": 3.589849313343929,
+      "median_atr_pct": 3.982832166355986,
       "sample_tickers": 45
     },
     "thresholds": {
@@ -401,8 +401,8 @@
     },
     "checks": {
       "breadth_ma50_ok": false,
-      "breadth_ma20_ok": false,
-      "avg_ret20_ok": false,
+      "breadth_ma20_ok": true,
+      "avg_ret20_ok": true,
       "median_atr_ok": true
     }
   },
@@ -424,16 +424,16 @@
       "t1": {
         "trades_recent": 80,
         "rolling_window": 80,
-        "rolling_pf": 0.33491943866125456,
-        "rolling_expectancy": -0.012091238959464637,
+        "rolling_pf": 0.44000331551538396,
+        "rolling_expectancy": -0.009279807326109895,
         "triggered": true,
         "reason": "triggered_by_rolling_pf_and_rolling_expectancy"
       },
       "swing": {
         "trades_recent": 80,
         "rolling_window": 80,
-        "rolling_pf": 0.30545756583110756,
-        "rolling_expectancy": -0.03615219233924351,
+        "rolling_pf": 0.46882373740274114,
+        "rolling_expectancy": -0.021941486847731836,
         "triggered": true,
         "reason": "triggered_by_rolling_pf_and_rolling_expectancy"
       }
@@ -442,7 +442,7 @@
   "kill_switch": {
     "enabled": true,
     "status": "triggered",
-    "as_of_date": "2026-10-30",
+    "as_of_date": "2026-11-27",
     "active": true,
     "active_modes": [
       "swing",
@@ -452,7 +452,7 @@
       "swing",
       "t1"
     ],
-    "cooldown_until": "2026-11-02",
+    "cooldown_until": "2026-11-30",
     "state_path": "reports/kill_switch_state.json"
   },
   "gate_pass_insample": {
