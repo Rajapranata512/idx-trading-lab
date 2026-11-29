@@ -15,16 +15,19 @@ const P={
   topT1:'./reports/top_t1.csv',
   topSwing:'./reports/top_swing.csv',
   eventActive:'./reports/event_risk_active.csv'
+  ,monitoring:'./public_monitoring.json'
 };
 
 // ── Helpers ──
 const $=s=>document.querySelector(s);
 const fmt=(n,d=2)=>n==null?'—':Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtInt=n=>n==null?'—':Number(n).toLocaleString('en-US',{maximumFractionDigits:0});
 const fmtPct=n=>n==null?'—':fmt(n,2)+'%';
 const fmtIDR=n=>n==null?'—':'Rp'+Number(n).toLocaleString('id-ID');
 const scoreClass=s=>s>=95?'high':s>=80?'mid':'low';
 const scoreBadge=s=>s>=95?'success':s>=80?'warning':'danger';
 const asNum=n=>{const v=Number(n);return Number.isFinite(v)?v:null;};
+const escapeHtml=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const fmtNum=(n,d=2)=>{const v=asNum(n);return v==null?'-':v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});};
 const fmtPctNum=(n,d=2)=>{const v=asNum(n);return v==null?'-':fmtNum(v,d)+'%';};
 const fmtSignedR=(n,d=4)=>{const v=asNum(n);if(v==null)return '-';return `${v>=0?'+':''}${fmtNum(v,d)}R`;};
@@ -48,13 +51,13 @@ function toast(msg,type='info'){
 
 // ── Data Loading ──
 async function loadAll(){
-  const[bt,kpi,fun,shd,prm,acc,rec,quality,deferred,calendar,t1,sw,ev]=await Promise.all([
+  const[bt,kpi,fun,shd,prm,acc,rec,quality,deferred,calendar,t1,sw,ev,monitoring]=await Promise.all([
     fetchJSON(P.backtest),fetchJSON(P.kpi),fetchJSON(P.funnel),
     fetchJSON(P.shadow),fetchJSON(P.promo),fetchJSON(P.accuracy),fetchJSON(P.recon),
     fetchJSON(P.quality),fetchJSON(P.deferred),fetchJSON(P.calendar),
-    fetchCSV(P.topT1),fetchCSV(P.topSwing),fetchCSV(P.eventActive)
+    fetchCSV(P.topT1),fetchCSV(P.topSwing),fetchCSV(P.eventActive),fetchJSON(P.monitoring)
   ]);
-  S.data={backtest:bt,kpi:kpi,funnel:fun,shadow:shd,promo:prm,accuracy:acc,recon:rec,quality:quality,deferred:deferred,calendar:calendar,topT1:t1,topSwing:sw,eventActive:ev};
+  S.data={backtest:bt,kpi:kpi,funnel:fun,shadow:shd,promo:prm,accuracy:acc,recon:rec,quality:quality,deferred:deferred,calendar:calendar,topT1:t1,topSwing:sw,eventActive:ev,monitoring:monitoring};
   const gen=quality?.generated_at||'';
   const dataDate=quality?.stats?.max_data_date||'';
   const freshness=window.IdxMarketFreshness?.calculateFreshness({
@@ -114,13 +117,13 @@ function navigate(page){
   });
   const titles={overview:['Overview','Real-time trading signal dashboard'],signals:['Signals','T+1 and Swing signal picks'],
     performance:['Performance','Backtest metrics & walk-forward analysis'],risk:['Risk & Regime','Market regime and risk parameters'],
-    model:['Model v2','Shadow model monitoring'],operations:['Operations','Event risk & reconciliation']};
+    model:['Model v2','Shadow model monitoring'],operations:['Operations','Event risk & reconciliation'],observability:['Observability','Data, pipeline, drift, and lineage monitoring']};
   const[t,sub]=titles[page]||['',''];
   $('#pageTitle').textContent=t;$('#pageSubtitle').textContent=sub;
   const area=$('#contentArea');
   area.innerHTML='';area.style.animation='none';area.offsetHeight;area.style.animation='fadeIn 0.35s var(--ease)';
   const renderers={overview:renderOverview,signals:renderSignals,performance:renderPerformance,
-    risk:renderRisk,model:renderModel,operations:renderOperations};
+    risk:renderRisk,model:renderModel,operations:renderOperations,observability:renderObservability};
   (renderers[page]||renderOverview)();
 }
 
@@ -380,6 +383,75 @@ function renderOperations(){
     <td>${e.reason||''}</td><td class="mono">${e.start_date||''}</td>
     <td class="mono">${e.end_date||''}</td><td class="text-muted">${e.source||''}</td>
   </tr>`).join('')}</tbody></table></div>`:emptyState('No active events')}
+</div>`;
+  $('#contentArea').innerHTML=html;
+}
+
+// ═══ PAGE: OBSERVABILITY ═══
+function renderObservability(){
+  const m=S.data.monitoring||{};
+  const pipeline=m.pipeline||{};
+  const catalog=m.catalog||{};
+  const warehouse=m.warehouse||{};
+  const featureStore=m.feature_store||{};
+  const drift=m.feature_drift||{};
+  const modelDrift=m.model_drift||{};
+  const mlflow=m.mlflow||{};
+  const safety=m.safety||{};
+  const driftRows=Object.entries(drift.features||{}).filter(([,row])=>row?.status==='drift_detected').slice(0,10);
+  const statusTone=status=>status==='success'||status==='built'||status==='stable'||status==='available'?'success':status==='not_run'||status==='insufficient_data'?'warning':'danger';
+  const statusBadge=(label,status)=>badgeHtml(`${label}: ${String(status||'unknown').replaceAll('_',' ')}`,statusTone(status));
+  const html=`
+<div class="grid grid-4 mb-24">
+  ${kpiCard('Safety',safety.execution_disabled?'DISABLED':'CHECK','🔒',safety.execution_disabled?'success':'danger')}
+  ${kpiCard('Pipeline',pipeline.status||'NOT RUN','⚙',statusTone(pipeline.status))}
+  ${kpiCard('Catalog',`${catalog.dataset_count||0} datasets`,'◆','info')}
+  ${kpiCard('Feature Store',fmtInt(featureStore.row_count||0),'ƒ','accent')}
+</div>
+<div class="grid grid-2 mb-24">
+  <div class="card">
+    <div class="card-header"><span class="card-title">Research Pipeline</span>${statusBadge('Status',pipeline.status)}</div>
+    ${metricRow('Runtime mode',pipeline.runtime_mode||'EXECUTION_DISABLED')}
+    ${metricRow('Stages',(pipeline.stages||[]).join(' → ')||'-')}
+    ${metricRow('Warehouse',warehouse.status||'-')}
+    ${metricRow('Feature contract',featureStore.contract_version||'-')}
+    <div class="rollout-note success">Monitoring is advisory. It cannot submit orders or override promotion gates.</div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">MLflow & Model Drift</span>${statusBadge('MLflow',mlflow.status)}</div>
+    ${metricRow('Promotion state',mlflow.promotion_state||'shadow')}
+    ${metricRow('Model drift',modelDrift.status||'not run')}
+    ${metricRow('Registry script',mlflow.experiment_script||'-')}
+    ${metricRow('Execution override',safety.promotion_override?'NOT SAFE':'DISABLED')}
+  </div>
+</div>
+<div class="grid grid-2 mb-24">
+  <div class="card">
+    <div class="card-header"><span class="card-title">Data Catalog & Lineage</span><span class="badge badge-info">v${escapeHtml(catalog.version||'-')}</span></div>
+    ${metricRow('Datasets',catalog.dataset_count||0)}
+    ${metricRow('Lineage edges',catalog.lineage_count||0)}
+    <div class="table-wrapper mt-16"><table class="data-table"><thead><tr><th>Dataset</th><th>Kind</th><th>Stage</th></tr></thead><tbody>
+      ${(catalog.datasets||[]).slice(0,8).map(row=>`<tr><td class="fw-700">${escapeHtml(row.id)}</td><td>${escapeHtml(row.kind||'-')}</td><td>${escapeHtml(row.owner_stage||'-')}</td></tr>`).join('')||'<tr><td colspan="3">Catalog not published.</td></tr>'}
+    </tbody></table></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">Feature Drift</span>${statusBadge('Status',drift.status)}</div>
+    ${metricRow('Reference rows',drift.reference_rows||0)}
+    ${metricRow('Current rows',drift.current_rows||0)}
+    ${metricRow('PSI threshold',drift.psi_threshold||'-')}
+    ${metricRow('KS threshold',drift.ks_threshold||'-')}
+    <div class="table-wrapper mt-16"><table class="data-table"><thead><tr><th>Feature</th><th>PSI</th><th>KS</th><th>Status</th></tr></thead><tbody>
+      ${driftRows.map(([name,row])=>`<tr><td class="fw-700">${escapeHtml(name)}</td><td class="mono">${fmtNum(row.psi,3)}</td><td class="mono">${fmtNum(row.ks_statistic,3)}</td><td><span class="badge badge-danger">DRIFT</span></td></tr>`).join('')||'<tr><td colspan="4">No drift detected or report unavailable.</td></tr>'}
+    </tbody></table></div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header"><span class="card-title">Safety Contract</span><span class="badge badge-success">RESEARCH ONLY</span></div>
+  <div class="grid grid-3">
+    ${metricRow('Execution disabled',safety.execution_disabled?'YES':'NO')}
+    ${metricRow('Broker orders submitted',safety.broker_orders_submitted?'YES':'NO')}
+    ${metricRow('Promotion override',safety.promotion_override?'YES':'NO')}
+  </div>
 </div>`;
   $('#contentArea').innerHTML=html;
 }
