@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-29T07:08:39.725784",
-  "run_id": "20261129_070727",
+  "generated_at": "2026-11-29T07:57:14.490614",
+  "run_id": "20261129_075621",
   "data_date": "2026-11-27",
   "signals": [
     {
@@ -19,7 +19,7 @@
       "stop": 122.67,
       "tp1": 159.33,
       "tp2": 177.66,
-      "size": 2700
+      "size": 2800
     },
     {
       "ticker": "ICBP",
@@ -54,7 +54,7 @@
           "risk_off": 0.55
         },
         "metadata": {
-          "saved_at": "2026-11-29T07:08:39.687112",
+          "saved_at": "2026-11-29T07:57:14.461189",
           "train_rows": 554,
           "fit_rows": 292,
           "positive_rate": 0.4691780821917808,
@@ -930,7 +930,7 @@
           },
           "mode": "swing",
           "horizon_days": 10,
-          "trained_at": "2026-11-29T07:07:54.169371"
+          "trained_at": "2026-11-29T07:56:39.004422"
         },
         "ready": true,
         "block_reason": ""
@@ -943,7 +943,7 @@
           "default": 0.52
         },
         "metadata": {
-          "saved_at": "2026-11-29T07:08:08.795180",
+          "saved_at": "2026-11-29T07:56:50.416513",
           "train_rows": 1748,
           "fit_rows": 998,
           "positive_rate": 0.2935871743486974,
@@ -1816,7 +1816,7 @@
           },
           "mode": "t1",
           "horizon_days": 1,
-          "trained_at": "2026-11-29T07:07:54.169371"
+          "trained_at": "2026-11-29T07:56:39.004422"
         },
         "ready": true,
         "block_reason": ""
@@ -3597,7 +3597,7 @@
       "ready": true,
       "missing_modes": [],
       "diagnostics_refresh_modes": [],
-      "forced_retrain": false
+      "forced_retrain": true
     }
   }
 }

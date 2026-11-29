@@ -38,17 +38,6 @@
   "runs": [
     {
       "run_date": "2026-10-20",
-      "generated_at": "2026-10-19T17:31:55.880579+00:00",
-      "cycle": 16,
-      "selected_tickers": [],
-      "success_tickers": [],
-      "failures": [],
-      "idempotent_skip": false,
-      "completed_current_cycle": 15,
-      "cycle_completed": false
-    },
-    {
-      "run_date": "2026-10-20",
       "generated_at": "2026-10-19T18:47:32.095428+00:00",
       "cycle": 16,
       "selected_tickers": [],
@@ -685,9 +674,20 @@
       "idempotent_skip": false,
       "completed_current_cycle": 30,
       "cycle_completed": false
+    },
+    {
+      "run_date": "2026-11-29",
+      "generated_at": "2026-11-29T07:57:41.818808+00:00",
+      "cycle": 19,
+      "selected_tickers": [],
+      "success_tickers": [],
+      "failures": [],
+      "idempotent_skip": true,
+      "completed_current_cycle": 30,
+      "cycle_completed": false
     }
   ],
-  "updated_at": "2026-11-29T07:09:14.244784+00:00",
+  "updated_at": "2026-11-29T07:57:41.818808+00:00",
   "last_successful_batch": {
     "run_date": "2026-11-29",
     "generated_at": "2026-11-29T07:09:14.244784+00:00",

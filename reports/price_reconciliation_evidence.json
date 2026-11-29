@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-29T07:07:40.485083+00:00",
+  "updated_at": "2026-11-29T07:56:31.259647+00:00",
   "qualification": {
     "qualified": false,
     "required_consecutive_sessions": 5,
@@ -1486,7 +1486,7 @@
     },
     {
       "market_date": "2026-11-27",
-      "recorded_at": "2026-11-29T07:07:40.484662+00:00",
+      "recorded_at": "2026-11-29T07:56:31.259089+00:00",
       "eligible": false,
       "reasons": [
         "reconciliation_not_passed",
@@ -1503,7 +1503,7 @@
       "rows_compared": 0,
       "evidence": {
         "primary_path": "data/raw/price_reconciliation/2026-11-27/primary_yfinance_primary.csv",
-        "primary_sha256": "b7b1e2baf0f5156ac1b75478a13755532065810d60391f58b7903ed0ff959636",
+        "primary_sha256": "04c6c6992157d8cb8ce45d6111cea9b8eafe78569fd75219218014320884cbca",
         "reference_path": "",
         "reference_sha256": "",
         "comparison_path": "data/raw/price_reconciliation/2026-11-27/comparison.csv",
