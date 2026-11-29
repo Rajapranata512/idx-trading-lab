@@ -1,455 +1,52 @@
 {
-  "generated_at": "reports/research_pipeline_manifest.json",
-  "pipeline": {
-    "status": "success",
-    "runtime_mode": "EXECUTION_DISABLED",
-    "stages": [
-      "warehouse",
-      "feature_store"
-    ],
-    "manifest_path": "reports/research_pipeline_manifest.json"
-  },
-  "catalog": {
-    "version": "1.0",
-    "dataset_count": 6,
-    "lineage_count": 6,
-    "datasets": [
-      {
-        "id": "daily_prices",
-        "path": "data/raw/prices_daily.csv",
-        "kind": "source",
-        "format": "csv",
-        "grain": "one row per ticker and trading date",
-        "owner_stage": "ingest",
-        "databricks_table": "workspace.idx_trading_lab_bronze.daily_prices_raw",
-        "quality_contract": [
-          "date",
-          "ticker",
-          "open",
-          "high",
-          "low",
-          "close",
-          "volume",
-          "source",
-          "ingested_at"
-        ]
-      },
-      {
-        "id": "universe_history",
-        "path": "data/reference/universe_history.csv",
-        "kind": "reference",
-        "format": "csv",
-        "grain": "one row per ticker, index, and effective period",
-        "owner_stage": "universe_gate",
-        "databricks_table": "workspace.idx_trading_lab_silver.universe_membership_history",
-        "quality_contract": [
-          "ticker",
-          "index",
-          "effective_from",
-          "effective_until",
-          "source",
-          "source_document"
-        ]
-      },
-      {
-        "id": "event_risk_blacklist",
-        "path": "data/reference/event_risk_blacklist.csv",
-        "kind": "reference",
-        "format": "csv",
-        "grain": "one row per ticker and event record",
-        "owner_stage": "event_risk_gate",
-        "databricks_table": "workspace.idx_trading_lab_silver.event_risk_blacklist"
-      },
-      {
-        "id": "features",
-        "path": "data/processed/features.parquet",
-        "kind": "derived",
-        "format": "parquet",
-        "grain": "one row per ticker and trading date",
-        "owner_stage": "feature_engineering",
-        "databricks_table": "workspace.idx_trading_lab_gold.features_daily",
-        "upstream": [
-          "daily_prices",
-          "universe_history"
-        ]
-      },
-      {
-        "id": "daily_signal",
-        "path": "reports/daily_signal.json",
-        "kind": "serving",
-        "format": "json",
-        "grain": "one pipeline decision snapshot",
-        "owner_stage": "live_gate",
-        "databricks_table": "workspace.idx_trading_lab_gold.signal_candidates",
-        "upstream": [
-          "features",
-          "event_risk_blacklist"
-        ]
-      },
-      {
-        "id": "dashboard_snapshot",
-        "path": "web/public_dashboard.json",
-        "kind": "serving",
-        "format": "json",
-        "grain": "one published dashboard snapshot",
-        "owner_stage": "static_export",
-        "databricks_table": "workspace.idx_trading_lab_monitoring.pipeline_runs",
-        "upstream": [
-          "daily_signal",
-          "features"
-        ]
-      }
-    ],
-    "lineage": [
-      [
-        "daily_prices",
-        "features"
+  "schema_version": "1.0",
+  "pipeline": "databricks_research_foundation",
+  "run_id": "926763733334073",
+  "status": "success",
+  "runtime_mode": "EXECUTION_DISABLED",
+  "started_at": "2026-11-29T13:39:42.307106+00:00",
+  "finished_at": "2026-11-29T13:40:32.121265+00:00",
+  "stages": [
+    {
+      "name": "bronze_silver",
+      "status": "success",
+      "started_at": "2026-11-29T13:39:42.307106+00:00",
+      "runtime_mode": "EXECUTION_DISABLED",
+      "run_id": "926763733334073",
+      "bronze_written": true,
+      "row_count": 56333,
+      "stages": [
+        "bronze_daily_prices",
+        "silver_daily_prices"
       ],
-      [
-        "universe_history",
-        "features"
-      ],
-      [
-        "features",
-        "daily_signal"
-      ],
-      [
-        "event_risk_blacklist",
-        "daily_signal"
-      ],
-      [
-        "daily_signal",
-        "dashboard_snapshot"
-      ],
-      [
-        "features",
-        "dashboard_snapshot"
-      ]
-    ]
-  },
-  "warehouse": {
-    "status": "built",
-    "path": "warehouse/idx_trading_lab.duckdb"
-  },
-  "feature_store": {
-    "status": "built",
-    "row_count": 56333,
-    "feature_count": 40,
-    "contract_version": "eod-technical-v1"
-  },
-  "feature_drift": {
-    "status": "drift_detected",
-    "advisory_only": true,
-    "execution_disabled": true,
-    "psi_threshold": 0.2,
-    "ks_threshold": 0.1,
-    "features": {
-      "ret_1d": {
-        "status": "drift_detected",
-        "psi": 0.19427338862965599,
-        "ks_statistic": 0.14569235408613657,
-        "reference_count": 1350,
-        "current_count": 1351
+      "safety": {
+        "execution_disabled": true,
+        "broker_orders_submitted": false,
+        "promotion_override": false
       },
-      "ret_5d": {
-        "status": "drift_detected",
-        "psi": 0.4086453864483121,
-        "ks_statistic": 0.17131918435289217,
-        "reference_count": 1350,
-        "current_count": 1335
-      },
-      "ret_20d": {
-        "status": "drift_detected",
-        "psi": 0.46677450786614766,
-        "ks_statistic": 0.27677559912854033,
-        "reference_count": 1350,
-        "current_count": 1275
-      },
-      "ma_20": {
-        "status": "stable",
-        "psi": 0.09734721686189128,
-        "ks_statistic": 0.09437986853154956,
-        "reference_count": 1350,
-        "current_count": 1279
-      },
-      "ma_50": {
-        "status": "stable",
-        "psi": 0.05762249252172635,
-        "ks_statistic": 0.07368365432881563,
-        "reference_count": 1221,
-        "current_count": 1271
-      },
-      "ma_200": {
-        "status": "stable",
-        "psi": 0.0861186437508204,
-        "ks_statistic": 0.06089109425875644,
-        "reference_count": 990,
-        "current_count": 971
-      },
-      "vol_20d": {
-        "status": "drift_detected",
-        "psi": 3.25278926766551,
-        "ks_statistic": 0.6422222222222222,
-        "reference_count": 1350,
-        "current_count": 1275
-      },
-      "avg_vol_20d": {
-        "status": "drift_detected",
-        "psi": 0.2304326266940287,
-        "ks_statistic": 0.10750818058089362,
-        "reference_count": 1350,
-        "current_count": 1279
-      },
-      "turnover": {
-        "status": "stable",
-        "psi": 0.02587184013882506,
-        "ks_statistic": 0.05712723793904609,
-        "reference_count": 1350,
-        "current_count": 1355
-      },
-      "turnover_20d": {
-        "status": "stable",
-        "psi": 0.10481215007136711,
-        "ks_statistic": 0.09058002490371528,
-        "reference_count": 1350,
-        "current_count": 1279
-      },
-      "rsi_14": {
-        "status": "drift_detected",
-        "psi": 0.10337607954140221,
-        "ks_statistic": 0.13137034194593675,
-        "reference_count": 1350,
-        "current_count": 1303
-      },
-      "atr_14": {
-        "status": "drift_detected",
-        "psi": 0.2814707090408283,
-        "ks_statistic": 0.15671450047833801,
-        "reference_count": 1350,
-        "current_count": 1355
-      },
-      "atr_pct": {
-        "status": "drift_detected",
-        "psi": 2.039598830399878,
-        "ks_statistic": 0.42404537378707124,
-        "reference_count": 1350,
-        "current_count": 1355
-      },
-      "ma_slope_20": {
-        "status": "drift_detected",
-        "psi": 0.6706752165251431,
-        "ks_statistic": 0.34389661100912083,
-        "reference_count": 1350,
-        "current_count": 1271
-      },
-      "ma_slope_50": {
-        "status": "drift_detected",
-        "psi": 2.389685137654186,
-        "ks_statistic": 0.6547248728178588,
-        "reference_count": 1101,
-        "current_count": 1271
-      },
-      "dist_ma_20": {
-        "status": "drift_detected",
-        "psi": 0.345181941207667,
-        "ks_statistic": 0.19463527640228184,
-        "reference_count": 1350,
-        "current_count": 1279
-      },
-      "dist_ma_50": {
-        "status": "drift_detected",
-        "psi": 0.943234502514373,
-        "ks_statistic": 0.42902819850105456,
-        "reference_count": 1221,
-        "current_count": 1271
-      },
-      "vol_60d": {
-        "status": "drift_detected",
-        "psi": 1.8699794815174857,
-        "ks_statistic": 0.5573039601363755,
-        "reference_count": 1089,
-        "current_count": 1271
-      },
-      "vol_ratio": {
-        "status": "drift_detected",
-        "psi": 1.3779213985411458,
-        "ks_statistic": 0.5038829753800071,
-        "reference_count": 1089,
-        "current_count": 1271
-      },
-      "ret_5d_20d_ratio": {
-        "status": "drift_detected",
-        "psi": 0.1602125785435601,
-        "ks_statistic": 0.10679738562091501,
-        "reference_count": 1350,
-        "current_count": 1275
-      },
-      "high_low_range": {
-        "status": "drift_detected",
-        "psi": 0.4425670073562229,
-        "ks_statistic": 0.25763564302309694,
-        "reference_count": 1350,
-        "current_count": 1355
-      },
-      "close_position": {
-        "status": "stable",
-        "psi": 0.045544888520042424,
-        "ks_statistic": 0.09201312013120133,
-        "reference_count": 1350,
-        "current_count": 1355
-      },
-      "volume_ratio_20d": {
-        "status": "stable",
-        "psi": 0.04086053296736547,
-        "ks_statistic": 0.08236932788926543,
-        "reference_count": 1350,
-        "current_count": 1279
-      },
-      "turnover_ratio_20d": {
-        "status": "stable",
-        "psi": 0.03701551000933314,
-        "ks_statistic": 0.0840917383372426,
-        "reference_count": 1350,
-        "current_count": 1279
-      },
-      "rsi_slope": {
-        "status": "drift_detected",
-        "psi": 0.2215540682555646,
-        "ks_statistic": 0.1878225224445022,
-        "reference_count": 1350,
-        "current_count": 1283
-      },
-      "obv_slope": {
-        "status": "drift_detected",
-        "psi": 0.13987277843854806,
-        "ks_statistic": 0.10992905336924103,
-        "reference_count": 1350,
-        "current_count": 1279
-      },
-      "mfi_14": {
-        "status": "drift_detected",
-        "psi": 0.23412939916877035,
-        "ks_statistic": 0.17133395867087348,
-        "reference_count": 1350,
-        "current_count": 1303
-      },
-      "high_20": {
-        "status": "stable",
-        "psi": 0.06176588804454908,
-        "ks_statistic": 0.0783725711638143,
-        "reference_count": 1350,
-        "current_count": 1279
-      },
-      "low_20": {
-        "status": "drift_detected",
-        "psi": 0.10457157693262176,
-        "ks_statistic": 0.15368488112819623,
-        "reference_count": 1350,
-        "current_count": 1279
-      },
-      "dist_high_20": {
-        "status": "drift_detected",
-        "psi": 0.371069544812533,
-        "ks_statistic": 0.25846118205774193,
-        "reference_count": 1350,
-        "current_count": 1279
-      },
-      "dist_low_20": {
-        "status": "drift_detected",
-        "psi": 1.185719624629857,
-        "ks_statistic": 0.4770908985607969,
-        "reference_count": 1350,
-        "current_count": 1279
-      },
-      "ma_gap_20_50": {
-        "status": "drift_detected",
-        "psi": 2.0969091135312388,
-        "ks_statistic": 0.5679019982717859,
-        "reference_count": 1221,
-        "current_count": 1271
-      },
-      "ma_stack_bullish": {
-        "status": "stable",
-        "psi": 0.0,
-        "ks_statistic": 0.08007106737734049,
-        "reference_count": 1350,
-        "current_count": 1355
-      },
-      "rank_ret_20d": {
-        "status": "stable",
-        "psi": 0.018007394593061034,
-        "ks_statistic": 0.014596949891067523,
-        "reference_count": 1350,
-        "current_count": 1275
-      },
-      "rank_vol_20d": {
-        "status": "stable",
-        "psi": 0.017297341616289173,
-        "ks_statistic": 0.01516339869281047,
-        "reference_count": 1350,
-        "current_count": 1275
-      },
-      "market_breadth_ma20_pct": {
-        "status": "drift_detected",
-        "psi": 1.8354830641720858,
-        "ks_statistic": 0.20270602706027063,
-        "reference_count": 1350,
-        "current_count": 1355
-      },
-      "market_breadth_ma50_pct": {
-        "status": "drift_detected",
-        "psi": 7.1372953784141115,
-        "ks_statistic": 0.5681426814268142,
-        "reference_count": 1350,
-        "current_count": 1355
-      },
-      "market_avg_ret20_pct": {
-        "status": "drift_detected",
-        "psi": 3.612613035997042,
-        "ks_statistic": 0.6013530135301353,
-        "reference_count": 1350,
-        "current_count": 1355
-      },
-      "market_median_atr_pct": {
-        "status": "drift_detected",
-        "psi": 12.433855885838662,
-        "ks_statistic": 0.9666666666666667,
-        "reference_count": 1350,
-        "current_count": 1355
-      },
-      "relative_ret_20d": {
-        "status": "drift_detected",
-        "psi": 0.3348026611262591,
-        "ks_statistic": 0.1702832244008715,
-        "reference_count": 1350,
-        "current_count": 1275
-      }
-    },
-    "reference_window": [
-      "2026-09-07",
-      "2026-10-16"
-    ],
-    "current_window": [
-      "2026-10-19",
-      "2026-11-27"
-    ],
-    "reference_rows": 1350,
-    "current_rows": 1355
-  },
-  "model_drift": {
-    "status": "not_run",
-    "advisory_only": true,
-    "execution_disabled": true
-  },
-  "mlflow": {
-    "status": "available",
-    "experiment_script": "scripts/track_model_v2_mlflow.py",
-    "promotion_state": "shadow",
-    "model_state": true
+      "finished_at": "2026-11-29T13:39:51.193436+00:00"
+    }
+  ],
+  "parity": {
+    "status": "pass",
+    "tolerance": 1e-09,
+    "reference_rows": 56333,
+    "candidate_rows": 56333,
+    "missing_candidate_columns": [],
+    "extra_candidate_columns": [],
+    "missing_in_candidate": 0,
+    "missing_in_reference": 0,
+    "value_mismatch_count": 0,
+    "value_mismatches": [],
+    "contract_version": "eod-technical-v1",
+    "gold_table": "workspace.idx_trading_lab_gold.features_daily",
+    "runtime_mode": "EXECUTION_DISABLED"
   },
   "safety": {
     "execution_disabled": true,
+    "broker_orders_submitted": false,
     "promotion_override": false,
-    "broker_orders_submitted": false
-  }
+    "risk_gates_modified": false
+  },
+  "source_backend": "databricks"
 }
