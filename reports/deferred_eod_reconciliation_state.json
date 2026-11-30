@@ -6,17 +6,6 @@
   "last_cycle_completed_at": "2026-11-30T05:32:50.252054+00:00",
   "runs": [
     {
-      "run_date": "2026-10-22",
-      "generated_at": "2026-10-22T15:55:22.532833+00:00",
-      "cycle": 17,
-      "selected_tickers": [],
-      "success_tickers": [],
-      "failures": [],
-      "idempotent_skip": true,
-      "completed_current_cycle": 15,
-      "cycle_completed": false
-    },
-    {
       "run_date": "2026-10-23",
       "generated_at": "2026-10-22T17:23:53.291112+00:00",
       "cycle": 17,
@@ -590,9 +579,20 @@
       "idempotent_skip": true,
       "completed_current_cycle": 0,
       "cycle_completed": false
+    },
+    {
+      "run_date": "2026-12-01",
+      "generated_at": "2026-11-30T23:26:26.023957+00:00",
+      "cycle": 20,
+      "selected_tickers": [],
+      "success_tickers": [],
+      "failures": [],
+      "idempotent_skip": false,
+      "completed_current_cycle": 0,
+      "cycle_completed": false
     }
   ],
-  "updated_at": "2026-11-30T11:12:45.508719+00:00",
+  "updated_at": "2026-11-30T23:26:26.023957+00:00",
   "last_successful_batch": {
     "run_date": "2026-11-30",
     "generated_at": "2026-11-30T05:32:50.252054+00:00",

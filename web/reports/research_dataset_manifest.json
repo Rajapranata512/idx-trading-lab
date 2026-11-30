@@ -105,7 +105,7 @@
           "min": "2021-06-30T00:00:00+00:00"
         },
         "ingested_at": {
-          "max": "2026-11-30T11:11:34.215650+00:00",
+          "max": "2026-11-30T23:25:23.519665+00:00",
           "min": "2026-05-19T07:25:56.245063+00:00"
         }
       },
@@ -116,7 +116,7 @@
       "required": true,
       "role": "feature_price_input",
       "rows": 56378,
-      "sha256": "34f90d1a0cc8c3245f73dd9f4af522b95a2ad3ec3e3cd79dcd32df72af7fbd8a",
+      "sha256": "c50bf26dd590107c01f5ed18ce9fa00c8c30486532bdf4ef1000dadbfc452203",
       "ticker_coverage": {
         "column": "ticker",
         "unique_count": 60
@@ -168,7 +168,7 @@
           "min": "2021-06-30T00:00:00+00:00"
         },
         "ingested_at": {
-          "max": "2026-11-30T11:11:34.215650+00:00",
+          "max": "2026-11-30T23:25:23.519665+00:00",
           "min": "2026-05-19T07:25:56.245063+00:00"
         }
       },
@@ -179,7 +179,7 @@
       "required": true,
       "role": "raw_canonical_price_audit",
       "rows": 56378,
-      "sha256": "f42f14f96a0dceb310ed89ae9d51f43ecde62fa8b99dfee0191918e5fd5d90a9",
+      "sha256": "5823f05c3a13b23d74d8325fd75ad17a489ac2971918bbf9883ba13148136ddd",
       "ticker_coverage": {
         "column": "ticker",
         "unique_count": 60
@@ -273,8 +273,8 @@
           "min": "2026-06-29T00:00:00+00:00"
         },
         "ingested_at": {
-          "max": "2026-11-30T11:12:45.521445+00:00",
-          "min": "2026-11-30T11:12:45.521445+00:00"
+          "max": "2026-11-30T23:26:26.127915+00:00",
+          "min": "2026-11-30T23:26:26.127915+00:00"
         }
       },
       "format": "csv",
@@ -284,7 +284,7 @@
       "required": true,
       "role": "independent_delayed_price_reference",
       "rows": 4217,
-      "sha256": "bce8e6d22c94e8b4565a564a78e50d74e33d3d961ca842d700948c850435708f",
+      "sha256": "aee61d4d81cd43923c174d9e7e641d14f9b8468b6d58cd6e0fd92c8d006259b1",
       "ticker_coverage": {
         "column": "ticker",
         "unique_count": 45
@@ -337,7 +337,7 @@
       }
     },
     {
-      "byte_size": 4555,
+      "byte_size": 4064,
       "format": "json",
       "hash_mode": "normalized_utf8_lf",
       "json_type": "dict",
@@ -345,7 +345,7 @@
       "path": "reports/deferred_eod_reconciliation.json",
       "required": true,
       "role": "independent_price_comparison_summary",
-      "sha256": "faae6ff580f6beb2f5b252da114e1a4ac295f0a2db14cbbd4a33b64dad5430e4",
+      "sha256": "22c5d9f85dfe5d90956fc75f22f473543002afd3553899233c9bd5c571782982",
       "top_level_keys": [
         "account",
         "artifacts",
@@ -353,7 +353,6 @@
         "batch",
         "final_execution_eligible",
         "generated_at",
-        "last_checked_at",
         "last_successful_batch",
         "message",
         "mode",
@@ -367,7 +366,7 @@
       ]
     },
     {
-      "byte_size": 14955399,
+      "byte_size": 14955400,
       "columns": [
         {
           "dtype": "datetime64[us]",
@@ -572,8 +571,8 @@
           "min": "2021-06-30T00:00:00+00:00"
         },
         "ingested_at": {
-          "max": "2026-11-30T11:11:34.748830+00:00",
-          "min": "2026-11-30T11:11:34.748830+00:00"
+          "max": "2026-11-30T23:25:24.232235+00:00",
+          "min": "2026-11-30T23:25:24.232235+00:00"
         }
       },
       "format": "parquet",
@@ -583,7 +582,7 @@
       "required": true,
       "role": "model_feature_matrix",
       "rows": 56378,
-      "sha256": "fb96b9eeb5f387c68412de771a2c4c3b2520733a0b03a5c3544c9db8901ba2e6",
+      "sha256": "6c8f867f42211f1a36c11fe06efd05a082bfc9f004d48d24802ee0922c5255b4",
       "ticker_coverage": {
         "column": "ticker",
         "unique_count": 60
@@ -783,7 +782,7 @@
       }
     }
   ],
-  "dataset_id": "1e043eefe47ebf0bafc8797f7a187c47be55b3f881f18782bed9b0b65fba7223",
+  "dataset_id": "41d9dfffa757682df19052c13927223f928f94f157514d5fcaedc74aeb5399af",
   "feature_contract": {
     "canonical_input_columns": [
       "date",
@@ -857,5 +856,5 @@
     "contains_secrets": false,
     "final_execution_eligible": false
   },
-  "source_revision": "1fca0143d5976d9e552d520a0b18e6e435fcecff"
+  "source_revision": "8c2232282bc594aceca1647523304dd7b3cbe3f4"
 }

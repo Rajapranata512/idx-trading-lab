@@ -1,17 +1,17 @@
 # Weekly KPI Dashboard
 
-- generated_at: 2026-11-30T11:12:42.455199
+- generated_at: 2026-11-30T23:26:22.183160
 - lookback_days: 7
 
 ## Run Stability
-- runs_total: 9
+- runs_total: 10
 - runs_failed: 0
 - error_rate_pct: 0.0
 - runs_live_allowed: 0
-- runs_risk_blocked: 9
+- runs_risk_blocked: 10
 
 ## Event Risk Feed
-- update_ok: 9
+- update_ok: 10
 - update_error: 0
 
 ## Strategy Snapshot (Swing)
