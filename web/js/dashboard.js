@@ -16,6 +16,7 @@ const P={
   topSwing:'./reports/top_swing.csv',
   eventActive:'./reports/event_risk_active.csv'
   ,monitoring:'./public_monitoring.json'
+  ,modelState:'./reports/model_v2_state.json'
 };
 
 // ── Helpers ──
@@ -51,13 +52,13 @@ function toast(msg,type='info'){
 
 // ── Data Loading ──
 async function loadAll(){
-  const[bt,kpi,fun,shd,prm,acc,rec,quality,deferred,calendar,t1,sw,ev,monitoring]=await Promise.all([
+  const[bt,kpi,fun,shd,prm,acc,rec,quality,deferred,calendar,t1,sw,ev,monitoring,modelState]=await Promise.all([
     fetchJSON(P.backtest),fetchJSON(P.kpi),fetchJSON(P.funnel),
     fetchJSON(P.shadow),fetchJSON(P.promo),fetchJSON(P.accuracy),fetchJSON(P.recon),
     fetchJSON(P.quality),fetchJSON(P.deferred),fetchJSON(P.calendar),
-    fetchCSV(P.topT1),fetchCSV(P.topSwing),fetchCSV(P.eventActive),fetchJSON(P.monitoring)
+    fetchCSV(P.topT1),fetchCSV(P.topSwing),fetchCSV(P.eventActive),fetchJSON(P.monitoring),fetchJSON(P.modelState)
   ]);
-  S.data={backtest:bt,kpi:kpi,funnel:fun,shadow:shd,promo:prm,accuracy:acc,recon:rec,quality:quality,deferred:deferred,calendar:calendar,topT1:t1,topSwing:sw,eventActive:ev,monitoring:monitoring};
+  S.data={backtest:bt,kpi:kpi,funnel:fun,shadow:shd,promo:prm,accuracy:acc,recon:rec,quality:quality,deferred:deferred,calendar:calendar,topT1:t1,topSwing:sw,eventActive:ev,monitoring:monitoring,modelState:modelState};
   const gen=quality?.generated_at||'';
   const dataDate=quality?.stats?.max_data_date||'';
   const freshness=window.IdxMarketFreshness?.calculateFreshness({
@@ -731,6 +732,7 @@ function renderCAGRChart(id,wf){
 // ── Init ──
 async function init(){
   await loadAll();
+  window.IdxDashboardAssistant?.mount({getData:()=>S.data,getPage:()=>S.page});
   const hash=location.hash.replace('#','');
   navigate(hash||'overview');
   document.querySelectorAll('.nav-item[data-page]').forEach(n=>{

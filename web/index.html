@@ -104,10 +104,27 @@
     </div>
   </main>
 
+  <section class="assistant-shell" aria-label="Dashboard explainer assistant">
+    <button class="assistant-toggle" id="assistantToggle" type="button" aria-expanded="false" aria-controls="assistantPanel">
+      <span class="assistant-toggle-icon">✦</span><span>Explain Dashboard</span>
+    </button>
+    <div class="assistant-panel" id="assistantPanel" hidden>
+      <div class="assistant-header"><div><strong>Dashboard Copilot</strong><small>Penjelasan berbasis snapshot dashboard</small></div><span class="assistant-safety">Research only</span></div>
+      <div class="assistant-messages" id="assistantMessages" aria-live="polite"></div>
+      <div class="assistant-quick-actions">
+        <button type="button" data-assistant-question="Bagaimana cara membaca dashboard?">Cara membaca</button>
+        <button type="button" data-assistant-question="Mengapa regime saat ini?">Regime</button>
+        <button type="button" data-assistant-question="Bagaimana status model?">Status model</button>
+      </div>
+      <form class="assistant-form" id="assistantForm"><input id="assistantInput" type="text" autocomplete="off" placeholder="Tanyakan tentang dashboard..." aria-label="Pertanyaan dashboard"><button type="submit" aria-label="Send question">➜</button></form>
+    </div>
+  </section>
+
   <!-- Toast container -->
   <div class="toast-container" id="toastContainer"></div>
 
   <script src="js/market-freshness.js"></script>
+  <script src="js/dashboard-assistant.js"></script>
   <script src="js/dashboard.js?v=20261129"></script>
 </body>
 </html>

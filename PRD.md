@@ -616,6 +616,22 @@ Databricks scheduling and analytical-backend cutover remain intentionally unappr
 Exit: one frozen-input workspace run passes data, feature, gate, and monitoring
 parity without changing model promotion, rollout, or execution state.
 
+### Parallel Product Track - Explainable Dashboard Assistant
+
+Status: in progress; advisory-only website feature.
+
+- Explain Overview, Signals, Performance, Risk & Regime, Model V2, Operations, and
+  Observability using the current public dashboard snapshot.
+- Show the data date, pipeline timestamp, quality status, and source boundary in answers.
+- Explain signal funnel, regime, kill switch, model status, performance metrics, and
+  blocked/no-trade behavior in plain language.
+- Keep answers deterministic and bounded to dashboard data; do not provide profit
+  guarantees, direct buy/sell instructions, threshold changes, broker actions, or gate bypasses.
+- Add regression coverage for factual context and safety responses.
+
+Exit: a public user can ask how to read the dashboard and receive a timestamped,
+source-bounded explanation without exposing code, GitHub operations, secrets, or execution controls.
+
 ### Phase 4 - Candidate Edge Redesign
 
 Status: pending; T1 first, Swing remains 0%.
@@ -774,6 +790,9 @@ This PRD stays compact enough for reset recovery.
   model metadata still requires locked outer evidence, stable drift, the promotion
   gate, and manual approval. Model-state MLflow tracking is workspace-native rather
   than GitHub-token-native. `EXECUTION_DISABLED` remains independent and mandatory.
+- 2026-11-30: added the Explainable Dashboard Assistant target. It is a public,
+  deterministic, snapshot-grounded explainer for dashboard users and cannot change
+  thresholds, bypass gates, issue trading instructions, or activate execution.
 
 - 2026-09-08: added a read-only scheduled monitor for five missing official IDX
   membership archive candidates. The baseline probe returned HTTP 404 for all five.
