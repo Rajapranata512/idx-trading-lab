@@ -257,6 +257,15 @@ Model and production-data baseline last verified on 2026-09-08:
   verified by workflow run `46289578424` and Databricks run `99159653634388`: all four
   research stages succeeded, parity passed, and the public snapshot reported
   `source_backend=databricks`. The bundle remains unscheduled and execution disabled.
+- MODEL-05B evaluator scaffolding is implemented in
+  `src/model_v2/outer_evaluation.py`, with the CLI in
+  `scripts/evaluate_model_v2_outer.py` and focused regression coverage in
+  `tests/test_model_v2_outer_evaluation.py`. It freezes exact artifact and
+  metadata hashes, experiment identity, feature contract, calibration method, and
+  thresholds, then evaluates only a strictly post-cutoff block with fail-closed
+  universe, candidate-alignment, outcome, probability, and sample checks. No
+  outer report is claimed because the required post-lock market sessions do not
+  exist yet.
 
 This baseline may be replaced only by a newer versioned experiment using the same
 point-in-time, after-cost, leakage-safe evidence contract.
@@ -676,9 +685,11 @@ and engineering quality without assuming guaranteed returns.
 
 ## Next Action
 
-`MODEL-05B locked-artifact outer evaluation` is the single next action. The Databricks
-connector is now configured and verified; MODEL-05A remains shadow-only and does not
-authorize the saved artifact for promotion.
+`MODEL-05B locked-artifact outer evaluation` remains the single next action. The
+evaluator is ready, but execution is blocked until new completed IDX sessions
+produce a chronological post-lock block with resolved outcomes and point-in-time
+universe coverage. The Databricks connector is configured and verified; MODEL-05A
+remains shadow-only and does not authorize the saved artifact for promotion.
 
 Acceptance criteria:
 
