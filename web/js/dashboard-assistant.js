@@ -4,9 +4,9 @@
 })(typeof globalThis !== "undefined" ? globalThis : window, function () {
   "use strict";
 
-  const number = (value) => Number.isFinite(Number(value))
-    ? Number(value).toLocaleString("id-ID", { maximumFractionDigits: 2 })
-    : "tidak tersedia";
+  const number = (value, language = "id") => Number.isFinite(Number(value))
+    ? Number(value).toLocaleString(language === "en" ? "en-US" : "id-ID", { maximumFractionDigits: 2 })
+    : (language === "en" ? "not available" : "tidak tersedia");
   const first = (value, fallback = "tidak tersedia") => value == null || value === "" ? fallback : String(value);
   const lower = (value) => String(value || "").toLowerCase();
 
@@ -14,14 +14,12 @@
     const backtest = data?.backtest || {};
     const regime = backtest.regime || {};
     const quality = data?.quality || {};
-    const funnel = data?.funnel || {};
     const model = data?.modelState || {};
     return {
       regime: regime.pass ? "RISK ON" : "RISK OFF",
       regimeValues: regime.values || {},
       killSwitch: backtest.kill_switch?.active ? "ACTIVE" : "OK",
       signals: Number(data?.topT1?.length || 0) + Number(data?.topSwing?.length || 0),
-      funnel: funnel.combined || {},
       quality: quality.status || (quality.pass === false ? "blocked" : "unknown"),
       dataDate: quality.stats?.max_data_date || quality.max_data_date,
       generatedAt: quality.generated_at || data?.monitoring?.generated_at,
@@ -31,40 +29,77 @@
     };
   }
 
-  function sourceLine(c) {
-    return `Sumber dashboard: data ${first(c.dataDate)}; pipeline ${first(c.generatedAt)}.`;
+  function friendlyDate(value, language) {
+    if (!value) return language === "en" ? "not available" : "tidak tersedia";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return String(value);
+    return new Intl.DateTimeFormat(language === "en" ? "en-US" : "id-ID", {
+      dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta",
+    }).format(date) + " WIB";
   }
 
-  function answer(question, data) {
+  function sourceLine(c, language) {
+    return language === "en"
+      ? `Dashboard source: market data ${friendlyDate(c.dataDate, language)}; pipeline ${friendlyDate(c.generatedAt, language)}.`
+      : `Sumber dashboard: data pasar ${friendlyDate(c.dataDate, language)}; pipeline ${friendlyDate(c.generatedAt, language)}.`;
+  }
+
+  function modelStatus(status, language) {
+    return lower(status).includes("blocked")
+      ? (language === "en" ? "Not production-ready (SHADOW/BLOCKED)" : "Belum siap production (SHADOW/BLOCKED)")
+      : first(status, language === "en" ? "not available" : "tidak tersedia");
+  }
+
+  function answer(question, data, language = "id") {
+    const lang = language === "en" ? "en" : "id";
     const q = lower(question).trim();
     const c = context(data);
-    if (!q) return "Tanyakan tentang signal, regime, kill switch, model, performa, freshness, atau cara membaca dashboard.";
+    if (!q) return lang === "en" ? "Ask about signals, regime, kill switch, model status, performance, data freshness, or how to read the dashboard." : "Tanyakan tentang signal, regime, kill switch, status model, performa, freshness data, atau cara membaca dashboard.";
     if (/(risk|regime|market regime|risk off|risk on)/.test(q)) {
       const v = c.regimeValues;
-      return `Regime saat ini ${c.regime}. Dashboard menilai breadth MA50 ${number(v.breadth_ma50_pct)}%, breadth MA20 ${number(v.breadth_ma20_pct)}%, average return 20 hari ${number(v.avg_ret20_pct)}%, dan median ATR ${number(v.median_atr_pct)}%. Regime adalah filter kondisi pasar, bukan rekomendasi beli/jual. ${sourceLine(c)}`;
+      return lang === "en"
+        ? `The current market regime is ${c.regime}. The dashboard checks MA50 breadth ${number(v.breadth_ma50_pct, lang)}%, MA20 breadth ${number(v.breadth_ma20_pct, lang)}%, 20-day average return ${number(v.avg_ret20_pct, lang)}%, and median ATR ${number(v.median_atr_pct, lang)}%. Regime is a market-condition filter, not a buy or sell recommendation. ${sourceLine(c, lang)}`
+        : `Kondisi pasar saat ini ${c.regime}. Dashboard memeriksa breadth MA50 ${number(v.breadth_ma50_pct, lang)}%, breadth MA20 ${number(v.breadth_ma20_pct, lang)}%, rata-rata return 20 hari ${number(v.avg_ret20_pct, lang)}%, dan median ATR ${number(v.median_atr_pct, lang)}%. Regime adalah filter kondisi pasar, bukan rekomendasi beli atau jual. ${sourceLine(c, lang)}`;
     }
-    if (/(kill|switch|pengaman|safety)/.test(q)) return `Kill switch saat ini ${c.killSwitch}. Jika ACTIVE, sistem menahan signal dari tahap eksekusi. Status ini memiliki prioritas lebih tinggi daripada score model. Tidak ada broker order yang diaktifkan. ${sourceLine(c)}`;
-    if (/(signal|sinyal|funnel|candidate|kandidat)/.test(q)) return `Dashboard menampilkan ${number(c.signals)} signal yang lolos hingga snapshot saat ini. Signal funnel menunjukkan penyaringan kandidat dari ranking, score, kombinasi mode, sampai execution plan. Kandidat yang hilang di tahap akhir biasanya ditolak oleh threshold, regime, risk gate, atau kill switch. ${sourceLine(c)}`;
-    if (/(fresh|terbaru|tanggal|data|pipeline|update)/.test(q)) return `Tanggal data pasar terakhir adalah ${first(c.dataDate)} dan status kualitas data ${c.quality}. Waktu pipeline tercatat ${first(c.generatedAt)}. Freshness dan kualitas isi adalah dua pemeriksaan berbeda; data yang lama atau kualitasnya blocked tidak boleh dipakai untuk keputusan trading. ${sourceLine(c)}`;
-    if (/(model|t1|swing|mlflow|shadow|blocked|drift)/.test(q)) return `Model berada pada status ${c.modelStatus}. T1 memiliki ${number(c.t1.rows || c.t1.training_rows)} baris pada artifact dan Swing memiliki ${number(c.swing.rows || c.swing.training_rows)} baris. Model V2 masih bersifat shadow dan belum mengaktifkan broker; hasil model harus dibaca bersama calibration, holdout, risk gate, dan data freshness. ${sourceLine(c)}`;
+    if (/(kill|switch|pengaman|safety)/.test(q)) return lang === "en"
+      ? `The kill switch is ${c.killSwitch}. When ACTIVE, the system stops signals before execution. This control has priority over the model score. No broker order is enabled. ${sourceLine(c, lang)}`
+      : `Kill switch saat ini ${c.killSwitch}. Saat ACTIVE, sistem menahan signal sebelum tahap eksekusi. Kontrol ini memiliki prioritas lebih tinggi daripada score model. Tidak ada order broker yang diaktifkan. ${sourceLine(c, lang)}`;
+    if (/(signal|sinyal|funnel|candidate|kandidat)/.test(q)) return lang === "en"
+      ? `The dashboard currently shows ${number(c.signals, lang)} signals in the snapshot. The signal funnel filters candidates through ranking, score, mode combination, and the execution plan. Candidates can be removed by thresholds, regime, risk gates, or the kill switch. ${sourceLine(c, lang)}`
+      : `Dashboard saat ini menampilkan ${number(c.signals, lang)} signal pada snapshot. Signal funnel menyaring kandidat melalui ranking, score, kombinasi mode, dan execution plan. Kandidat dapat tersaring karena threshold, regime, risk gate, atau kill switch. ${sourceLine(c, lang)}`;
+    if (/(fresh|terbaru|tanggal|data|pipeline|update)/.test(q)) return lang === "en"
+      ? `The latest market data is ${friendlyDate(c.dataDate, lang)} and its quality status is ${c.quality}. The pipeline timestamp is ${friendlyDate(c.generatedAt, lang)}. Freshness and data quality are separate checks; stale or blocked data must not be used for trading decisions. ${sourceLine(c, lang)}`
+      : `Data pasar terakhir adalah ${friendlyDate(c.dataDate, lang)} dengan status kualitas ${c.quality}. Waktu pipeline adalah ${friendlyDate(c.generatedAt, lang)}. Freshness dan kualitas data adalah pemeriksaan yang berbeda; data lama atau blocked tidak boleh digunakan untuk keputusan trading. ${sourceLine(c, lang)}`;
+    if (/(model|t1|swing|mlflow|shadow|blocked|drift)/.test(q)) return lang === "en"
+      ? `The model status is ${modelStatus(c.modelStatus, lang)}. T1 contains ${number(c.t1.rows || c.t1.training_rows, lang)} labeled rows and Swing contains ${number(c.swing.rows || c.swing.training_rows, lang)} labeled rows. Model V2 is still advisory-only and cannot activate a broker. Read it together with calibration, holdout results, risk gates, and data freshness. ${sourceLine(c, lang)}`
+      : `Status model adalah ${modelStatus(c.modelStatus, lang)}. T1 memiliki ${number(c.t1.rows || c.t1.training_rows, lang)} baris berlabel dan Swing memiliki ${number(c.swing.rows || c.swing.training_rows, lang)} baris berlabel. Model V2 masih bersifat advisory dan tidak dapat mengaktifkan broker. Bacalah bersama calibration, hasil holdout, risk gate, dan freshness data. ${sourceLine(c, lang)}`;
     if (/(performa|performance|win rate|profit factor|expectancy|drawdown|backtest)/.test(q)) {
-      const metrics = data?.backtest?.metrics || {};
-      const t1 = metrics.t1 || {}, swing = metrics.swing || {};
-      return `Performance dibaca per mode, bukan dari satu angka gabungan. T1: win rate ${number(t1.WinRate)}%, profit factor ${number(t1.ProfitFactor)}, expectancy ${number(t1.Expectancy)}, max drawdown ${number(t1.MaxDD)}%. Swing: win rate ${number(swing.WinRate)}%, profit factor ${number(swing.ProfitFactor)}, expectancy ${number(swing.Expectancy)}, max drawdown ${number(swing.MaxDD)}%. Ini adalah bukti riset/backtest, bukan jaminan profit. ${sourceLine(c)}`;
+      const metrics = data?.backtest?.metrics || {}, t1 = metrics.t1 || {}, swing = metrics.swing || {};
+      return lang === "en"
+        ? `Performance is read by mode, not as one combined score. T1: win rate ${number(t1.WinRate, lang)}%, profit factor ${number(t1.ProfitFactor, lang)}, expectancy ${number(t1.Expectancy, lang)}, maximum drawdown ${number(t1.MaxDD, lang)}%. Swing: win rate ${number(swing.WinRate, lang)}%, profit factor ${number(swing.ProfitFactor, lang)}, expectancy ${number(swing.Expectancy, lang)}, maximum drawdown ${number(swing.MaxDD, lang)}%. This is research/backtest evidence, not a profit guarantee. ${sourceLine(c, lang)}`
+        : `Performa dibaca per mode, bukan sebagai satu score gabungan. T1: win rate ${number(t1.WinRate, lang)}%, profit factor ${number(t1.ProfitFactor, lang)}, expectancy ${number(t1.Expectancy, lang)}, maximum drawdown ${number(t1.MaxDD, lang)}%. Swing: win rate ${number(swing.WinRate, lang)}%, profit factor ${number(swing.ProfitFactor, lang)}, expectancy ${number(swing.Expectancy, lang)}, maximum drawdown ${number(swing.MaxDD, lang)}%. Ini adalah bukti riset/backtest, bukan jaminan profit. ${sourceLine(c, lang)}`;
     }
-    if (/(cara baca|overview|dashboard|arti|jelaskan|help|bantuan)/.test(q)) return `Mulai dari Overview: baca freshness data, regime, kill switch, signal funnel, dan gate status. Lanjutkan ke Signals untuk kandidat, Performance untuk hasil historis, Risk & Regime untuk kontrol risiko, Model v2 untuk status model, dan Operations/Observability untuk kualitas serta pipeline. ${sourceLine(c)}`;
-    return `Saya dapat menjelaskan regime, signal funnel, kill switch, freshness data, performa, Model V2, risk gate, dan Operations. Saya tidak memberikan jaminan profit atau instruksi trading. ${sourceLine(c)}`;
+    if (/(cara baca|overview|dashboard|arti|jelaskan|help|bantuan|read)/.test(q)) return lang === "en"
+      ? `Start with Overview: check data freshness, regime, kill switch, signal funnel, and gate status. Then use Signals for candidates, Performance for historical results, Risk & Regime for controls, Model V2 for model status, and Operations/Observability for quality and pipeline details. ${sourceLine(c, lang)}`
+      : `Mulai dari Overview: periksa freshness data, regime, kill switch, signal funnel, dan gate status. Lanjutkan ke Signals untuk kandidat, Performance untuk hasil historis, Risk & Regime untuk kontrol, Model V2 untuk status model, serta Operations/Observability untuk kualitas dan pipeline. ${sourceLine(c, lang)}`;
+    return lang === "en"
+      ? `I can explain the regime, signal funnel, kill switch, data freshness, performance, Model V2, risk gates, and Operations. I do not provide profit guarantees or direct trading instructions. ${sourceLine(c, lang)}`
+      : `Saya dapat menjelaskan regime, signal funnel, kill switch, freshness data, performa, Model V2, risk gate, dan Operations. Saya tidak memberikan jaminan profit atau instruksi trading langsung. ${sourceLine(c, lang)}`;
   }
 
   function mount(options = {}) {
     const toggle = document.getElementById("assistantToggle"), panel = document.getElementById("assistantPanel"), form = document.getElementById("assistantForm"), input = document.getElementById("assistantInput"), messages = document.getElementById("assistantMessages");
     if (!toggle || !panel || !form || !input || !messages) return;
+    let language = "id";
     const addMessage = (text, role) => { const item = document.createElement("div"); item.className = `assistant-message ${role}`; item.textContent = text; messages.appendChild(item); messages.scrollTop = messages.scrollHeight; };
-    const ask = (question) => { const value = String(question || "").trim(); if (!value) return; addMessage(value, "user"); addMessage(answer(value, options.getData?.() || {}), "assistant"); };
+    const ask = (question) => { const value = String(question || "").trim(); if (!value) return; addMessage(value, "user"); addMessage(answer(value, options.getData?.() || {}, language), "assistant"); };
+    const setLanguage = (next) => { language = next === "en" ? "en" : "id"; panel.querySelectorAll("[data-assistant-language]").forEach((button) => button.classList.toggle("active", button.dataset.assistantLanguage === language)); input.placeholder = language === "en" ? "Ask about the dashboard..." : "Tanyakan tentang dashboard..."; };
     toggle.addEventListener("click", () => { const open = panel.hidden; panel.hidden = !open; toggle.setAttribute("aria-expanded", String(open)); if (open) input.focus(); });
     form.addEventListener("submit", (event) => { event.preventDefault(); ask(input.value); input.value = ""; });
     panel.querySelectorAll("[data-assistant-question]").forEach((button) => button.addEventListener("click", () => ask(button.dataset.assistantQuestion)));
-    addMessage("Saya bisa menjelaskan angka dan status yang sedang tampil di dashboard. Tanyakan apa saja tentang regime, signal, model, risiko, atau freshness data.", "assistant");
+    panel.querySelectorAll("[data-assistant-language]").forEach((button) => button.addEventListener("click", () => setLanguage(button.dataset.assistantLanguage)));
+    setLanguage("id");
+    addMessage("Saya bisa menjelaskan angka dan status dashboard dengan bahasa sederhana. Pilih Bahasa Indonesia/English lalu ajukan pertanyaan.", "assistant");
   }
 
   return { answer, context, mount };
