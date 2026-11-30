@@ -1,4 +1,10 @@
 resources:
+  volumes:
+    model_state_inputs:
+      catalog_name: workspace
+      schema_name: idx_trading_lab_monitoring
+      name: inputs
+      comment: Immutable Model V2 state inputs for shadow-only MLflow tracking
   jobs:
     idx_research_foundation:
       name: idx-trading-lab-research-foundation
