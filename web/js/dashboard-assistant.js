@@ -53,7 +53,7 @@
   }
 
   function isSupportedQuestion(question) {
-    return /(ma50|ma20|breadth|average return|avg ret|median atr|atr|risk|regime|market regime|risk off|risk on|kill|switch|pengaman|safety|signal|sinyal|funnel|candidate|kandidat|fresh|terbaru|tanggal|data|pipeline|update|model|t1|swing|mlflow|shadow|blocked|drift|performa|performance|win rate|profit factor|expectancy|drawdown|backtest|auc|ece|calibration|holdout|gate|execution disabled|execution|broker|databricks|lakehouse|bronze|silver|gold|operations|operasional|reconciliation|rekonsiliasi|lineage|quality|kualitas|cara baca|overview|dashboard|arti|jelaskan|help|bantuan|read)/i.test(String(question || ""));
+    return /(ma50|ma20|breadth|average return|avg ret|median atr|atr|risk|regime|market regime|risk off|risk on|kill|switch|pengaman|safety|signal|sinyal|funnel|candidate|kandidat|fresh|terbaru|tanggal|data|pipeline|update|model|t1|swing|mlflow|shadow|blocked|drift|score|\bp\(?win\)?\b|probability|probabilitas|\be\(?r\)?\b|expected return|expected r|threshold|performa|performance|win rate|profit factor|expectancy|drawdown|backtest|auc|ece|calibration|holdout|gate|execution disabled|execution|broker|databricks|lakehouse|bronze|silver|gold|operations|operasional|reconciliation|rekonsiliasi|lineage|quality|kualitas|cara baca|overview|dashboard|arti|jelaskan|help|bantuan|read)/i.test(String(question || ""));
   }
 
   function isSensitiveQuestion(question) {
@@ -152,6 +152,9 @@
     if (/(what is|apa itu|arti|define|definisi).*(win rate|profit factor|expectancy|drawdown|auc|ece|calibration|holdout)/.test(q)) return lang === "en"
       ? "Win rate is the share of profitable outcomes. Profit factor compares gross gains with gross losses. Expectancy is the average result per trade after the configured cost assumptions. Maximum drawdown is the largest peak-to-trough decline. AUC measures ranking discrimination, ECE measures probability calibration, and holdout is an untouched evaluation window."
       : "Win rate adalah persentase outcome yang menghasilkan keuntungan. Profit factor membandingkan total keuntungan dengan total kerugian. Expectancy adalah rata-rata hasil per trade setelah biaya yang dikonfigurasi. Maximum drawdown adalah penurunan terbesar dari puncak ke titik terendah. AUC mengukur kemampuan membedakan ranking, ECE mengukur kalibrasi probabilitas, dan holdout adalah window evaluasi yang tidak dipakai saat pelatihan.";
+    if (/(score|\bp\(?win\)?\b|probability|probabilitas|\be\(?r\)?\b|expected return|expected r|threshold)/.test(q)) return lang === "en"
+      ? "Score is a ranking value used to compare candidates; it is not a probability. P(win) is the model's calibrated estimate of a positive outcome under the configured label rules; it is not a guarantee. E[R] is the expected risk-multiple result after the configured entry, stop, target, fee, and slippage assumptions. The threshold is the minimum rule used before a candidate can pass the model gate. All of them must still pass regime, data-quality, and risk gates."
+      : "Score adalah nilai ranking untuk membandingkan kandidat; score bukan probabilitas. P(win) adalah estimasi probabilitas terkalibrasi dari model untuk outcome positif berdasarkan aturan label; ini bukan jaminan. E[R] adalah estimasi hasil dalam kelipatan risiko setelah memperhitungkan entry, stop, target, fee, dan slippage. Threshold adalah batas minimum sebelum kandidat dapat melewati model gate. Semuanya tetap harus melewati regime, kualitas data, dan risk gate.";
     if (/(risk|regime|market regime|risk off|risk on)/.test(q)) {
       const v = c.regimeValues;
       return lang === "en"
