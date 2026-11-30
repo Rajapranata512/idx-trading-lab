@@ -17,6 +17,27 @@ def test_model_tracking_script_bootstraps_without_file(tmp_path):
     assert str(tmp_path) == namespace["sys"].path[0]
 
 
+def test_model_tracking_script_configures_unity_catalog_registry_for_databricks():
+    source = (Path(__file__).parents[1] / "scripts/track_model_v2_mlflow.py").read_text(encoding="utf-8")
+    namespace = {"__name__": "track_model_v2_mlflow_test"}
+    exec(compile(source, "track_model_v2_mlflow.py", "exec"), namespace)
+
+    class FakeMlflow:
+        def __init__(self):
+            self.calls = []
+
+        def set_tracking_uri(self, value):
+            self.calls.append(("tracking", value))
+
+        def set_registry_uri(self, value):
+            self.calls.append(("registry", value))
+
+    fake = FakeMlflow()
+    namespace["_configure_mlflow"](fake, "databricks")
+
+    assert fake.calls == [("tracking", "databricks"), ("registry", "databricks-uc")]
+
+
 class FakeMlflow:
     def __init__(self):
         self.calls = []
