@@ -1,6 +1,6 @@
 # PRD - IDX Trading Lab
 
-Revision: 2026-11-29
+Revision: 2026-11-30
 
 Owner: Project repository
 Status: Active, research/shadow, not final decision
@@ -273,6 +273,15 @@ Model and production-data baseline last verified on 2026-09-08:
   workspace identity because the GitHub connector token has no direct MLflow REST
   scope. MLflow remains shadow-only and every registry entry starts as `candidate`;
   no lifecycle transition authorizes trading.
+- PR #39 simplified the governance implementation by centralizing provenance hashing
+  and separating registry, explainability, drift, and MLflow extraction concerns;
+  301 Python and 16 JavaScript tests passed. PR #42 then removed the unnecessary
+  Unity Catalog model-state Volume and now supplies the tracked state report from the
+  bundle-synced workspace path. Daily Pipeline run `46401050290` validated and deployed
+  the bundle and started Databricks run `467807134202150`, but the `mlflow_model_v2`
+  task failed because serverless script execution does not define `__file__`. The
+  pipeline therefore remains red after governance report generation; no model was
+  promoted and `EXECUTION_DISABLED` is unchanged.
 
 This baseline may be replaced only by a newer versioned experiment using the same
 point-in-time, after-cost, leakage-safe evidence contract.
@@ -551,6 +560,11 @@ Portfolio quality:
     2026-11-27, the same latest dataset used by the 2026-11-29 artifact refresh; reusing
     those rows would contaminate exact-artifact evidence. Evaluation must wait for new
     completed IDX sessions with resolved outcomes and point-in-time universe coverage.
+15. Databricks run `467807134202150` fails only in `mlflow_model_v2` because
+    `scripts/track_model_v2_mlflow.py` derives the repository root from `__file__`,
+    which is unavailable in the serverless execution wrapper. Bundle validation,
+    deployment, and the preceding research tasks succeed; a fourth remediation attempt
+    requires an explicit decision after the three completed integration iterations.
 These blockers are work items, not reasons to weaken thresholds or relabel the product.
 
 ## 10. Roadmap
@@ -692,24 +706,22 @@ and engineering quality without assuming guaranteed returns.
 
 ## Next Action
 
-`MODEL-05B locked-artifact outer evaluation` remains the single next action. The
-evaluator is ready, but execution is blocked until new completed IDX sessions
-produce a chronological post-lock block with resolved outcomes and point-in-time
-universe coverage. The Databricks connector is configured and verified; MODEL-05A
-remains shadow-only and does not authorize the saved artifact for promotion.
+`Repair the Databricks serverless script bootstrap` is the single next action. Replace
+the `__file__`-dependent repository-root discovery in `track_model_v2_mlflow.py` with a
+serverless-compatible import path, add a regression test that executes the script with
+`__file__` absent, and require a green merge-triggered Daily Pipeline before restoring
+`MODEL-05B locked-artifact outer evaluation` as the next action.
 
 Acceptance criteria:
 
-1. Freeze each saved artifact hash, training-frame hash, feature contract, calibration
-   method, and locked threshold before reading any new outer-evaluation row.
-2. Evaluate T1 and Swing independently on a chronological outer block not used for
-   challenger selection, fitting, calibration, or threshold choice.
-3. Persist exact-artifact provenance, point-in-time universe diagnostics, candidate
-   alignment, probability coverage, AUC, ECE, trades, PF, expectancy, MaxDD, and
-   abstention reasons in a versioned machine-readable report.
-4. Fail closed on artifact/data hash mismatch, uncovered universe dates, missing outcome
-   bars, non-finite probabilities, or insufficient sample; never lower thresholds to
-   create trades.
+1. Reproduce the Databricks wrapper condition with `__file__` absent and watch the new
+   focused test fail before changing the script.
+2. Resolve imports from an explicit runtime path supplied by the bundle or another
+   deterministic serverless-safe source; do not depend on the process working directory.
+3. Keep model-state input bundle-synced, MLflow shadow-only, and idempotent by immutable
+   model identity; do not add a broader token scope merely to move the report.
+4. Require the full local suite, PR checks, Databricks parity, both MLflow tasks, website
+   export, and the merge-triggered Daily Pipeline to pass.
 5. Keep `EXECUTION_DISABLED`, Model V2 `SHADOW/BLOCKED`, rollout 0%, and
    `final_execution_eligible=false`.
 
