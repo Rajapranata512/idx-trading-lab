@@ -4,6 +4,10 @@ bundle:
 include:
   - resources/*.yml
 
+sync:
+  include:
+    - reports/model_v2_state.json
+
 variables:
   daily_prices_source:
     description: Workspace or volume path to the frozen daily-prices input

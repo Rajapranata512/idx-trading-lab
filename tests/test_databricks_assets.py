@@ -118,7 +118,10 @@ def test_ci_has_guarded_databricks_publish_after_local_validation():
 
 
 def test_bundle_uses_synced_model_state_without_unity_catalog_volume():
+    bundle = yaml.safe_load((ROOT / "databricks.yml").read_text(encoding="utf-8"))
     resources = yaml.safe_load((ROOT / "resources/idx_research_job.yml").read_text(encoding="utf-8"))
+
+    assert "reports/model_v2_state.json" in bundle["sync"]["include"]
     assert "volumes" not in resources["resources"]
 
 
