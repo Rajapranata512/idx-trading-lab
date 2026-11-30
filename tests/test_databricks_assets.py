@@ -108,6 +108,10 @@ def test_ci_has_guarded_databricks_publish_after_local_validation():
     assert "Track Model V2 state in Databricks MLflow" not in workflow
     assert 'volume_base="/Volumes/workspace/idx_trading_lab"' in workflow
     assert 'dbfs_base="dbfs:${volume_base}"' in workflow
+    monitoring_mkdir = 'databricks fs mkdir "${dbfs_base}_monitoring/inputs"'
+    model_state_upload = 'databricks fs cp reports/model_v2_state.json'
+    assert monitoring_mkdir in workflow
+    assert workflow.index(monitoring_mkdir) < workflow.index(model_state_upload)
     assert "databricks bundle deploy" in workflow
     assert "EXECUTION_DISABLED" in workflow
 
