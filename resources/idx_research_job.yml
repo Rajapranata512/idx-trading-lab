@@ -64,6 +64,8 @@ resources:
           spark_python_task:
             python_file: ../scripts/track_model_v2_mlflow.py
             parameters:
+              - --project-root
+              - ${workspace.file_path}
               - --report
               - ${workspace.file_path}/reports/model_v2_state.json
               - --tracking-uri

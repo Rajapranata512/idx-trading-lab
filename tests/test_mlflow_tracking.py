@@ -2,8 +2,19 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 import json
+from pathlib import Path
 
 from src.model_tracking.mlflow_tracker import log_model_state_report, track_experiment_run
+
+
+def test_model_tracking_script_bootstraps_without_file(tmp_path):
+    source = (Path(__file__).parents[1] / "scripts/track_model_v2_mlflow.py").read_text(encoding="utf-8")
+    namespace = {"__name__": "track_model_v2_mlflow_test"}
+
+    exec(compile(source, "track_model_v2_mlflow.py", "exec"), namespace)
+    namespace["_add_project_root"](tmp_path)
+
+    assert str(tmp_path) == namespace["sys"].path[0]
 
 
 class FakeMlflow:

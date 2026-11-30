@@ -58,6 +58,7 @@ def test_asset_bundle_has_shadow_tags_and_no_automatic_schedule():
     bronze_parameters = job["tasks"][0]["spark_python_task"]["parameters"]
     assert bronze_parameters[bronze_parameters.index("--run-id") + 1] == "{{job.run_id}}"
     model_parameters = job["tasks"][4]["spark_python_task"]["parameters"]
+    assert model_parameters[model_parameters.index("--project-root") + 1] == "${workspace.file_path}"
     assert model_parameters[model_parameters.index("--report") + 1] == (
         "${workspace.file_path}/reports/model_v2_state.json"
     )
