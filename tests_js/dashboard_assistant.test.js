@@ -18,6 +18,7 @@ test("answers dashboard questions from live snapshot context", () => { const res
 test("explains safety state without offering execution", () => { const result = assistant.answer("Apa arti kill switch?", data); assert.match(result, /ACTIVE/); assert.match(result, /order broker/); });
 test("explains model status in clear Indonesian", () => { const result = assistant.answer("Bagaimana status model T1 dan Swing?", data); assert.match(result, /Belum siap production/); assert.match(result, /1.748/); assert.match(result, /554/); assert.doesNotMatch(result, /artifact/); });
 test("supports clear English explanations", () => { const result = assistant.answer("What is the model status?", data, "en"); assert.match(result, /Not production-ready/); assert.match(result, /labeled rows/); assert.match(result, /Nov/); });
+test("explains dashboard metric definitions instead of routing to overview", () => { const result = assistant.answer("What is MA50 breadth?", data, "en"); assert.match(result, /percentage of tracked stocks/); assert.match(result, /50-day moving average/); assert.doesNotMatch(result, /Start with Overview/); });
 test("unknown questions stay bounded and safe", () => { const result = assistant.answer("Beli saham apa besok?", data); assert.match(result, /belum dapat menjawab/i); assert.match(result, /tidak akan menebak/i); });
 test("unknown questions are gated instead of guessed", () => {
   const storage = { values: {}, getItem(key) { return this.values[key] || null; }, setItem(key, value) { this.values[key] = value; } };

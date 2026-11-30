@@ -43,7 +43,7 @@
   }
 
   function isSupportedQuestion(question) {
-    return /(risk|regime|market regime|risk off|risk on|kill|switch|pengaman|safety|signal|sinyal|funnel|candidate|kandidat|fresh|terbaru|tanggal|data|pipeline|update|model|t1|swing|mlflow|shadow|blocked|drift|performa|performance|win rate|profit factor|expectancy|drawdown|backtest|cara baca|overview|dashboard|arti|jelaskan|help|bantuan|read)/i.test(String(question || ""));
+    return /(ma50|ma20|breadth|average return|avg ret|median atr|atr|risk|regime|market regime|risk off|risk on|kill|switch|pengaman|safety|signal|sinyal|funnel|candidate|kandidat|fresh|terbaru|tanggal|data|pipeline|update|model|t1|swing|mlflow|shadow|blocked|drift|performa|performance|win rate|profit factor|expectancy|drawdown|backtest|auc|ece|calibration|holdout|gate|execution disabled|broker|databricks|lakehouse|bronze|silver|gold|cara baca|overview|dashboard|arti|jelaskan|help|bantuan|read)/i.test(String(question || ""));
   }
 
   function context(data) {
@@ -59,6 +59,7 @@
       quality: quality.status || (quality.pass === false ? "blocked" : "unknown"),
       dataDate: quality.stats?.max_data_date || quality.max_data_date,
       generatedAt: quality.generated_at || data?.monitoring?.generated_at,
+      regimeThresholds: regime.thresholds || {},
       modelStatus: first(data?.promo?.status || data?.promo?.promotion_state || data?.promo?.state, "SHADOW/BLOCKED"),
       t1: model.modes?.t1 || {},
       swing: model.modes?.swing || {},
@@ -91,6 +92,21 @@
     const q = lower(question).trim();
     const c = context(data);
     if (!q) return lang === "en" ? "Ask about signals, regime, kill switch, model status, performance, data freshness, or how to read the dashboard." : "Tanyakan tentang signal, regime, kill switch, status model, performa, freshness data, atau cara membaca dashboard.";
+    if (/(ma50|50.?day|breadth.*50|breadth ma50)/.test(q)) return lang === "en"
+      ? `MA50 breadth is the percentage of tracked stocks trading above their 50-day moving average. It helps show how broadly the market is participating in an uptrend. The current value is ${number(c.regimeValues.breadth_ma50_pct, lang)}% and the minimum regime threshold is ${number(c.regimeThresholds.min_breadth_ma50_pct, lang)}%. It is a market-health indicator, not a stock recommendation. ${sourceLine(c, lang)}`
+      : `MA50 breadth adalah persentase saham yang dipantau dan harganya berada di atas rata-rata bergerak 50 hari. Metrik ini menunjukkan seberapa luas saham ikut berada dalam tren naik. Nilai saat ini ${number(c.regimeValues.breadth_ma50_pct, lang)}% dengan batas minimum regime ${number(c.regimeThresholds.min_breadth_ma50_pct, lang)}%. Ini indikator kesehatan pasar, bukan rekomendasi saham. ${sourceLine(c, lang)}`;
+    if (/(ma20|20.?day|breadth.*20|breadth ma20)/.test(q)) return lang === "en"
+      ? `MA20 breadth is the percentage of tracked stocks trading above their 20-day moving average. It reacts faster than MA50 breadth and is used as one input to the market-regime check. The current value is ${number(c.regimeValues.breadth_ma20_pct, lang)}%. ${sourceLine(c, lang)}`
+      : `MA20 breadth adalah persentase saham yang dipantau dan harganya berada di atas rata-rata bergerak 20 hari. Metrik ini lebih cepat berubah daripada MA50 breadth dan menjadi salah satu input pemeriksaan regime. Nilai saat ini ${number(c.regimeValues.breadth_ma20_pct, lang)}%. ${sourceLine(c, lang)}`;
+    if (/(average return|avg ret|return 20|rata-rata return|return rata)/.test(q)) return lang === "en"
+      ? `Average 20-day return is the average price return across the tracked market over the last 20 sessions. It is used to describe market direction, not to predict one ticker. The current value is ${number(c.regimeValues.avg_ret20_pct, lang)}%. ${sourceLine(c, lang)}`
+      : `Average return 20 hari adalah rata-rata perubahan harga saham yang dipantau selama 20 sesi terakhir. Metrik ini menggambarkan arah pasar, bukan prediksi satu ticker. Nilai saat ini ${number(c.regimeValues.avg_ret20_pct, lang)}%. ${sourceLine(c, lang)}`;
+    if (/(median atr|\batr\b|volatil)/.test(q)) return lang === "en"
+      ? `Median ATR is the median Average True Range percentage across tracked stocks. It represents typical market volatility; a higher value means wider expected price movement. The current value is ${number(c.regimeValues.median_atr_pct, lang)}%. ${sourceLine(c, lang)}`
+      : `Median ATR adalah nilai tengah persentase Average True Range dari saham yang dipantau. Metrik ini menggambarkan volatilitas pasar; nilai lebih tinggi berarti pergerakan harga biasanya lebih lebar. Nilai saat ini ${number(c.regimeValues.median_atr_pct, lang)}%. ${sourceLine(c, lang)}`;
+    if (/(what is|apa itu|arti|define|definisi).*(win rate|profit factor|expectancy|drawdown|auc|ece|calibration|holdout)/.test(q)) return lang === "en"
+      ? "Win rate is the share of profitable outcomes. Profit factor compares gross gains with gross losses. Expectancy is the average result per trade after the configured cost assumptions. Maximum drawdown is the largest peak-to-trough decline. AUC measures ranking discrimination, ECE measures probability calibration, and holdout is an untouched evaluation window."
+      : "Win rate adalah persentase outcome yang menghasilkan keuntungan. Profit factor membandingkan total keuntungan dengan total kerugian. Expectancy adalah rata-rata hasil per trade setelah biaya yang dikonfigurasi. Maximum drawdown adalah penurunan terbesar dari puncak ke titik terendah. AUC mengukur kemampuan membedakan ranking, ECE mengukur kalibrasi probabilitas, dan holdout adalah window evaluasi yang tidak dipakai saat pelatihan.";
     if (/(risk|regime|market regime|risk off|risk on)/.test(q)) {
       const v = c.regimeValues;
       return lang === "en"
