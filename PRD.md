@@ -618,9 +618,9 @@ parity without changing model promotion, rollout, or execution state.
 
 ### Parallel Product Track - Explainable Dashboard Assistant
 
-Status: deterministic assistant is deployed through PR #60. Hybrid RAG is implemented
-in PR #62 but remains AI-disabled by default until server-only credentials and the
-external production rate-limit gate are configured; the feature remains advisory-only.
+Status: Hybrid RAG is deployed through PR #62 but remains AI-disabled by default until
+server-only credentials and the external production rate-limit gate are configured;
+the deterministic assistant remains active and the feature remains advisory-only.
 
 - Explain Overview, Signals, Performance, Risk & Regime, Model V2, Operations, and
   Observability using the current public dashboard snapshot.
@@ -646,10 +646,12 @@ external production rate-limit gate are configured; the feature remains advisory
 Exit evidence: PR #60 (`bb8e15a`) deployed the deterministic assistant on 2026-12-01.
 PR #62 adds the opt-in serverless Responses API boundary, shared bilingual input policy,
 bounded retrieval, strict aggregate-snapshot validation, output validation, request limits,
-provider timeout, and dedicated `restricted`/`no_context` replies. Its pre-merge Vercel,
-JavaScript, and Python checks pass; local validation passes 58 JavaScript and 304 Python
-tests. No credential or external setting was changed, so the public site continues using
-the deterministic fallback until the production enablement gate is completed.
+provider timeout, and dedicated `restricted`/`no_context` replies. PR #62 was merged as
+`d08bfa1a` on 2026-12-01 after Vercel, JavaScript, and Python checks passed; local
+validation passed 58 JavaScript and 304 Python tests. Production serves the shared RAG
+asset and API contract, while a grounded test request returns `llm_disabled`. No credential
+or external setting was changed, so the public site continues using the deterministic
+fallback until the production enablement gate is completed.
 
 ### Phase 4 - Candidate Edge Redesign
 
