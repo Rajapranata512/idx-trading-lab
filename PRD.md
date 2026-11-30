@@ -618,7 +618,7 @@ parity without changing model promotion, rollout, or execution state.
 
 ### Parallel Product Track - Explainable Dashboard Assistant
 
-Status: deployed to the public website through PR #48; advisory-only feature.
+Status: deployed to the public website through PR #57; advisory-only feature.
 
 - Explain Overview, Signals, Performance, Risk & Regime, Model V2, Operations, and
   Observability using the current public dashboard snapshot.
@@ -629,12 +629,17 @@ Status: deployed to the public website through PR #48; advisory-only feature.
   guarantees, direct buy/sell instructions, threshold changes, broker actions, or gate bypasses.
 - Gate unsupported questions instead of guessing; store the question locally with language,
   page, timestamp, and `unanswered` status for later knowledge-base review.
+- Explain score, calibrated `P(win)`, expected return `E[R]`, and threshold separately;
+  score is not probability, and all four remain subject to regime, data-quality, and risk
+  gates. The explanation is available in Bahasa Indonesia and English.
 - Add regression coverage for factual context and safety responses.
 
-Exit evidence: Vercel serves HTTP 200 with `Explain Dashboard` and
-`dashboard-assistant.js`; 20 JavaScript tests pass, including four assistant safety
-and factual-context tests. The assistant explains the live snapshot without exposing
-code, GitHub operations, secrets, or execution controls.
+Exit evidence: PR #57 (`6be678b`) passed Vercel, JavaScript, and Python checks and was
+merged on 2026-11-30. Vercel serves HTTP 200 with `dashboard-assistant.js` containing
+the Indonesian and English score/probability/expected-return/threshold explanations.
+The focused dashboard-assistant suite passes 12 tests, including exploratory context,
+safety, unsupported-question, and false-positive coverage. The assistant explains the
+live snapshot without exposing code, GitHub operations, secrets, or execution controls.
 
 ### Phase 4 - Candidate Edge Redesign
 
