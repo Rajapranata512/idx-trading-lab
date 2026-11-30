@@ -9,6 +9,42 @@
     : (language === "en" ? "not available" : "tidak tersedia");
   const first = (value, fallback = "tidak tersedia") => value == null || value === "" ? fallback : String(value);
   const lower = (value) => String(value || "").toLowerCase();
+  const STORAGE_KEY = "idx-trading-lab-assistant-unanswered-v1";
+
+  function storageOrDefault(storage) {
+    if (storage) return storage;
+    try { return typeof localStorage !== "undefined" ? localStorage : null; } catch { return null; }
+  }
+
+  function getUnansweredQuestions(storage) {
+    const source = storageOrDefault(storage);
+    if (!source) return [];
+    try {
+      const parsed = JSON.parse(source.getItem(STORAGE_KEY) || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch { return []; }
+  }
+
+  function recordUnansweredQuestion(question, metadata = {}, storage) {
+    const value = String(question || "").trim();
+    if (!value) return [];
+    const existing = getUnansweredQuestions(storage);
+    const duplicate = existing.find((item) => item.question.toLowerCase() === value.toLowerCase());
+    const next = duplicate ? existing : [{
+      question: value,
+      language: metadata.language === "en" ? "en" : "id",
+      page: String(metadata.page || "overview"),
+      status: "unanswered",
+      createdAt: new Date().toISOString(),
+    }, ...existing].slice(0, 50);
+    const target = storageOrDefault(storage);
+    try { target?.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* local storage can be unavailable */ }
+    return next;
+  }
+
+  function isSupportedQuestion(question) {
+    return /(risk|regime|market regime|risk off|risk on|kill|switch|pengaman|safety|signal|sinyal|funnel|candidate|kandidat|fresh|terbaru|tanggal|data|pipeline|update|model|t1|swing|mlflow|shadow|blocked|drift|performa|performance|win rate|profit factor|expectancy|drawdown|backtest|cara baca|overview|dashboard|arti|jelaskan|help|bantuan|read)/i.test(String(question || ""));
+  }
 
   function context(data) {
     const backtest = data?.backtest || {};
@@ -83,8 +119,8 @@
       ? `Start with Overview: check data freshness, regime, kill switch, signal funnel, and gate status. Then use Signals for candidates, Performance for historical results, Risk & Regime for controls, Model V2 for model status, and Operations/Observability for quality and pipeline details. ${sourceLine(c, lang)}`
       : `Mulai dari Overview: periksa freshness data, regime, kill switch, signal funnel, dan gate status. Lanjutkan ke Signals untuk kandidat, Performance untuk hasil historis, Risk & Regime untuk kontrol, Model V2 untuk status model, serta Operations/Observability untuk kualitas dan pipeline. ${sourceLine(c, lang)}`;
     return lang === "en"
-      ? `I can explain the regime, signal funnel, kill switch, data freshness, performance, Model V2, risk gates, and Operations. I do not provide profit guarantees or direct trading instructions. ${sourceLine(c, lang)}`
-      : `Saya dapat menjelaskan regime, signal funnel, kill switch, freshness data, performa, Model V2, risk gate, dan Operations. Saya tidak memberikan jaminan profit atau instruksi trading langsung. ${sourceLine(c, lang)}`;
+      ? "I cannot answer that from the dashboard data currently available. I will not guess. This question can be reviewed and added to the assistant knowledge backlog."
+      : "Saya belum dapat menjawab pertanyaan itu dari data dashboard yang tersedia. Saya tidak akan menebak. Pertanyaan ini disimpan untuk ditinjau dan ditambahkan ke pengetahuan chatbot.";
   }
 
   function mount(options = {}) {
@@ -92,15 +128,32 @@
     if (!toggle || !panel || !form || !input || !messages) return;
     let language = "id";
     const addMessage = (text, role) => { const item = document.createElement("div"); item.className = `assistant-message ${role}`; item.textContent = text; messages.appendChild(item); messages.scrollTop = messages.scrollHeight; };
-    const ask = (question) => { const value = String(question || "").trim(); if (!value) return; addMessage(value, "user"); addMessage(answer(value, options.getData?.() || {}, language), "assistant"); };
-    const setLanguage = (next) => { language = next === "en" ? "en" : "id"; panel.querySelectorAll("[data-assistant-language]").forEach((button) => button.classList.toggle("active", button.dataset.assistantLanguage === language)); input.placeholder = language === "en" ? "Ask about the dashboard..." : "Tanyakan tentang dashboard..."; };
+    const backlog = document.getElementById("assistantBacklog");
+    const updateBacklog = (items) => { if (backlog) backlog.textContent = language === "en" ? `Unanswered questions saved: ${items.length}` : `Pertanyaan belum terjawab: ${items.length}`; };
+    const ask = (question) => {
+      const value = String(question || "").trim();
+      if (!value) return;
+      addMessage(value, "user");
+      if (!isSupportedQuestion(value)) {
+        const items = recordUnansweredQuestion(value, { language, page: options.getPage?.() || "overview" });
+        updateBacklog(items);
+        addMessage(answer(value, options.getData?.() || {}, language), "assistant");
+        return;
+      }
+      addMessage(answer(value, options.getData?.() || {}, language), "assistant");
+    };
+    const setLanguage = (next) => { language = next === "en" ? "en" : "id"; panel.querySelectorAll("[data-assistant-language]").forEach((button) => button.classList.toggle("active", button.dataset.assistantLanguage === language)); input.placeholder = language === "en" ? "Ask about the dashboard..." : "Tanyakan tentang dashboard..."; updateBacklog(getUnansweredQuestions()); };
     toggle.addEventListener("click", () => { const open = panel.hidden; panel.hidden = !open; toggle.setAttribute("aria-expanded", String(open)); if (open) input.focus(); });
     form.addEventListener("submit", (event) => { event.preventDefault(); ask(input.value); input.value = ""; });
     panel.querySelectorAll("[data-assistant-question]").forEach((button) => button.addEventListener("click", () => ask(button.dataset.assistantQuestion)));
     panel.querySelectorAll("[data-assistant-language]").forEach((button) => button.addEventListener("click", () => setLanguage(button.dataset.assistantLanguage)));
+    panel.querySelector("[data-assistant-backlog]")?.addEventListener("click", () => {
+      const items = getUnansweredQuestions();
+      addMessage(items.length ? items.map((item, index) => `${index + 1}. ${item.question} (${item.createdAt})`).join("\n") : (language === "en" ? "No unanswered questions have been saved." : "Belum ada pertanyaan yang disimpan."), "assistant");
+    });
     setLanguage("id");
     addMessage("Saya bisa menjelaskan angka dan status dashboard dengan bahasa sederhana. Pilih Bahasa Indonesia/English lalu ajukan pertanyaan.", "assistant");
   }
 
-  return { answer, context, mount };
+  return { answer, context, mount, isSupportedQuestion, recordUnansweredQuestion, getUnansweredQuestions };
 });
