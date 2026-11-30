@@ -118,23 +118,19 @@ jobs:
           --var="feature_snapshot_source=${volume_base}_gold/inputs/features.parquet" \
           --var="bronze_stage_output=${volume_base}_monitoring/runs/bronze_stage.json" \
           --var="parity_output=${volume_base}_monitoring/runs/parity.json" \
-          --var="manifest_output=${volume_base}_monitoring/manifests/research_run.json" \
-          --var="model_state_source=${volume_base}_monitoring/inputs/model_v2_state.json"
+          --var="manifest_output=${volume_base}_monitoring/manifests/research_run.json"
         databricks bundle deploy -t development \
           --var="daily_prices_source=${volume_base}_bronze/inputs/prices_daily.csv" \
           --var="feature_snapshot_source=${volume_base}_gold/inputs/features.parquet" \
           --var="bronze_stage_output=${volume_base}_monitoring/runs/bronze_stage.json" \
           --var="parity_output=${volume_base}_monitoring/runs/parity.json" \
-          --var="manifest_output=${volume_base}_monitoring/manifests/research_run.json" \
-          --var="model_state_source=${volume_base}_monitoring/inputs/model_v2_state.json"
-        databricks fs cp reports/model_v2_state.json "${dbfs_base}_monitoring/inputs/model_v2_state.json" --overwrite
+          --var="manifest_output=${volume_base}_monitoring/manifests/research_run.json"
         databricks bundle run idx_research_foundation -t development \
           --var="daily_prices_source=${volume_base}_bronze/inputs/prices_daily.csv" \
           --var="feature_snapshot_source=${volume_base}_gold/inputs/features.parquet" \
           --var="bronze_stage_output=${volume_base}_monitoring/runs/bronze_stage.json" \
           --var="parity_output=${volume_base}_monitoring/runs/parity.json" \
-          --var="manifest_output=${volume_base}_monitoring/manifests/research_run.json" \
-          --var="model_state_source=${volume_base}_monitoring/inputs/model_v2_state.json"
+          --var="manifest_output=${volume_base}_monitoring/manifests/research_run.json"
 
         mkdir -p reports
         databricks fs cp "${dbfs_base}_monitoring/manifests/research_run.json" reports/databricks_run_manifest.json --overwrite

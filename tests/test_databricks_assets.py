@@ -57,6 +57,10 @@ def test_asset_bundle_has_shadow_tags_and_no_automatic_schedule():
     assert job["tasks"][4]["depends_on"] == [{"task_key": "monitoring_manifest"}]
     bronze_parameters = job["tasks"][0]["spark_python_task"]["parameters"]
     assert bronze_parameters[bronze_parameters.index("--run-id") + 1] == "{{job.run_id}}"
+    model_parameters = job["tasks"][4]["spark_python_task"]["parameters"]
+    assert model_parameters[model_parameters.index("--report") + 1] == (
+        "${workspace.file_path}/reports/model_v2_state.json"
+    )
 
 
 def test_bundle_includes_all_bounded_workspace_artifacts():
@@ -70,9 +74,9 @@ def test_bundle_includes_all_bounded_workspace_artifacts():
         "parity_output",
         "manifest_output",
         "mlflow_experiment",
-        "model_state_source",
     ):
         assert name in variables
+    assert "model_state_source" not in variables
     for script in (
         "run_databricks_research_pipeline.py",
         "run_databricks_gold_parity.py",
@@ -103,8 +107,8 @@ def test_ci_has_guarded_databricks_publish_after_local_validation():
     assert "Publish validated snapshot to Databricks" in workflow
     assert "databricks/setup-cli@main" in workflow
     assert "databricks fs cp data/raw/prices_daily.csv" in workflow
-    assert "databricks fs cp reports/model_v2_state.json" in workflow
-    assert "model_state_source" in workflow
+    assert "databricks fs cp reports/model_v2_state.json" not in workflow
+    assert "model_state_source" not in workflow
     assert "Track Model V2 state in Databricks MLflow" not in workflow
     assert 'volume_base="/Volumes/workspace/idx_trading_lab"' in workflow
     assert 'dbfs_base="dbfs:${volume_base}"' in workflow
@@ -112,20 +116,9 @@ def test_ci_has_guarded_databricks_publish_after_local_validation():
     assert "EXECUTION_DISABLED" in workflow
 
 
-def test_bundle_provisions_monitoring_input_volume_before_ci_upload():
+def test_bundle_uses_synced_model_state_without_unity_catalog_volume():
     resources = yaml.safe_load((ROOT / "resources/idx_research_job.yml").read_text(encoding="utf-8"))
-    volume = resources["resources"]["volumes"]["model_state_inputs"]
-    workflow = (ROOT / ".github/workflows/daily-run.yml").read_text(encoding="utf-8")
-
-    assert volume == {
-        "catalog_name": "workspace",
-        "schema_name": "idx_trading_lab_monitoring",
-        "name": "inputs",
-        "comment": "Immutable Model V2 state inputs for shadow-only MLflow tracking",
-    }
-    deploy = "databricks bundle deploy"
-    upload = "databricks fs cp reports/model_v2_state.json"
-    assert workflow.index(deploy) < workflow.index(upload)
+    assert "volumes" not in resources["resources"]
 
 
 def test_deployment_runbook_documents_validate_deploy_run_and_rollback():
