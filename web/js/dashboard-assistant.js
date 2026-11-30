@@ -1,7 +1,7 @@
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.IdxDashboardAssistant = factory();
-})(typeof globalThis !== "undefined" ? globalThis : window, function () {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("../lib/dashboard-assistant-rag.js"));
+  else root.IdxDashboardAssistant = factory(root.IdxDashboardRag);
+})(typeof globalThis !== "undefined" ? globalThis : window, function (sharedRag) {
   "use strict";
 
   const number = (value, language = "id") => Number.isFinite(Number(value))
@@ -32,7 +32,7 @@
   }
 
   function pruneResolvedQuestions(storage) {
-    return saveQuestions(getUnansweredQuestions(storage).filter((item) => !isSupportedQuestion(item.question)), storage);
+    return saveQuestions(getUnansweredQuestions(storage).filter((item) => item.status === "restricted" || item.status === "no_context" || !isSupportedQuestion(item.question)), storage);
   }
 
   function recordUnansweredQuestion(question, metadata = {}, storage) {
@@ -44,7 +44,7 @@
       question: value,
       language: metadata.language === "en" ? "en" : "id",
       page: String(metadata.page || "overview"),
-      status: metadata.status === "restricted" ? "restricted" : "unanswered",
+      status: ["restricted", "no_context"].includes(metadata.status) ? metadata.status : "unanswered",
       createdAt: new Date().toISOString(),
     }, ...existing].slice(0, 50);
     const target = storageOrDefault(storage);
@@ -58,6 +58,12 @@
 
   function isSensitiveQuestion(question) {
     return /(raw data|full dataset|all rows|download.*data|show.*records|credential|password|secret|token|api key|access key|artifact hash|file path|github token|broker account)/i.test(String(question || ""));
+  }
+
+  function isRestrictedForRag(question) {
+    return typeof sharedRag?.isRestrictedQuestion === "function"
+      ? sharedRag.isRestrictedQuestion(question)
+      : isSensitiveQuestion(question);
   }
 
   function context(data) {
@@ -100,6 +106,61 @@
     return lower(status).includes("blocked")
       ? (language === "en" ? "Not production-ready (SHADOW/BLOCKED)" : "Belum siap production (SHADOW/BLOCKED)")
       : first(status, language === "en" ? "not available" : "tidak tersedia");
+  }
+
+  function safeSnapshot(data) {
+    const snapshot = {};
+    const observedRegime = data?.backtest?.regime;
+    if (typeof observedRegime?.pass === "boolean") snapshot.regime = observedRegime.pass ? "RISK ON" : "RISK OFF";
+    if (typeof data?.backtest?.kill_switch?.active === "boolean") snapshot.killSwitch = data.backtest.kill_switch.active ? "ACTIVE" : "OK";
+    if (Array.isArray(data?.topT1) || Array.isArray(data?.topSwing)) {
+      snapshot.signals = (Array.isArray(data?.topT1) ? data.topT1.length : 0) + (Array.isArray(data?.topSwing) ? data.topSwing.length : 0);
+    }
+    if (typeof data?.quality?.status === "string") snapshot.quality = data.quality.status;
+    else if (typeof data?.quality?.pass === "boolean") snapshot.quality = data.quality.pass ? "pass" : "blocked";
+    const dataDate = data?.quality?.stats?.max_data_date ?? data?.quality?.max_data_date;
+    if (typeof dataDate === "string") snapshot.dataDate = dataDate;
+    const generatedAt = data?.quality?.generated_at ?? data?.monitoring?.generated_at;
+    if (typeof generatedAt === "string") snapshot.generatedAt = generatedAt;
+    const modelState = data?.promo?.status ?? data?.promo?.promotion_state ?? data?.promo?.state;
+    if (typeof modelState === "string") snapshot.modelStatus = modelState;
+    const sourceMetrics = data?.backtest?.metrics || {};
+    const cleanMetrics = {};
+    for (const mode of ["t1", "swing"]) {
+      const source = sourceMetrics[mode];
+      if (!source || typeof source !== "object") continue;
+      cleanMetrics[mode] = {
+        ...(source.WinRate !== null && source.WinRate !== undefined && source.WinRate !== "" ? { winRate: Number(source.WinRate) } : {}),
+        ...(source.ProfitFactor !== null && source.ProfitFactor !== undefined && source.ProfitFactor !== "" ? { profitFactor: Number(source.ProfitFactor) } : {}),
+        ...(source.Expectancy !== null && source.Expectancy !== undefined && source.Expectancy !== "" ? { expectancy: Number(source.Expectancy) } : {}),
+        ...(source.MaxDD !== null && source.MaxDD !== undefined && source.MaxDD !== "" ? { maxDrawdown: Number(source.MaxDD) } : {}),
+      };
+      for (const key of Object.keys(cleanMetrics[mode])) {
+        if (!Number.isFinite(cleanMetrics[mode][key])) delete cleanMetrics[mode][key];
+      }
+    }
+    const allowedRegimeValues = {};
+    for (const key of ["breadth_ma50_pct", "breadth_ma20_pct", "avg_ret20_pct", "median_atr_pct"]) {
+      const raw = observedRegime?.values?.[key];
+      if (raw === null || raw === undefined || raw === "") continue;
+      const value = Number(raw);
+      if (Number.isFinite(value)) allowedRegimeValues[key] = value;
+    }
+    if (Object.keys(allowedRegimeValues).length) snapshot.regimeValues = allowedRegimeValues;
+    if (Object.keys(cleanMetrics).length) snapshot.metrics = cleanMetrics;
+    return typeof sharedRag?.sanitizeSnapshot === "function" ? sharedRag.sanitizeSnapshot(snapshot) : snapshot;
+  }
+
+  function noContextReply(language) {
+    return language === "en"
+      ? "The approved dashboard knowledge does not contain enough context to answer that question. I will not guess; the question has been saved for review."
+      : "Saya belum dapat menjawab pertanyaan itu karena pengetahuan dashboard yang disetujui belum memiliki konteks yang cukup. Saya tidak akan menebak; pertanyaan telah disimpan untuk ditinjau.";
+  }
+
+  function restrictedReply(language) {
+    return language === "en"
+      ? "I cannot help with that request because it could expose protected information or bypass a dashboard safety control."
+      : "Saya tidak dapat membantu permintaan tersebut karena dapat membuka informasi terlindungi atau melewati kontrol keamanan dashboard.";
   }
 
   function answer(question, data, language = "id") {
@@ -224,6 +285,37 @@
       : "Saya belum dapat menjawab pertanyaan itu dari data dashboard yang tersedia. Saya tidak akan menebak. Pertanyaan ini disimpan untuk ditinjau dan ditambahkan ke pengetahuan chatbot.";
   }
 
+  async function answerWithRag(question, data, language = "id", fetchImpl = globalThis.fetch) {
+    const lang = language === "en" ? "en" : "id";
+    const fallback = (status) => ({ text: answer(question, data, lang), source: "deterministic", status });
+    if (isRestrictedForRag(question)) return { text: restrictedReply(lang), source: "deterministic", status: "restricted" };
+    if (typeof fetchImpl !== "function") return fallback("llm_unavailable");
+
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    const timeout = controller ? setTimeout(() => controller.abort(), 8000) : null;
+    try {
+      const response = await fetchImpl("/api/dashboard-assistant", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: String(question || "").trim(), language: lang, snapshot: safeSnapshot(data) }),
+        ...(controller ? { signal: controller.signal } : {}),
+      });
+      let payload = null;
+      try { payload = await response.json(); } catch { return fallback("llm_unavailable"); }
+      if (response.ok && payload?.status === "answered" && typeof payload.answer === "string" && payload.answer.trim()) {
+        return { text: payload.answer.trim(), source: "llm_grounded", status: "answered" };
+      }
+      const status = String(payload?.status || "llm_unavailable");
+      if (status === "restricted") return { text: restrictedReply(lang), source: "deterministic", status };
+      if (status === "no_context") return { text: noContextReply(lang), source: "deterministic", status };
+      return fallback(status);
+    } catch {
+      return fallback("llm_unavailable");
+    } finally {
+      if (timeout) clearTimeout(timeout);
+    }
+  }
+
   function mount(options = {}) {
     const toggle = document.getElementById("assistantToggle"), panel = document.getElementById("assistantPanel"), form = document.getElementById("assistantForm"), input = document.getElementById("assistantInput"), messages = document.getElementById("assistantMessages");
     if (!toggle || !panel || !form || !input || !messages) return;
@@ -234,17 +326,16 @@
     const safety = document.getElementById("assistantSafety");
     let introMessage = null;
     const updateBacklog = (items) => { if (backlog) backlog.textContent = language === "en" ? `Unanswered questions saved: ${items.length}` : `Pertanyaan belum terjawab: ${items.length}`; };
-    const ask = (question) => {
+    const ask = async (question) => {
       const value = String(question || "").trim();
       if (!value) return;
       addMessage(value, "user");
-      if (!isSupportedQuestion(value) || isSensitiveQuestion(value)) {
-        const items = recordUnansweredQuestion(value, { language, page: options.getPage?.() || "overview", status: isSensitiveQuestion(value) ? "restricted" : "unanswered" });
+      const result = await answerWithRag(value, options.getData?.() || {}, language);
+      if (result.status === "restricted" || result.status === "no_context" || (result.source === "deterministic" && !isSupportedQuestion(value))) {
+        const items = recordUnansweredQuestion(value, { language, page: options.getPage?.() || "overview", status: ["restricted", "no_context"].includes(result.status) ? result.status : "unanswered" });
         updateBacklog(items);
-        addMessage(answer(value, options.getData?.() || {}, language), "assistant");
-        return;
       }
-      addMessage(answer(value, options.getData?.() || {}, language), "assistant");
+      addMessage(result.text, "assistant");
     };
     const setLanguage = (next) => {
       language = next === "en" ? "en" : "id";
@@ -278,5 +369,5 @@
     updateBacklog(pruneResolvedQuestions());
   }
 
-  return { answer, context, mount, isSupportedQuestion, recordUnansweredQuestion, getUnansweredQuestions };
+  return { answer, answerWithRag, safeSnapshot, context, mount, isSupportedQuestion, recordUnansweredQuestion, getUnansweredQuestions, pruneResolvedQuestions };
 });

@@ -58,7 +58,8 @@ assumptions. All outputs remain subject to regime, data-quality, and risk gates.
 - model lifecycle controls: `candidate -> validated -> shadow -> production`;
 - model card, explainability, abstention, and promotion-gate artifacts;
 - data drift, feature drift, prediction drift, and model monitoring foundations;
-- deterministic Dashboard Copilot responses grounded in the current dashboard snapshot.
+- hybrid Dashboard Copilot responses grounded in an approved knowledge layer and
+  sanitized dashboard snapshot, with deterministic fallback when AI is unavailable.
 
 ## Data Engineer capabilities
 
@@ -82,6 +83,13 @@ for dashboard users. It explains:
 Unsupported questions are gated instead of guessed and are stored locally as
 unanswered questions for later knowledge-base review. The assistant does not
 expose credentials, raw datasets, broker actions, code, or GitHub operations.
+
+An optional Hybrid RAG path can use a server-side LLM to handle natural-language
+paraphrases. Retrieval is limited to the approved bilingual knowledge layer and a
+sanitized aggregate snapshot. Sensitive questions are rejected before any provider
+call, generated output is safety-checked, and every error falls back to the existing
+deterministic assistant. See `docs/DASHBOARD_ASSISTANT_RAG.md` for configuration and
+production enablement gates.
 
 ## Current model status
 
