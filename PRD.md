@@ -618,7 +618,7 @@ parity without changing model promotion, rollout, or execution state.
 
 ### Parallel Product Track - Explainable Dashboard Assistant
 
-Status: in progress; advisory-only website feature.
+Status: deployed to the public website through PR #48; advisory-only feature.
 
 - Explain Overview, Signals, Performance, Risk & Regime, Model V2, Operations, and
   Observability using the current public dashboard snapshot.
@@ -629,8 +629,10 @@ Status: in progress; advisory-only website feature.
   guarantees, direct buy/sell instructions, threshold changes, broker actions, or gate bypasses.
 - Add regression coverage for factual context and safety responses.
 
-Exit: a public user can ask how to read the dashboard and receive a timestamped,
-source-bounded explanation without exposing code, GitHub operations, secrets, or execution controls.
+Exit evidence: Vercel serves HTTP 200 with `Explain Dashboard` and
+`dashboard-assistant.js`; 20 JavaScript tests pass, including four assistant safety
+and factual-context tests. The assistant explains the live snapshot without exposing
+code, GitHub operations, secrets, or execution controls.
 
 ### Phase 4 - Candidate Edge Redesign
 
