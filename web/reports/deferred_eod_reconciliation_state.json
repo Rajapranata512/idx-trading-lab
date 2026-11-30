@@ -7,49 +7,6 @@
   "runs": [
     {
       "run_date": "2026-10-22",
-      "generated_at": "2026-10-22T15:15:31.037145+00:00",
-      "cycle": 17,
-      "selected_tickers": [
-        "AADI",
-        "ADMR",
-        "ADRO",
-        "AKRA",
-        "AMMN",
-        "AMRT",
-        "ANTM",
-        "ASII",
-        "BBCA",
-        "BBNI",
-        "BBRI",
-        "BBTN",
-        "BMRI",
-        "BRPT",
-        "BUMI"
-      ],
-      "success_tickers": [
-        "AADI",
-        "ADMR",
-        "ADRO",
-        "AKRA",
-        "AMMN",
-        "AMRT",
-        "ANTM",
-        "ASII",
-        "BBCA",
-        "BBNI",
-        "BBRI",
-        "BBTN",
-        "BMRI",
-        "BRPT",
-        "BUMI"
-      ],
-      "failures": [],
-      "idempotent_skip": false,
-      "completed_current_cycle": 15,
-      "cycle_completed": false
-    },
-    {
-      "run_date": "2026-10-22",
       "generated_at": "2026-10-22T15:55:22.532833+00:00",
       "cycle": 17,
       "selected_tickers": [],
@@ -622,9 +579,20 @@
       "idempotent_skip": false,
       "completed_current_cycle": 45,
       "cycle_completed": true
+    },
+    {
+      "run_date": "2026-11-30",
+      "generated_at": "2026-11-30T11:12:45.508719+00:00",
+      "cycle": 20,
+      "selected_tickers": [],
+      "success_tickers": [],
+      "failures": [],
+      "idempotent_skip": true,
+      "completed_current_cycle": 0,
+      "cycle_completed": false
     }
   ],
-  "updated_at": "2026-11-30T05:32:50.252054+00:00",
+  "updated_at": "2026-11-30T11:12:45.508719+00:00",
   "last_successful_batch": {
     "run_date": "2026-11-30",
     "generated_at": "2026-11-30T05:32:50.252054+00:00",
@@ -698,22 +666,18 @@
     "reconstructed_from_state": false
   },
   "rollout": {
-    "cycle": 19,
-    "status": "complete",
-    "successful_dates": [
-      "2026-10-30",
-      "2026-11-29",
-      "2026-11-30"
-    ],
-    "successful_date_count": 3,
+    "cycle": 20,
+    "status": "collecting",
+    "successful_dates": [],
+    "successful_date_count": 0,
     "minimum_successful_dates_required": 3,
-    "remaining_successful_dates": 0,
-    "completed_tickers": 45,
+    "remaining_successful_dates": 3,
+    "completed_tickers": 0,
     "universe_tickers": 45,
-    "remaining_tickers": 0,
-    "ticker_progress_ratio": 1.0,
-    "cycle_completed": true,
-    "ready_for_deferred_audit": true,
+    "remaining_tickers": 45,
+    "ticker_progress_ratio": 0.0,
+    "cycle_completed": false,
+    "ready_for_deferred_audit": false,
     "same_day_reconciliation": false,
     "final_execution_eligible": false
   },

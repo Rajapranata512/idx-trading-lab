@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "status": "partial",
+  "advisory_only": true,
+  "execution_disabled": true,
+  "limitations": [
+    "Global importance is not causal evidence.",
+    "Linear coefficients and tree importance are not calibrated probabilities."
+  ],
+  "modes": {
+    "swing": {
+      "status": "unsupported_model",
+      "model_type": "logreg",
+      "explanation_method": "unsupported",
+      "global_importance": [],
+      "abstention_reasons": {
+        "unspecified": 2
+      }
+    },
+    "t1": {
+      "status": "unsupported_model",
+      "model_type": "logreg",
+      "explanation_method": "unsupported",
+      "global_importance": [],
+      "abstention_reasons": {
+        "unspecified": 4
+      }
+    }
+  }
+}

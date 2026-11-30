@@ -1,6 +1,6 @@
 # Live Reconciliation KPI
 
-- generated_at: 2026-11-30T05:32:47.410629
+- generated_at: 2026-11-30T11:12:41.620501
 - status: no_signals
 - message: Snapshot files found, but all have zero executable signals
 - lookback_days: 45

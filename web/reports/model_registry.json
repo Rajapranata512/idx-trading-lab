@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "registry_type": "advisory_model_lifecycle",
+  "automatic_promotion": false,
+  "execution_disabled": true,
+  "models": {
+    "swing": {
+      "mode": "swing",
+      "stage": "candidate",
+      "status": "trained",
+      "model_type": "logreg",
+      "experiment_id": "53143d11eb680a61b040914ae6838beb219a5d8565d7909e944ce111d9a85abe",
+      "training_frame_sha256": "9a6cc0894f89d6ae55cb565e2fb4542dc45c12241628b08cfa20b6925d1d0b21",
+      "artifact_path": "models/model_v2/swing.joblib",
+      "artifact_sha256": "02cdeda062219923a26843307cb263362ab76b815451a5ff82ddc810e05fb135",
+      "metadata_path": "models/model_v2/swing.meta.json",
+      "metadata_sha256": "2adef88c23fea0acecfeb14bae05863a88c00e3881a03c88a7617b2626d7149c",
+      "promotion_eligible": false,
+      "trading_authorized": false,
+      "execution_disabled": true
+    },
+    "t1": {
+      "mode": "t1",
+      "stage": "candidate",
+      "status": "trained",
+      "model_type": "logreg",
+      "experiment_id": "1cd51a57af0e7b7ba57f978f543f0f30af7168219389cb7105f5090354fae619",
+      "training_frame_sha256": "cc214e994888d5d42194a781b407d579ea6a115c2b397e8e29d2003415a9d5c1",
+      "artifact_path": "models/model_v2/t1.joblib",
+      "artifact_sha256": "06885016df5619f849f9c97ee8cfa76db5cece0c5e25374d0d934ecbecaa3c2c",
+      "metadata_path": "models/model_v2/t1.meta.json",
+      "metadata_sha256": "beaa7f30a0f1b8471aeb04d43a1a70bc2c4cefddde0d2eeddaf81d5eb87eae67",
+      "promotion_eligible": false,
+      "trading_authorized": false,
+      "execution_disabled": true
+    }
+  }
+}

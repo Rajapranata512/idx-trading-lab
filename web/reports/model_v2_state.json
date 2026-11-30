@@ -1,5 +1,5 @@
 {
-  "last_success_at": "2026-11-30T05:31:31.424294",
+  "last_success_at": "2026-11-30T11:11:42.106653",
   "updated": true,
   "modes": {
     "t1": {
@@ -693,7 +693,7 @@
         "mode": "t1",
         "horizon_days": 1,
         "training_rows": 1749,
-        "training_frame_sha256": "7fe042b471e4f3a772474f66e82e550ecde0d1f30bf5ef6c6611cd1cba018ed9",
+        "training_frame_sha256": "cc214e994888d5d42194a781b407d579ea6a115c2b397e8e29d2003415a9d5c1",
         "random_seed": 42,
         "features": [
           "score",
@@ -767,7 +767,7 @@
         "probability_floor": 0.52,
         "candidate_aligned_training": true,
         "roundtrip_cost_pct": 0.6,
-        "experiment_id": "7f99479f144121e691531e697aaed42383cabbd16f5aa2b6811059b815f581b9"
+        "experiment_id": "1cd51a57af0e7b7ba57f978f543f0f30af7168219389cb7105f5090354fae619"
       },
       "available_models": [
         "logreg",
@@ -813,7 +813,7 @@
         "gap_exit_count": 0,
         "candidate_aligned": true,
         "candidate_pool_rows": 17405,
-        "selected_candidate_rows": 1769,
+        "selected_candidate_rows": 1763,
         "entry_rejected_gap_rows": 10,
         "avg_entry_gap_pct": 0.317245,
         "avg_mae_r": -0.313439,
@@ -956,7 +956,7 @@
           "selected_method": "isotonic",
           "fit_rows": 111
         },
-        "ece": 0.198241,
+        "ece": 0.160505,
         "holdout_auc": 0.5
       },
       "walk_forward": {
@@ -1517,9 +1517,9 @@
                 }
               ]
             },
-            "holdout_auc": 0.4754,
-            "holdout_ece": 0.304262,
-            "positive_rate": 0.478873,
+            "holdout_auc": 0.4927,
+            "holdout_ece": 0.247924,
+            "positive_rate": 0.422535,
             "candidate_stage": "post_candidate_alignment",
             "calibration_probability": {
               "input_rows": 63,
@@ -1570,7 +1570,7 @@
         "mode": "swing",
         "horizon_days": 10,
         "training_rows": 554,
-        "training_frame_sha256": "236b4607ee9b57b6f37bc1762eab3ffeb3bf0873f26d09661fb166861a7398e0",
+        "training_frame_sha256": "9a6cc0894f89d6ae55cb565e2fb4542dc45c12241628b08cfa20b6925d1d0b21",
         "random_seed": 42,
         "features": [
           "score",
@@ -1644,7 +1644,7 @@
         "probability_floor": 0.55,
         "candidate_aligned_training": true,
         "roundtrip_cost_pct": 0.6,
-        "experiment_id": "fb8d4b8feeabed36daf12e7778c9363ea370e20a9ff5ecab867f3ff31762ca6c"
+        "experiment_id": "53143d11eb680a61b040914ae6838beb219a5d8565d7909e944ce111d9a85abe"
       },
       "available_models": [
         "logreg",
@@ -1692,7 +1692,7 @@
         "gap_exit_count": 28,
         "candidate_aligned": true,
         "candidate_pool_rows": 5592,
-        "selected_candidate_rows": 559,
+        "selected_candidate_rows": 558,
         "entry_rejected_gap_rows": 2,
         "avg_entry_gap_pct": 0.492579,
         "avg_mae_r": -0.676956,
