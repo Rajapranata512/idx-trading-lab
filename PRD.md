@@ -625,8 +625,10 @@ Status: deployed to the public website through PR #60; advisory-only feature.
 - Show the data date, pipeline timestamp, quality status, and source boundary in answers.
 - Explain signal funnel, regime, kill switch, model status, performance metrics, and
   blocked/no-trade behavior in plain language.
-- Keep answers deterministic and bounded to dashboard data; do not provide profit
-  guarantees, direct buy/sell instructions, threshold changes, broker actions, or gate bypasses.
+- Keep answers grounded and bounded to approved dashboard knowledge. The optional
+  server-side LLM receives only retrieved knowledge and a sanitized aggregate snapshot;
+  deterministic answers remain the mandatory fallback. Do not provide profit guarantees,
+  direct buy/sell instructions, threshold changes, broker actions, or gate bypasses.
 - Gate unsupported questions instead of guessing; store the question locally with language,
   page, timestamp, and `unanswered` status for later knowledge-base review.
 - Explain score, calibrated `P(win)`, expected return `E[R]`, and threshold separately;
@@ -634,6 +636,9 @@ Status: deployed to the public website through PR #60; advisory-only feature.
   gates. The explanation is available in Bahasa Indonesia and English.
 - Route single-metric questions to a focused definition instead of returning an unrelated
   metric bundle; broader definitions remain available only when the question asks for them.
+- Gate Hybrid RAG behind explicit server configuration, same-origin validation, output
+  validation, and an external production rate limit. Missing configuration, retrieval
+  evidence, timeout, provider failure, or unsafe output must fail back to deterministic mode.
 - Add regression coverage for factual context and safety responses.
 
 Exit evidence: PR #60 (`bb8e15a`) passed Vercel, JavaScript, and Python checks and was
