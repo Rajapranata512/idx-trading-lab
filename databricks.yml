@@ -15,6 +15,8 @@ variables:
     description: Volume path for the machine-readable parity report
   manifest_output:
     description: Workspace or volume path for the research run manifest
+  model_state_source:
+    description: Volume path for the Model V2 state report tracked in workspace MLflow
   mlflow_experiment:
     description: Workspace experiment path for shadow-only pipeline tracking
     default: /Shared/idx-trading-lab-shadow

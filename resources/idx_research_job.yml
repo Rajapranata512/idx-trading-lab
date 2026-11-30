@@ -58,3 +58,16 @@ resources:
               - --experiment
               - ${var.mlflow_experiment}
           environment_key: default
+        - task_key: mlflow_model_v2
+          depends_on:
+            - task_key: monitoring_manifest
+          spark_python_task:
+            python_file: ../scripts/track_model_v2_mlflow.py
+            parameters:
+              - --report
+              - ${var.model_state_source}
+              - --tracking-uri
+              - databricks
+              - --experiment
+              - ${var.mlflow_experiment}
+          environment_key: default

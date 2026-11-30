@@ -26,4 +26,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    exit_code = main()
+    if exit_code:
+        raise RuntimeError(f"MLflow model tracking exited with code {exit_code}")

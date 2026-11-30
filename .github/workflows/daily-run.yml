@@ -104,15 +104,6 @@ jobs:
       if: ${{ env.DATABRICKS_HOST != '' && env.DATABRICKS_TOKEN != '' }}
       uses: databricks/setup-cli@main
 
-    - name: Track Model V2 state in Databricks MLflow
-      if: ${{ env.DATABRICKS_HOST != '' && env.DATABRICKS_TOKEN != '' }}
-      run: |
-        test -f reports/model_v2_state.json
-        python scripts/track_model_v2_mlflow.py \
-          --report reports/model_v2_state.json \
-          --tracking-uri databricks \
-          --experiment /Shared/idx-trading-lab-model-v2
-
     - name: Publish validated snapshot to Databricks
       if: ${{ env.DATABRICKS_HOST != '' && env.DATABRICKS_TOKEN != '' }}
       run: |
@@ -121,25 +112,29 @@ jobs:
         dbfs_base="dbfs:${volume_base}"
         databricks fs cp data/raw/prices_daily.csv "${dbfs_base}_bronze/inputs/prices_daily.csv" --overwrite
         databricks fs cp data/processed/features.parquet "${dbfs_base}_gold/inputs/features.parquet" --overwrite
+        databricks fs cp reports/model_v2_state.json "${dbfs_base}_monitoring/inputs/model_v2_state.json" --overwrite
 
         databricks bundle validate -t development \
           --var="daily_prices_source=${volume_base}_bronze/inputs/prices_daily.csv" \
           --var="feature_snapshot_source=${volume_base}_gold/inputs/features.parquet" \
           --var="bronze_stage_output=${volume_base}_monitoring/runs/bronze_stage.json" \
           --var="parity_output=${volume_base}_monitoring/runs/parity.json" \
-          --var="manifest_output=${volume_base}_monitoring/manifests/research_run.json"
+          --var="manifest_output=${volume_base}_monitoring/manifests/research_run.json" \
+          --var="model_state_source=${volume_base}_monitoring/inputs/model_v2_state.json"
         databricks bundle deploy -t development \
           --var="daily_prices_source=${volume_base}_bronze/inputs/prices_daily.csv" \
           --var="feature_snapshot_source=${volume_base}_gold/inputs/features.parquet" \
           --var="bronze_stage_output=${volume_base}_monitoring/runs/bronze_stage.json" \
           --var="parity_output=${volume_base}_monitoring/runs/parity.json" \
-          --var="manifest_output=${volume_base}_monitoring/manifests/research_run.json"
+          --var="manifest_output=${volume_base}_monitoring/manifests/research_run.json" \
+          --var="model_state_source=${volume_base}_monitoring/inputs/model_v2_state.json"
         databricks bundle run idx_research_foundation -t development \
           --var="daily_prices_source=${volume_base}_bronze/inputs/prices_daily.csv" \
           --var="feature_snapshot_source=${volume_base}_gold/inputs/features.parquet" \
           --var="bronze_stage_output=${volume_base}_monitoring/runs/bronze_stage.json" \
           --var="parity_output=${volume_base}_monitoring/runs/parity.json" \
-          --var="manifest_output=${volume_base}_monitoring/manifests/research_run.json"
+          --var="manifest_output=${volume_base}_monitoring/manifests/research_run.json" \
+          --var="model_state_source=${volume_base}_monitoring/inputs/model_v2_state.json"
 
         mkdir -p reports
         databricks fs cp "${dbfs_base}_monitoring/manifests/research_run.json" reports/databricks_run_manifest.json --overwrite
