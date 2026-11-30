@@ -618,7 +618,7 @@ parity without changing model promotion, rollout, or execution state.
 
 ### Parallel Product Track - Explainable Dashboard Assistant
 
-Status: deployed to the public website through PR #57; advisory-only feature.
+Status: deployed to the public website through PR #60; advisory-only feature.
 
 - Explain Overview, Signals, Performance, Risk & Regime, Model V2, Operations, and
   Observability using the current public dashboard snapshot.
@@ -632,14 +632,17 @@ Status: deployed to the public website through PR #57; advisory-only feature.
 - Explain score, calibrated `P(win)`, expected return `E[R]`, and threshold separately;
   score is not probability, and all four remain subject to regime, data-quality, and risk
   gates. The explanation is available in Bahasa Indonesia and English.
+- Route single-metric questions to a focused definition instead of returning an unrelated
+  metric bundle; broader definitions remain available only when the question asks for them.
 - Add regression coverage for factual context and safety responses.
 
-Exit evidence: PR #57 (`6be678b`) passed Vercel, JavaScript, and Python checks and was
-merged on 2026-11-30. Vercel serves HTTP 200 with `dashboard-assistant.js` containing
-the Indonesian and English score/probability/expected-return/threshold explanations.
-The focused dashboard-assistant suite passes 12 tests, including exploratory context,
-safety, unsupported-question, and false-positive coverage. The assistant explains the
-live snapshot without exposing code, GitHub operations, secrets, or execution controls.
+Exit evidence: PR #60 (`bb8e15a`) passed Vercel, JavaScript, and Python checks and was
+merged on 2026-12-01. Vercel serves HTTP 200 with `dashboard-assistant.js` containing
+focused Indonesian and English definitions for AUC, ECE, score, P(win), E[R], threshold,
+and other dashboard metrics. The focused dashboard-assistant suite passes 14 tests,
+including single-question routing, bilingual answers, exploratory context, safety,
+unsupported-question, and false-positive coverage. The assistant explains the live
+snapshot without exposing code, GitHub operations, secrets, or execution controls.
 
 ### Phase 4 - Candidate Edge Redesign
 
