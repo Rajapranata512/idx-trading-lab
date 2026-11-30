@@ -58,6 +58,28 @@ def _abstention_counts(shadow_report: dict[str, Any], mode: str) -> dict[str, in
     return dict(sorted(counter.items()))
 
 
+def _explain_mode(model_dir: Path, mode: str, abstention_reasons: dict[str, int]) -> dict[str, Any]:
+    artifact = model_dir / f"{mode}.joblib"
+    metadata_path = model_dir / f"{mode}.meta.json"
+    common = {"global_importance": [], "abstention_reasons": abstention_reasons}
+    if not artifact.is_file() or not metadata_path.is_file():
+        return {"status": "artifact_unavailable", **common}
+    try:
+        model = joblib.load(artifact)
+        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+        features = [str(value) for value in (metadata.get("features") or [])]
+        method, importance = _global_importance(model, features)
+        return {
+            "status": "ok" if importance else "unsupported_model",
+            "model_type": str(metadata.get("model_type", type(_estimator(model)).__name__)),
+            "explanation_method": method,
+            "global_importance": importance,
+            "abstention_reasons": abstention_reasons,
+        }
+    except Exception as exc:
+        return {"status": "explanation_error", "error_type": type(exc).__name__, **common}
+
+
 def build_explainability_report(
     model_dir: str | Path,
     modes: Iterable[str],
@@ -66,37 +88,11 @@ def build_explainability_report(
 ) -> dict[str, Any]:
     """Explain global model influence and observed abstention reasons."""
     mode_reports: dict[str, dict[str, Any]] = {}
+    model_path = Path(model_dir)
+    shadow = shadow_report or {}
     for raw_mode in modes:
         mode = str(raw_mode).lower()
-        abstention_reasons = _abstention_counts(shadow_report or {}, mode)
-        artifact = Path(model_dir) / f"{mode}.joblib"
-        metadata_path = Path(model_dir) / f"{mode}.meta.json"
-        if not artifact.is_file() or not metadata_path.is_file():
-            mode_reports[mode] = {
-                "status": "artifact_unavailable",
-                "global_importance": [],
-                "abstention_reasons": abstention_reasons,
-            }
-            continue
-        try:
-            model = joblib.load(artifact)
-            metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
-            features = [str(value) for value in (metadata.get("features") or [])]
-            method, importance = _global_importance(model, features)
-            mode_reports[mode] = {
-                "status": "ok" if importance else "unsupported_model",
-                "model_type": str(metadata.get("model_type", type(_estimator(model)).__name__)),
-                "explanation_method": method,
-                "global_importance": importance,
-                "abstention_reasons": abstention_reasons,
-            }
-        except Exception as exc:
-            mode_reports[mode] = {
-                "status": "explanation_error",
-                "error_type": type(exc).__name__,
-                "global_importance": [],
-                "abstention_reasons": abstention_reasons,
-            }
+        mode_reports[mode] = _explain_mode(model_path, mode, _abstention_counts(shadow, mode))
     status = "ok" if mode_reports and all(value["status"] == "ok" for value in mode_reports.values()) else "partial"
     return {
         "schema_version": 1,

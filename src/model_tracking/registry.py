@@ -2,9 +2,9 @@
 from __future__ import annotations
 
 from copy import deepcopy
-import hashlib
-from pathlib import Path
 from typing import Any
+
+from src.utils.hashing import sha256_if_file
 
 
 SCHEMA_VERSION = 1
@@ -15,16 +15,39 @@ ALLOWED_TRANSITIONS = {
     "production": {"rollback"},
     "rollback": {"candidate"},
 }
+IDENTITY_FIELDS = ("experiment_id", "training_frame_sha256", "artifact_sha256")
 
 
-def _sha256(path: str | Path | None) -> str:
-    if not path or not Path(path).is_file():
-        return ""
-    digest = hashlib.sha256()
-    with Path(path).open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+def _registry_entry(mode: object, state: dict[str, Any]) -> dict[str, Any]:
+    experiment = state.get("experiment") if isinstance(state.get("experiment"), dict) else {}
+    artifact_path = str(state.get("artifact_path", ""))
+    metadata_path = str(state.get("metadata_path", ""))
+    return {
+        "mode": str(mode),
+        "stage": "candidate",
+        "status": str(state.get("status", "unknown")),
+        "model_type": str(state.get("model_type", "unknown")),
+        "experiment_id": str(experiment.get("experiment_id", "")),
+        "training_frame_sha256": str(experiment.get("training_frame_sha256", "")),
+        "artifact_path": artifact_path,
+        "artifact_sha256": sha256_if_file(artifact_path),
+        "metadata_path": metadata_path,
+        "metadata_sha256": sha256_if_file(metadata_path),
+        "promotion_eligible": False,
+        "trading_authorized": False,
+        "execution_disabled": True,
+    }
+
+
+def _preserve_lifecycle(entry: dict[str, Any], previous: dict[str, Any]) -> None:
+    if not previous or any(str(previous.get(key, "")) != str(entry[key]) for key in IDENTITY_FIELDS):
+        return
+    stage = str(previous.get("stage", "candidate"))
+    if stage not in ALLOWED_TRANSITIONS:
+        return
+    entry["stage"] = stage
+    if "transition_evidence" in previous:
+        entry["transition_evidence"] = deepcopy(previous["transition_evidence"])
 
 
 def build_registry_snapshot(
@@ -34,34 +57,12 @@ def build_registry_snapshot(
 ) -> dict[str, Any]:
     """Catalog discovered artifacts without promoting them."""
     models: dict[str, dict[str, Any]] = {}
+    existing_models = (existing_registry or {}).get("models") or {}
     for mode, state in sorted((model_state.get("modes") or {}).items()):
-        experiment = state.get("experiment") if isinstance(state.get("experiment"), dict) else {}
-        artifact_path = str(state.get("artifact_path", ""))
-        metadata_path = str(state.get("metadata_path", ""))
-        entry = {
-            "mode": str(mode),
-            "stage": "candidate",
-            "status": str(state.get("status", "unknown")),
-            "model_type": str(state.get("model_type", "unknown")),
-            "experiment_id": str(experiment.get("experiment_id", "")),
-            "training_frame_sha256": str(experiment.get("training_frame_sha256", "")),
-            "artifact_path": artifact_path,
-            "artifact_sha256": _sha256(artifact_path),
-            "metadata_path": metadata_path,
-            "metadata_sha256": _sha256(metadata_path),
-            "promotion_eligible": False,
-            "trading_authorized": False,
-            "execution_disabled": True,
-        }
-        previous = ((existing_registry or {}).get("models") or {}).get(str(mode), {})
-        identity_fields = ("experiment_id", "training_frame_sha256", "artifact_sha256")
-        if previous and all(str(previous.get(field, "")) == str(entry.get(field, "")) for field in identity_fields):
-            previous_stage = str(previous.get("stage", "candidate"))
-            if previous_stage in ALLOWED_TRANSITIONS:
-                entry["stage"] = previous_stage
-                if "transition_evidence" in previous:
-                    entry["transition_evidence"] = deepcopy(previous["transition_evidence"])
-        models[str(mode)] = entry
+        key = str(mode)
+        entry = _registry_entry(mode, state)
+        _preserve_lifecycle(entry, existing_models.get(key, {}))
+        models[key] = entry
     return {
         "schema_version": SCHEMA_VERSION,
         "registry_type": "advisory_model_lifecycle",

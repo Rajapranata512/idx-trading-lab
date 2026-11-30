@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
-import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -13,6 +12,7 @@ from sklearn.metrics import roc_auc_score
 
 from src.model_v2.io import load_model_bundle
 from src.model_v2.train import MODEL_FEATURES
+from src.utils.hashing import sha256_bytes, sha256_file
 
 
 SCHEMA_VERSION = 1
@@ -31,14 +31,6 @@ REQUIRED_COLUMNS = {
 
 def _canonical(payload: Any) -> bytes:
     return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
-
-
-def sha256_file(path: str | Path) -> str:
-    digest = hashlib.sha256()
-    with Path(path).open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _threshold(metadata: dict[str, Any]) -> float:
@@ -102,7 +94,7 @@ def freeze_locked_artifacts(
         },
     }
     identity_payload = {key: value for key, value in payload.items() if key != "locked_at"}
-    payload["lock_id"] = hashlib.sha256(_canonical(identity_payload)).hexdigest()
+    payload["lock_id"] = sha256_bytes(_canonical(identity_payload))
     output = Path(output_path)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(payload, indent=2, ensure_ascii=True), encoding="utf-8")
@@ -265,5 +257,5 @@ def _report(lock: dict[str, Any], failures: list[str], modes: dict[str, Any]) ->
         "modes": modes,
         "safety": {"execution_disabled": True, "final_execution_eligible": False},
     }
-    report["report_id"] = hashlib.sha256(_canonical(report)).hexdigest()
+    report["report_id"] = sha256_bytes(_canonical(report))
     return report

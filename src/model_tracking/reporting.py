@@ -13,6 +13,15 @@ from src.monitoring.drift import assess_model_drift
 from src.utils.io import atomic_write_json, atomic_write_text
 
 
+INSUFFICIENT_DRIFT_DATA = {
+    "schema_version": 1,
+    "status": "insufficient_data",
+    "reason": "resolved_labeled_reference_and_current_windows_not_available",
+    "advisory_only": True,
+    "execution_disabled": True,
+}
+
+
 def _load_json(path: str | Path, default: Any) -> Any:
     source = Path(path)
     if not source.is_file():
@@ -82,6 +91,12 @@ def _model_card(registry: dict[str, Any], explainability: dict[str, Any]) -> str
     return "\n".join(lines)
 
 
+def _drift_report(reference_path: str | Path, current_path: str | Path) -> dict[str, Any]:
+    if not Path(reference_path).is_file() or not Path(current_path).is_file():
+        return dict(INSUFFICIENT_DRIFT_DATA)
+    return assess_model_drift(_load_frame(reference_path), _load_frame(current_path))
+
+
 def build_ai_engineering_reports(
     *,
     model_state_path: str | Path = "reports/model_v2_state.json",
@@ -105,20 +120,7 @@ def build_ai_engineering_reports(
         shadow_report=_load_json(shadow_report_path, {}),
     )
     drift_path = output / "model_drift.json"
-    if Path(drift_reference_path).is_file() and Path(drift_current_path).is_file():
-        drift_report = assess_model_drift(
-            _load_frame(drift_reference_path),
-            _load_frame(drift_current_path),
-        )
-    else:
-        drift_report = {
-            "schema_version": 1,
-            "status": "insufficient_data",
-            "reason": "resolved_labeled_reference_and_current_windows_not_available",
-            "advisory_only": True,
-            "execution_disabled": True,
-        }
-    atomic_write_json(drift_path, drift_report)
+    atomic_write_json(drift_path, _drift_report(drift_reference_path, drift_current_path))
     registry_path = atomic_write_json(output / "model_registry.json", registry)
     explainability_path = atomic_write_json(output / "model_explainability.json", explainability)
     model_card_path = atomic_write_text(

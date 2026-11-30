@@ -1,21 +1,11 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-import hashlib
 import json
 from pathlib import Path
 from typing import Any
 
-
-def _file_sha256(path: Any) -> str:
-    source = Path(str(path)) if path else None
-    if source is None or not source.is_file():
-        return ""
-    digest = hashlib.sha256()
-    with source.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+from src.utils.hashing import sha256_if_file, sha256_text
 
 
 def _load_mlflow() -> Any:
@@ -87,6 +77,36 @@ def track_databricks_shadow_run(
     )
 
 
+def _model_identity(mode: object, state: dict[str, Any]) -> str:
+    experiment = state.get("experiment") if isinstance(state.get("experiment"), dict) else {}
+    identity = "|".join(
+        [
+            str(mode),
+            str(experiment.get("experiment_id", "")),
+            str(experiment.get("training_frame_sha256", "")),
+            str(state.get("artifact_sha256", "") or sha256_if_file(state.get("artifact_path"))),
+        ]
+    )
+    return sha256_text(identity)
+
+
+def _run_params(mode: object, state: dict[str, Any]) -> dict[str, str]:
+    return {
+        "mode": str(mode),
+        "status": str(state.get("status", "unknown")),
+        "model_type": str(state.get("model_type", "unknown")),
+        "feature_count": str(len(state.get("features") or [])),
+    }
+
+
+def _run_metrics(state: dict[str, Any]) -> dict[str, float]:
+    return {
+        key: float(state[key])
+        for key in ("auc_train", "cv_auc", "rows", "train_rows", "fit_rows")
+        if isinstance(state.get(key), (int, float))
+    }
+
+
 def log_model_state_report(
     report_path: str | Path,
     mlflow_module: Any | None = None,
@@ -98,16 +118,7 @@ def log_model_state_report(
     payload = json.loads(report_file.read_text(encoding="utf-8"))
     outputs: dict[str, dict[str, str]] = {}
     for mode, state in (payload.get("modes") or {}).items():
-        experiment = state.get("experiment") if isinstance(state.get("experiment"), dict) else {}
-        identity_source = "|".join(
-            [
-                str(mode),
-                str(experiment.get("experiment_id", "")),
-                str(experiment.get("training_frame_sha256", "")),
-                str(state.get("artifact_sha256", "") or _file_sha256(state.get("artifact_path"))),
-            ]
-        )
-        model_identity = hashlib.sha256(identity_source.encode("utf-8")).hexdigest()
+        model_identity = _model_identity(mode, state)
         existing_run_id = _find_existing_identity_run(
             mlflow_module,
             experiment_name=experiment_name,
@@ -116,22 +127,11 @@ def log_model_state_report(
         if existing_run_id:
             outputs[str(mode)] = {"run_id": existing_run_id, "reused": "true"}
             continue
-        params = {
-            "mode": str(mode),
-            "status": str(state.get("status", "unknown")),
-            "model_type": str(state.get("model_type", "unknown")),
-            "feature_count": str(len(state.get("features") or [])),
-        }
-        metrics = {
-            key: float(state[key])
-            for key in ("auc_train", "cv_auc", "rows", "train_rows", "fit_rows")
-            if isinstance(state.get(key), (int, float))
-        }
         outputs[str(mode)] = track_experiment_run(
             mlflow_module,
             experiment_name=experiment_name,
-            params=params,
-            metrics=metrics,
+            params=_run_params(mode, state),
+            metrics=_run_metrics(state),
             tags={"model_identity": model_identity},
             artifact_paths=[str(report_file)],
         )
