@@ -109,14 +109,14 @@
       <span class="assistant-toggle-icon">✦</span><span>Explain Dashboard</span>
     </button>
     <div class="assistant-panel" id="assistantPanel" hidden>
-      <div class="assistant-header"><div><strong>Dashboard Copilot</strong><small id="assistantSubtitle">Penjelasan dashboard dengan bahasa sederhana</small></div><span class="assistant-safety">Research only</span></div>
+      <div class="assistant-header"><div><strong>Dashboard Copilot</strong><small id="assistantSubtitle">Penjelasan dashboard dengan bahasa sederhana</small></div><span class="assistant-safety" id="assistantSafety">Research only</span></div>
       <div class="assistant-languages" aria-label="Assistant language"><button type="button" data-assistant-language="id" class="active">Bahasa Indonesia</button><button type="button" data-assistant-language="en">English</button></div>
       <div class="assistant-backlog-row"><span id="assistantBacklog">Pertanyaan belum terjawab: 0</span><button type="button" data-assistant-backlog>Lihat tersimpan</button></div>
       <div class="assistant-messages" id="assistantMessages" aria-live="polite"></div>
       <div class="assistant-quick-actions">
-        <button type="button" data-assistant-question="Bagaimana cara membaca dashboard?">Cara membaca</button>
-        <button type="button" data-assistant-question="Mengapa regime saat ini?">Regime</button>
-        <button type="button" data-assistant-question="Bagaimana status model?">Status model</button>
+        <button type="button" data-assistant-key="read" data-assistant-question="Bagaimana cara membaca dashboard?">Cara membaca</button>
+        <button type="button" data-assistant-key="regime" data-assistant-question="Mengapa regime saat ini?">Regime</button>
+        <button type="button" data-assistant-key="model" data-assistant-question="Bagaimana status model?">Status model</button>
       </div>
       <form class="assistant-form" id="assistantForm"><input id="assistantInput" type="text" autocomplete="off" placeholder="Tanyakan tentang dashboard..." aria-label="Pertanyaan dashboard"><button type="submit" aria-label="Send question">➜</button></form>
     </div>

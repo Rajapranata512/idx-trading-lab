@@ -129,6 +129,9 @@
     let language = "id";
     const addMessage = (text, role) => { const item = document.createElement("div"); item.className = `assistant-message ${role}`; item.textContent = text; messages.appendChild(item); messages.scrollTop = messages.scrollHeight; };
     const backlog = document.getElementById("assistantBacklog");
+    const subtitle = document.getElementById("assistantSubtitle");
+    const safety = document.getElementById("assistantSafety");
+    let introMessage = null;
     const updateBacklog = (items) => { if (backlog) backlog.textContent = language === "en" ? `Unanswered questions saved: ${items.length}` : `Pertanyaan belum terjawab: ${items.length}`; };
     const ask = (question) => {
       const value = String(question || "").trim();
@@ -142,7 +145,24 @@
       }
       addMessage(answer(value, options.getData?.() || {}, language), "assistant");
     };
-    const setLanguage = (next) => { language = next === "en" ? "en" : "id"; panel.querySelectorAll("[data-assistant-language]").forEach((button) => button.classList.toggle("active", button.dataset.assistantLanguage === language)); input.placeholder = language === "en" ? "Ask about the dashboard..." : "Tanyakan tentang dashboard..."; updateBacklog(getUnansweredQuestions()); };
+    const setLanguage = (next) => {
+      language = next === "en" ? "en" : "id";
+      panel.querySelectorAll("[data-assistant-language]").forEach((button) => {
+        button.classList.toggle("active", button.dataset.assistantLanguage === language);
+        button.textContent = button.dataset.assistantLanguage === "en" ? "English" : "Bahasa Indonesia";
+      });
+      if (subtitle) subtitle.textContent = language === "en" ? "Simple explanations for the dashboard" : "Penjelasan dashboard dengan bahasa sederhana";
+      if (safety) safety.textContent = language === "en" ? "Research only" : "Khusus riset";
+      panel.querySelectorAll("[data-assistant-key]").forEach((button) => {
+        const labels = { read: ["Cara membaca", "How to read"], regime: ["Regime", "Regime"], model: ["Status model", "Model status"] };
+        button.textContent = labels[button.dataset.assistantKey]?.[language === "en" ? 1 : 0] || button.textContent;
+      });
+      const backlogButton = panel.querySelector("[data-assistant-backlog]");
+      if (backlogButton) backlogButton.textContent = language === "en" ? "View saved" : "Lihat tersimpan";
+      input.placeholder = language === "en" ? "Ask about the dashboard..." : "Tanyakan tentang dashboard...";
+      if (introMessage) introMessage.textContent = language === "en" ? "I can explain dashboard numbers and statuses in simple language. Choose English or Bahasa Indonesia, then ask a question." : "Saya bisa menjelaskan angka dan status dashboard dengan bahasa sederhana. Pilih Bahasa Indonesia atau English lalu ajukan pertanyaan.";
+      updateBacklog(getUnansweredQuestions());
+    };
     toggle.addEventListener("click", () => { const open = panel.hidden; panel.hidden = !open; toggle.setAttribute("aria-expanded", String(open)); if (open) input.focus(); });
     form.addEventListener("submit", (event) => { event.preventDefault(); ask(input.value); input.value = ""; });
     panel.querySelectorAll("[data-assistant-question]").forEach((button) => button.addEventListener("click", () => ask(button.dataset.assistantQuestion)));
@@ -151,8 +171,9 @@
       const items = getUnansweredQuestions();
       addMessage(items.length ? items.map((item, index) => `${index + 1}. ${item.question} (${item.createdAt})`).join("\n") : (language === "en" ? "No unanswered questions have been saved." : "Belum ada pertanyaan yang disimpan."), "assistant");
     });
+    addMessage("", "assistant");
+    introMessage = messages.lastElementChild;
     setLanguage("id");
-    addMessage("Saya bisa menjelaskan angka dan status dashboard dengan bahasa sederhana. Pilih Bahasa Indonesia/English lalu ajukan pertanyaan.", "assistant");
   }
 
   return { answer, context, mount, isSupportedQuestion, recordUnansweredQuestion, getUnansweredQuestions };
