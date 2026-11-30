@@ -25,6 +25,16 @@
     } catch { return []; }
   }
 
+  function saveQuestions(items, storage) {
+    const target = storageOrDefault(storage);
+    try { target?.setItem(STORAGE_KEY, JSON.stringify(items)); } catch { /* local storage can be unavailable */ }
+    return items;
+  }
+
+  function pruneResolvedQuestions(storage) {
+    return saveQuestions(getUnansweredQuestions(storage).filter((item) => !isSupportedQuestion(item.question)), storage);
+  }
+
   function recordUnansweredQuestion(question, metadata = {}, storage) {
     const value = String(question || "").trim();
     if (!value) return [];
@@ -34,7 +44,7 @@
       question: value,
       language: metadata.language === "en" ? "en" : "id",
       page: String(metadata.page || "overview"),
-      status: "unanswered",
+      status: metadata.status === "restricted" ? "restricted" : "unanswered",
       createdAt: new Date().toISOString(),
     }, ...existing].slice(0, 50);
     const target = storageOrDefault(storage);
@@ -44,6 +54,10 @@
 
   function isSupportedQuestion(question) {
     return /(ma50|ma20|breadth|average return|avg ret|median atr|atr|risk|regime|market regime|risk off|risk on|kill|switch|pengaman|safety|signal|sinyal|funnel|candidate|kandidat|fresh|terbaru|tanggal|data|pipeline|update|model|t1|swing|mlflow|shadow|blocked|drift|performa|performance|win rate|profit factor|expectancy|drawdown|backtest|auc|ece|calibration|holdout|gate|execution disabled|broker|databricks|lakehouse|bronze|silver|gold|cara baca|overview|dashboard|arti|jelaskan|help|bantuan|read)/i.test(String(question || ""));
+  }
+
+  function isSensitiveQuestion(question) {
+    return /(raw data|full dataset|all rows|download.*data|show.*records|credential|password|secret|token|api key|access key|artifact hash|file path|github token|broker account)/i.test(String(question || ""));
   }
 
   function context(data) {
@@ -92,6 +106,9 @@
     const q = lower(question).trim();
     const c = context(data);
     if (!q) return lang === "en" ? "Ask about signals, regime, kill switch, model status, performance, data freshness, or how to read the dashboard." : "Tanyakan tentang signal, regime, kill switch, status model, performa, freshness data, atau cara membaca dashboard.";
+    if (isSensitiveQuestion(q)) return lang === "en"
+      ? "I cannot expose raw records, credentials, tokens, file paths, or broker-account details. I can explain the dashboard using safe aggregated information."
+      : "Saya tidak dapat menampilkan data mentah, credential, token, path file, atau detail akun broker. Saya dapat menjelaskan dashboard menggunakan informasi agregat yang aman.";
     if (/(ma50|50.?day|breadth.*50|breadth ma50)/.test(q)) return lang === "en"
       ? `MA50 breadth is the percentage of tracked stocks trading above their 50-day moving average. It helps show how broadly the market is participating in an uptrend. The current value is ${number(c.regimeValues.breadth_ma50_pct, lang)}% and the minimum regime threshold is ${number(c.regimeThresholds.min_breadth_ma50_pct, lang)}%. It is a market-health indicator, not a stock recommendation. ${sourceLine(c, lang)}`
       : `MA50 breadth adalah persentase saham yang dipantau dan harganya berada di atas rata-rata bergerak 50 hari. Metrik ini menunjukkan seberapa luas saham ikut berada dalam tren naik. Nilai saat ini ${number(c.regimeValues.breadth_ma50_pct, lang)}% dengan batas minimum regime ${number(c.regimeThresholds.min_breadth_ma50_pct, lang)}%. Ini indikator kesehatan pasar, bukan rekomendasi saham. ${sourceLine(c, lang)}`;
@@ -104,6 +121,12 @@
     if (/(median atr|\batr\b|volatil)/.test(q)) return lang === "en"
       ? `Median ATR is the median Average True Range percentage across tracked stocks. It represents typical market volatility; a higher value means wider expected price movement. The current value is ${number(c.regimeValues.median_atr_pct, lang)}%. ${sourceLine(c, lang)}`
       : `Median ATR adalah nilai tengah persentase Average True Range dari saham yang dipantau. Metrik ini menggambarkan volatilitas pasar; nilai lebih tinggi berarti pergerakan harga biasanya lebih lebar. Nilai saat ini ${number(c.regimeValues.median_atr_pct, lang)}%. ${sourceLine(c, lang)}`;
+    if (/\b(apa|what|define|definition|arti|jelaskan)\b.*\b(t1|t\+1|one.?day|next.?session)\b|\b(t1|t\+1)\b.*\b(apa|what|meaning|arti)\b/.test(q)) return lang === "en"
+      ? "T1, also shown as T+1, is the short-horizon strategy evaluated over the next trading session. It uses the next-session entry and the configured stop, target, costs, and risk gates. T1 is a mode definition, not a guarantee that a signal will profit."
+      : "T1 atau T+1 adalah strategi jangka pendek yang dievaluasi pada sesi perdagangan berikutnya. Sistem menggunakan entry sesi berikutnya, stop, target, biaya, dan risk gate yang sudah dikonfigurasi. T1 adalah definisi mode, bukan jaminan signal akan menghasilkan keuntungan.";
+    if (/\b(apa|what|define|definition|arti|jelaskan)\b.*\b(swing|swing mode)\b|\b(swing)\b.*\b(apa|what|meaning|arti)\b/.test(q)) return lang === "en"
+      ? "Swing is the longer-horizon strategy in this dashboard. Its outcome is evaluated across the configured multi-session horizon, with the same entry, stop, target, cost, and risk-gate rules. Swing is evaluated independently from T1."
+      : "Swing adalah strategi dengan horizon lebih panjang di dashboard ini. Outcomenya dievaluasi selama beberapa sesi sesuai konfigurasi, menggunakan aturan entry, stop, target, biaya, dan risk gate yang sama. Swing dievaluasi secara terpisah dari T1.";
     if (/(what is|apa itu|arti|define|definisi).*(win rate|profit factor|expectancy|drawdown|auc|ece|calibration|holdout)/.test(q)) return lang === "en"
       ? "Win rate is the share of profitable outcomes. Profit factor compares gross gains with gross losses. Expectancy is the average result per trade after the configured cost assumptions. Maximum drawdown is the largest peak-to-trough decline. AUC measures ranking discrimination, ECE measures probability calibration, and holdout is an untouched evaluation window."
       : "Win rate adalah persentase outcome yang menghasilkan keuntungan. Profit factor membandingkan total keuntungan dengan total kerugian. Expectancy adalah rata-rata hasil per trade setelah biaya yang dikonfigurasi. Maximum drawdown adalah penurunan terbesar dari puncak ke titik terendah. AUC mengukur kemampuan membedakan ranking, ECE mengukur kalibrasi probabilitas, dan holdout adalah window evaluasi yang tidak dipakai saat pelatihan.";
@@ -122,9 +145,9 @@
     if (/(fresh|terbaru|tanggal|data|pipeline|update)/.test(q)) return lang === "en"
       ? `The latest market data is ${friendlyDate(c.dataDate, lang)} and its quality status is ${c.quality}. The pipeline timestamp is ${friendlyDate(c.generatedAt, lang)}. Freshness and data quality are separate checks; stale or blocked data must not be used for trading decisions. ${sourceLine(c, lang)}`
       : `Data pasar terakhir adalah ${friendlyDate(c.dataDate, lang)} dengan status kualitas ${c.quality}. Waktu pipeline adalah ${friendlyDate(c.generatedAt, lang)}. Freshness dan kualitas data adalah pemeriksaan yang berbeda; data lama atau blocked tidak boleh digunakan untuk keputusan trading. ${sourceLine(c, lang)}`;
-    if (/(model|t1|swing|mlflow|shadow|blocked|drift)/.test(q)) return lang === "en"
-      ? `The model status is ${modelStatus(c.modelStatus, lang)}. T1 contains ${number(c.t1.rows || c.t1.training_rows, lang)} labeled rows and Swing contains ${number(c.swing.rows || c.swing.training_rows, lang)} labeled rows. Model V2 is still advisory-only and cannot activate a broker. Read it together with calibration, holdout results, risk gates, and data freshness. ${sourceLine(c, lang)}`
-      : `Status model adalah ${modelStatus(c.modelStatus, lang)}. T1 memiliki ${number(c.t1.rows || c.t1.training_rows, lang)} baris berlabel dan Swing memiliki ${number(c.swing.rows || c.swing.training_rows, lang)} baris berlabel. Model V2 masih bersifat advisory dan tidak dapat mengaktifkan broker. Bacalah bersama calibration, hasil holdout, risk gate, dan freshness data. ${sourceLine(c, lang)}`;
+    if (/(model|mlflow|shadow|blocked|drift)/.test(q)) return lang === "en"
+      ? `The model status is ${modelStatus(c.modelStatus, lang)}. Model V2 is advisory-only and cannot activate a broker. Read the status together with calibration, holdout results, risk gates, and data freshness. ${sourceLine(c, lang)}`
+      : `Status model adalah ${modelStatus(c.modelStatus, lang)}. Model V2 bersifat advisory dan tidak dapat mengaktifkan broker. Bacalah status bersama calibration, hasil holdout, risk gate, dan freshness data. ${sourceLine(c, lang)}`;
     if (/(performa|performance|win rate|profit factor|expectancy|drawdown|backtest)/.test(q)) {
       const metrics = data?.backtest?.metrics || {}, t1 = metrics.t1 || {}, swing = metrics.swing || {};
       return lang === "en"
@@ -153,8 +176,8 @@
       const value = String(question || "").trim();
       if (!value) return;
       addMessage(value, "user");
-      if (!isSupportedQuestion(value)) {
-        const items = recordUnansweredQuestion(value, { language, page: options.getPage?.() || "overview" });
+      if (!isSupportedQuestion(value) || isSensitiveQuestion(value)) {
+        const items = recordUnansweredQuestion(value, { language, page: options.getPage?.() || "overview", status: isSensitiveQuestion(value) ? "restricted" : "unanswered" });
         updateBacklog(items);
         addMessage(answer(value, options.getData?.() || {}, language), "assistant");
         return;
@@ -190,6 +213,7 @@
     addMessage("", "assistant");
     introMessage = messages.lastElementChild;
     setLanguage("id");
+    updateBacklog(pruneResolvedQuestions());
   }
 
   return { answer, context, mount, isSupportedQuestion, recordUnansweredQuestion, getUnansweredQuestions };
