@@ -108,12 +108,24 @@ def test_ci_has_guarded_databricks_publish_after_local_validation():
     assert "Track Model V2 state in Databricks MLflow" not in workflow
     assert 'volume_base="/Volumes/workspace/idx_trading_lab"' in workflow
     assert 'dbfs_base="dbfs:${volume_base}"' in workflow
-    monitoring_mkdir = 'databricks fs mkdir "${dbfs_base}_monitoring/inputs"'
-    model_state_upload = 'databricks fs cp reports/model_v2_state.json'
-    assert monitoring_mkdir in workflow
-    assert workflow.index(monitoring_mkdir) < workflow.index(model_state_upload)
     assert "databricks bundle deploy" in workflow
     assert "EXECUTION_DISABLED" in workflow
+
+
+def test_bundle_provisions_monitoring_input_volume_before_ci_upload():
+    resources = yaml.safe_load((ROOT / "resources/idx_research_job.yml").read_text(encoding="utf-8"))
+    volume = resources["resources"]["volumes"]["model_state_inputs"]
+    workflow = (ROOT / ".github/workflows/daily-run.yml").read_text(encoding="utf-8")
+
+    assert volume == {
+        "catalog_name": "workspace",
+        "schema_name": "idx_trading_lab_monitoring",
+        "name": "inputs",
+        "comment": "Immutable Model V2 state inputs for shadow-only MLflow tracking",
+    }
+    deploy = "databricks bundle deploy"
+    upload = "databricks fs cp reports/model_v2_state.json"
+    assert workflow.index(deploy) < workflow.index(upload)
 
 
 def test_deployment_runbook_documents_validate_deploy_run_and_rollback():
