@@ -1,0 +1,20 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const assistant = require("../web/js/dashboard-assistant.js");
+
+const data = {
+  backtest: {
+    regime: { pass: false, values: { breadth_ma50_pct: 31.7, breadth_ma20_pct: 68.9, avg_ret20_pct: 3.6, median_atr_pct: 4 } },
+    kill_switch: { active: true },
+    metrics: { t1: { WinRate: 33.89, ProfitFactor: 0.47, Expectancy: -0.12, MaxDD: 25 }, swing: { WinRate: 45.27, ProfitFactor: 1.08, Expectancy: 0.03, MaxDD: 18 } },
+  },
+  topT1: [{ ticker: "AAA" }], topSwing: [{ ticker: "BBB" }],
+  quality: { status: "warning", generated_at: "2026-11-30T05:31:31Z", stats: { max_data_date: "2026-11-27" } },
+  promo: { status: "SHADOW/BLOCKED" }, modelState: { modes: { t1: { rows: 1748 }, swing: { rows: 554 } } },
+};
+
+test("answers dashboard questions from live snapshot context", () => { const result = assistant.answer("Mengapa regime Risk Off?", data); assert.match(result, /RISK OFF/); assert.match(result, /31,7/); assert.match(result, /2026-11-27/); });
+test("explains safety state without offering execution", () => { const result = assistant.answer("Apa arti kill switch?", data); assert.match(result, /ACTIVE/); assert.match(result, /broker order/); });
+test("explains model status and mode sample sizes", () => { const result = assistant.answer("Bagaimana status model T1 dan Swing?", data); assert.match(result, /SHADOW\/BLOCKED/); assert.match(result, /1.748/); assert.match(result, /554/); });
+test("unknown questions stay bounded and safe", () => { const result = assistant.answer("Beli saham apa besok?", data); assert.match(result, /tidak memberikan jaminan profit/); });
