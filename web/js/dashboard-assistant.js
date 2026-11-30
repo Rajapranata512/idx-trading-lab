@@ -149,8 +149,45 @@
     if (/(what is|apa itu|arti|define|definisi).*(operations|operasional|reconciliation|rekonsiliasi)/.test(q)) return lang === "en"
       ? "Operations covers event risk, data reconciliation, pipeline runs, paper fills, and operational warnings. It helps explain whether a signal is operationally usable, not whether it is guaranteed to profit."
       : "Operations mencakup event risk, rekonsiliasi data, run pipeline, paper fills, dan peringatan operasional. Bagian ini menjelaskan apakah signal layak secara operasional, bukan menjamin keuntungan.";
-    if (/(what is|apa itu|arti|define|definisi).*(win rate|profit factor|expectancy|drawdown|auc|ece|calibration|holdout)/.test(q)) return lang === "en"
-      ? "Win rate is the share of profitable outcomes. Profit factor compares gross gains with gross losses. Expectancy is the average result per trade after the configured cost assumptions. Maximum drawdown is the largest peak-to-trough decline. AUC measures ranking discrimination, ECE measures probability calibration, and holdout is an untouched evaluation window."
+    const definition = /(what is|apa itu|arti|define|definisi|meaning|maksud)/.test(q);
+    if (definition && /\bauc\b/.test(q) && !/\bece\b/.test(q)) return lang === "en"
+      ? "AUC measures how well the model ranks positive outcomes above negative outcomes. A higher AUC generally indicates better discrimination; it is not a profit percentage or a guarantee."
+      : "AUC mengukur seberapa baik model mengurutkan outcome positif di atas outcome negatif. AUC yang lebih tinggi biasanya menunjukkan kemampuan membedakan yang lebih baik; AUC bukan persentase profit dan bukan jaminan.";
+    if (definition && /\bece\b/.test(q) && !/\bauc\b/.test(q)) return lang === "en"
+      ? "ECE measures the gap between predicted probabilities and the outcomes that actually occur. A lower ECE means better probability calibration; it does not measure profit directly."
+      : "ECE mengukur jarak antara probabilitas prediksi dan outcome yang benar-benar terjadi. ECE yang lebih rendah berarti kalibrasi probabilitas lebih baik; ECE tidak secara langsung mengukur profit.";
+    if (definition && /win rate/.test(q) && !/(profit factor|expectancy|drawdown)/.test(q)) return lang === "en"
+      ? "Win rate is the percentage of evaluated outcomes that are profitable. It should be read together with profit factor, expectancy, costs, and drawdown."
+      : "Win rate adalah persentase outcome yang menghasilkan keuntungan. Metrik ini harus dibaca bersama profit factor, expectancy, biaya, dan drawdown.";
+    if (definition && /profit factor/.test(q) && !/(win rate|expectancy|drawdown)/.test(q)) return lang === "en"
+      ? "Profit factor compares gross gains with gross losses. A value above 1 means gross gains exceeded gross losses in the evaluated sample; it is not a guarantee for future results."
+      : "Profit factor membandingkan total keuntungan kotor dengan total kerugian kotor. Nilai di atas 1 berarti keuntungan kotor melebihi kerugian kotor pada sampel evaluasi; ini bukan jaminan hasil mendatang.";
+    if (definition && /expectancy/.test(q) && !/(win rate|profit factor|drawdown)/.test(q)) return lang === "en"
+      ? "Expectancy is the average result per evaluated trade after the configured cost assumptions. In this dashboard it is expressed in risk multiples (R)."
+      : "Expectancy adalah rata-rata hasil per trade yang dievaluasi setelah memperhitungkan biaya yang dikonfigurasi. Di dashboard ini nilainya dinyatakan dalam kelipatan risiko (R).";
+    if (definition && /(maximum )?drawdown|\bmaxdd\b/.test(q) && !/(win rate|profit factor|expectancy)/.test(q)) return lang === "en"
+      ? "Maximum drawdown is the largest decline from a previous peak to a later trough in the evaluated equity or return path. It describes historical downside, not a guaranteed limit."
+      : "Maximum drawdown adalah penurunan terbesar dari puncak sebelumnya ke titik terendah berikutnya pada jalur equity atau return yang dievaluasi. Ini menggambarkan risiko historis, bukan batas kerugian yang dijamin.";
+    if (definition && /calibration/.test(q) && !/ece/.test(q)) return lang === "en"
+      ? "Calibration describes whether predicted probabilities match observed outcome frequencies. A calibrated 0.60 estimate should be positive in roughly 60% of comparable evaluated cases; it is not a guarantee for one trade."
+      : "Calibration menjelaskan apakah probabilitas prediksi sesuai dengan frekuensi outcome yang diamati. Estimasi 0,60 yang terkalibrasi seharusnya positif pada sekitar 60% kasus sebanding yang dievaluasi; ini bukan jaminan untuk satu trade.";
+    if (definition && /holdout/.test(q)) return lang === "en"
+      ? "A holdout is a time-separated evaluation window kept out of training, calibration, and threshold selection. It helps estimate how the model behaves on unseen data."
+      : "Holdout adalah window evaluasi yang dipisahkan dari training, calibration, dan pemilihan threshold. Holdout membantu mengukur perilaku model pada data yang belum dilihat.";
+    if (definition && /score/.test(q) && !/(p\(?win\)?|probability|probabilitas|expected return|expected r|e\(?r\)?|threshold)/.test(q)) return lang === "en"
+      ? "Score is a ranking value used to compare candidates. It is not a probability, profit estimate, or guarantee."
+      : "Score adalah nilai ranking untuk membandingkan kandidat. Score bukan probabilitas, estimasi profit, atau jaminan.";
+    if (definition && /threshold/.test(q) && !/(score|p\(?win\)?|probability|probabilitas|expected return|expected r|e\(?r\)?)/.test(q)) return lang === "en"
+      ? "A threshold is the minimum rule a candidate must meet to pass the model gate. Passing it does not override regime, data-quality, risk, or kill-switch gates."
+      : "Threshold adalah batas minimum yang harus dipenuhi kandidat untuk melewati model gate. Lolos threshold tidak dapat mengabaikan gate regime, kualitas data, risiko, atau kill switch.";
+    if (definition && /\bp\(?win\)?\b|probability|probabilitas/.test(q) && !/(score|expected return|expected r|e\(?r\)?|threshold)/.test(q)) return lang === "en"
+      ? "P(win) is the model's calibrated estimate of a positive outcome under the configured label rules. It is not a certainty or a guarantee."
+      : "P(win) adalah estimasi terkalibrasi model untuk outcome positif berdasarkan aturan label yang dikonfigurasi. Nilai ini bukan kepastian atau jaminan.";
+    if (definition && /\be\(?r\)?\b|expected return|expected r/.test(q) && !/(score|p\(?win\)?|probability|probabilitas|threshold)/.test(q)) return lang === "en"
+      ? "E[R] is the expected result expressed in risk multiples after the configured entry, stop, target, fee, and slippage assumptions. It is an estimate, not a guarantee."
+      : "E[R] adalah estimasi hasil dalam kelipatan risiko setelah memperhitungkan asumsi entry, stop, target, fee, dan slippage. Nilai ini adalah estimasi, bukan jaminan.";
+    if (definition && /win rate|profit factor|expectancy|drawdown|auc|ece|calibration|holdout/.test(q)) return lang === "en"
+      ? "Win rate is the share of profitable outcomes. Profit factor compares gross gains with gross losses. Expectancy is the average result per trade after configured costs. Maximum drawdown is the largest peak-to-trough decline. AUC measures ranking discrimination, ECE measures probability calibration, and holdout is an untouched evaluation window."
       : "Win rate adalah persentase outcome yang menghasilkan keuntungan. Profit factor membandingkan total keuntungan dengan total kerugian. Expectancy adalah rata-rata hasil per trade setelah biaya yang dikonfigurasi. Maximum drawdown adalah penurunan terbesar dari puncak ke titik terendah. AUC mengukur kemampuan membedakan ranking, ECE mengukur kalibrasi probabilitas, dan holdout adalah window evaluasi yang tidak dipakai saat pelatihan.";
     if (/(score|\bp\(?win\)?\b|probability|probabilitas|\be\(?r\)?\b|expected return|expected r|threshold)/.test(q)) return lang === "en"
       ? "Score is a ranking value used to compare candidates; it is not a probability. P(win) is the model's calibrated estimate of a positive outcome under the configured label rules; it is not a guarantee. E[R] is the expected risk-multiple result after the configured entry, stop, target, fee, and slippage assumptions. The threshold is the minimum rule used before a candidate can pass the model gate. All of them must still pass regime, data-quality, and risk gates."

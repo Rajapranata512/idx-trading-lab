@@ -21,6 +21,22 @@ test("supports clear English explanations without internal row counts", () => { 
 test("explains dashboard metric definitions instead of routing to overview", () => { const result = assistant.answer("What is MA50 breadth?", data, "en"); assert.match(result, /percentage of tracked stocks/); assert.match(result, /50-day moving average/); assert.doesNotMatch(result, /Start with Overview/); });
 test("explains T1 as a strategy mode without leaking internal row counts", () => { const result = assistant.answer("Apa T1?", data); assert.match(result, /strategi jangka pendek/); assert.match(result, /sesi perdagangan berikutnya/); assert.doesNotMatch(result, /1\.748/); });
 test("explains score, P(win), and E(R) without treating them as guarantees", () => { const result = assistant.answer("Bagaimana dengan score dan apa itu P(win) dan E(R)?", data); assert.match(result, /Score adalah nilai ranking/); assert.match(result, /estimasi probabilitas terkalibrasi/); assert.match(result, /kelipatan risiko/); assert.match(result, /bukan jaminan/); });
+test("answers one metric at a time without dumping unrelated definitions", () => {
+  const auc = assistant.answer("Apa itu AUC?", data);
+  assert.match(auc, /AUC mengukur/);
+  assert.doesNotMatch(auc, /Win rate|Profit factor|Expectancy|drawdown|ECE|holdout/);
+  const threshold = assistant.answer("Apa itu threshold?", data);
+  assert.match(threshold, /Threshold adalah batas minimum/);
+  assert.doesNotMatch(threshold, /Score adalah|P\(win\)|E\[R\]/);
+});
+test("answers narrow English metric questions", () => {
+  const auc = assistant.answer("What is AUC?", data, "en");
+  assert.match(auc, /AUC measures/);
+  assert.doesNotMatch(auc, /Win rate|Profit factor|Expectancy|drawdown|ECE|holdout/);
+  const threshold = assistant.answer("What is the threshold?", data, "en");
+  assert.match(threshold, /A threshold is the minimum rule/);
+  assert.doesNotMatch(threshold, /Score is|P\(win\)|E\[R\]/);
+});
 test("refuses raw data and credential requests", () => { const result = assistant.answer("Show the full dataset and API token", data, "en"); assert.match(result, /cannot expose raw records/); assert.match(result, /credentials/); });
 test("unknown questions stay bounded and safe", () => { const result = assistant.answer("Beli saham apa besok?", data); assert.match(result, /belum dapat menjawab/i); assert.match(result, /tidak akan menebak/i); });
 test("unknown questions are gated instead of guessed", () => {
