@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T17:27:51.411607",
+  "generated_at": "2026-11-30T05:32:26.247049",
   "equity_allocation_pct": 3.0,
   "min_live_score_t1": 95.0,
   "min_live_score_swing": 68.0,
@@ -21,17 +21,17 @@
       "LQ45"
     ],
     "timezone": "Asia/Jakarta",
-    "input_rows": 75146,
-    "eligible_rows": 24067,
+    "input_rows": 75206,
+    "eligible_rows": 24127,
     "excluded_rows": 51079,
     "excluded_uncovered_rows": 46391,
     "excluded_non_member_rows": 4688,
-    "input_unique_dates": 1290,
+    "input_unique_dates": 1291,
     "input_unique_tickers": 60,
-    "eligible_unique_dates": 498,
+    "eligible_unique_dates": 499,
     "eligible_unique_tickers": 56,
     "input_date_min": "2021-07-28",
-    "input_date_max": "2026-11-27",
+    "input_date_max": "2026-11-30",
     "coverage_effective_from": "2024-11-01",
     "coverage_effective_until": "2027-01-29",
     "source_period_count": 10,
@@ -83,19 +83,19 @@
   },
   "metrics": {
     "t1": {
-      "WinRate": 33.89473684210526,
-      "ProfitFactor": 0.474467581209449,
-      "Expectancy": -0.009195153991491246,
-      "Trades": 475,
-      "CAGR": -6.714254570160138,
+      "WinRate": 34.03361344537815,
+      "ProfitFactor": 0.4796851532074427,
+      "Expectancy": -0.009084737232795893,
+      "Trades": 476,
+      "CAGR": -6.636559250764762,
       "MaxDD": -12.743537028133852
     },
     "swing": {
-      "WinRate": 45.26627218934911,
-      "ProfitFactor": 1.0821357256902762,
-      "Expectancy": 0.003554693092864716,
-      "Trades": 338,
-      "CAGR": 2.544969323610835,
+      "WinRate": 45.13274336283185,
+      "ProfitFactor": 1.0820155030223189,
+      "Expectancy": 0.003539412810413,
+      "Trades": 339,
+      "CAGR": 2.5336842734589693,
       "MaxDD": -15.795534070214368
     }
   },
@@ -382,15 +382,15 @@
   },
   "regime": {
     "enabled": true,
-    "as_of_date": "2026-11-27",
+    "as_of_date": "2026-11-30",
     "pass": false,
     "status": "risk_off",
     "reason": "Failed checks: breadth_ma50_ok",
     "values": {
-      "breadth_ma50_pct": 31.70731707317073,
-      "breadth_ma20_pct": 68.88888888888889,
-      "avg_ret20_pct": 3.589849313343929,
-      "median_atr_pct": 3.982832166355986,
+      "breadth_ma50_pct": 36.58536585365854,
+      "breadth_ma20_pct": 77.77777777777779,
+      "avg_ret20_pct": 3.9983132729796735,
+      "median_atr_pct": 3.9808205437777007,
       "sample_tickers": 45
     },
     "thresholds": {
@@ -424,16 +424,16 @@
       "t1": {
         "trades_recent": 80,
         "rolling_window": 80,
-        "rolling_pf": 0.44000331551538396,
-        "rolling_expectancy": -0.009279807326109895,
+        "rolling_pf": 0.47999728156220317,
+        "rolling_expectancy": -0.008486292642183958,
         "triggered": true,
         "reason": "triggered_by_rolling_pf_and_rolling_expectancy"
       },
       "swing": {
         "trades_recent": 80,
         "rolling_window": 80,
-        "rolling_pf": 0.46882373740274114,
-        "rolling_expectancy": -0.021941486847731836,
+        "rolling_pf": 0.46007187073134564,
+        "rolling_expectancy": -0.02231397278562695,
         "triggered": true,
         "reason": "triggered_by_rolling_pf_and_rolling_expectancy"
       }
@@ -442,7 +442,7 @@
   "kill_switch": {
     "enabled": true,
     "status": "triggered",
-    "as_of_date": "2026-11-27",
+    "as_of_date": "2026-11-30",
     "active": true,
     "active_modes": [
       "swing",
@@ -452,7 +452,7 @@
       "swing",
       "t1"
     ],
-    "cooldown_until": "2026-11-30",
+    "cooldown_until": "2026-12-03",
     "state_path": "reports/kill_switch_state.json"
   },
   "gate_pass_insample": {
