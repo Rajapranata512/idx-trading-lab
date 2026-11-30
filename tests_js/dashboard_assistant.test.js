@@ -30,3 +30,29 @@ test("unknown questions are gated instead of guessed", () => {
   assert.equal(saved[0].page, "signals");
   assert.equal(assistant.getUnansweredQuestions(storage).length, 1);
 });
+
+test("covers the website context matrix without generic misrouting", () => {
+  const cases = [
+    ["What is a signal?", "research candidate"],
+    ["Apa itu execution disabled?", "batas keamanan"],
+    ["What is a risk gate?", "pass/fail"],
+    ["Apa itu kualitas data?", "Kualitas data"],
+    ["What is MLflow?", "records experiments"],
+    ["Apa itu Databricks Lakehouse?", "platform data terkelola"],
+    ["What is operations?", "event risk"],
+    ["Apa itu AUC dan ECE?", "AUC mengukur"],
+  ];
+  for (const [question, expected] of cases) {
+    const language = question.startsWith("What") ? "en" : "id";
+    const result = assistant.answer(question, data, language);
+    assert.match(result, new RegExp(expected, "i"), question);
+    assert.doesNotMatch(result, /I cannot answer|Saya belum dapat menjawab/, question);
+  }
+});
+
+test("keeps genuinely unsupported questions in the gate", () => {
+  for (const question of ["What is the weather tomorrow?", "Apa nama pemilik akun ini?"]) {
+    assert.equal(assistant.isSupportedQuestion(question), false, question);
+    assert.match(assistant.answer(question, data, "en"), /cannot answer|belum dapat menjawab/i, question);
+  }
+});
