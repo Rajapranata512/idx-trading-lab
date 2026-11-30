@@ -112,6 +112,7 @@ jobs:
         dbfs_base="dbfs:${volume_base}"
         databricks fs cp data/raw/prices_daily.csv "${dbfs_base}_bronze/inputs/prices_daily.csv" --overwrite
         databricks fs cp data/processed/features.parquet "${dbfs_base}_gold/inputs/features.parquet" --overwrite
+        databricks fs mkdir "${dbfs_base}_monitoring/inputs"
         databricks fs cp reports/model_v2_state.json "${dbfs_base}_monitoring/inputs/model_v2_state.json" --overwrite
 
         databricks bundle validate -t development \
