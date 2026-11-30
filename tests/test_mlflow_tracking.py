@@ -35,6 +35,15 @@ class FakeMlflow:
         self.calls.append(("log_artifact", path))
 
 
+class SearchableFakeMlflow(FakeMlflow):
+    def get_experiment_by_name(self, name):
+        return type("Experiment", (), {"experiment_id": "exp-1"})()
+
+    def search_runs(self, experiment_ids, filter_string, max_results, output_format):
+        self.calls.append(("search_runs", experiment_ids, filter_string, max_results, output_format))
+        return [type("ExistingRun", (), {"info": type("Info", (), {"run_id": "existing-7"})()})()]
+
+
 def test_track_experiment_run_logs_metrics_and_registers_model_without_promotion():
     fake = FakeMlflow()
 
@@ -71,3 +80,30 @@ def test_log_model_state_report_tracks_each_mode_as_shadow(tmp_path):
 
     assert set(result) == {"t1", "swing"}
     assert sum(call[0] == "start_run" for call in fake.calls) == 2
+
+
+def test_log_model_state_report_reuses_existing_model_identity(tmp_path):
+    report = tmp_path / "model_state.json"
+    report.write_text(
+        json.dumps(
+            {
+                "modes": {
+                    "t1": {
+                        "status": "trained",
+                        "model_type": "logreg",
+                        "experiment": {
+                            "experiment_id": "model-exp-1",
+                            "training_frame_sha256": "frame-sha-1",
+                        },
+                    }
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    fake = SearchableFakeMlflow()
+
+    result = log_model_state_report(report, fake)
+
+    assert result["t1"] == {"run_id": "existing-7", "reused": "true"}
+    assert not any(call[0] == "start_run" for call in fake.calls)

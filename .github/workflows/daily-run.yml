@@ -82,6 +82,12 @@ jobs:
         # Ingestion, Feature Computation, Scoring, and Report Generation
         python -m src.cli run-daily
 
+    - name: Build AI Engineering Governance Reports
+      run: |
+        # Registry metadata, explainability, model card, and explicit drift readiness.
+        # This step never promotes a model or enables execution.
+        python scripts/build_ai_engineering_reports.py
+
     - name: Collect Free-Tier Deferred EOD Reconciliation
       env:
         EODHD_API_TOKEN: ${{ secrets.EODHD_API_TOKEN }}
@@ -97,6 +103,15 @@ jobs:
     - name: Set up Databricks CLI
       if: ${{ env.DATABRICKS_HOST != '' && env.DATABRICKS_TOKEN != '' }}
       uses: databricks/setup-cli@main
+
+    - name: Track Model V2 state in Databricks MLflow
+      if: ${{ env.DATABRICKS_HOST != '' && env.DATABRICKS_TOKEN != '' }}
+      run: |
+        test -f reports/model_v2_state.json
+        python scripts/track_model_v2_mlflow.py \
+          --report reports/model_v2_state.json \
+          --tracking-uri databricks \
+          --experiment /Shared/idx-trading-lab-model-v2
 
     - name: Publish validated snapshot to Databricks
       if: ${{ env.DATABRICKS_HOST != '' && env.DATABRICKS_TOKEN != '' }}

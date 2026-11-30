@@ -79,6 +79,35 @@ def _table_row_count(warehouse: Path, table: str) -> int:
         return int(connection.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0])
 
 
+def _ai_engineering_summary(root: Path) -> dict[str, object]:
+    registry = _load_json(root / "reports/model_registry.json", {})
+    explainability = _load_json(root / "reports/model_explainability.json", {})
+    drift = _load_json(root / "reports/model_drift.json", {})
+    return {
+        "registry": {
+            "status": "available" if registry else "not_run",
+            "stages": {
+                str(mode): str(entry.get("stage", "unknown"))
+                for mode, entry in (registry.get("models") or {}).items()
+            },
+            "automatic_promotion": bool(registry.get("automatic_promotion", False)),
+        },
+        "explainability": {
+            "status": str(explainability.get("status", "not_run")),
+            "advisory_only": bool(explainability.get("advisory_only", True)),
+        },
+        "model_drift": {
+            "status": str(drift.get("status", "not_run")),
+            "advisory_only": bool(drift.get("advisory_only", True)),
+        },
+        "model_card": {
+            "status": "available" if (root / "reports/MODEL_V2_MODEL_CARD.md").is_file() else "not_run",
+            "path": "reports/MODEL_V2_MODEL_CARD.md",
+        },
+        "execution_disabled": True,
+    }
+
+
 def export_web_monitoring(
     root: str | Path = ".",
     output_path: str | Path = "web/public_monitoring.json",
@@ -94,6 +123,7 @@ def export_web_monitoring(
         source_payload = json.loads(source.read_text(encoding="utf-8"))
         payload = sanitize_public_snapshot(source_payload)
         payload["source_backend"] = "databricks"
+        payload["ai_engineering"] = _ai_engineering_summary(root_path)
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(payload, indent=2, ensure_ascii=True), encoding="utf-8")
         return output
@@ -137,6 +167,7 @@ def export_web_monitoring(
             "promotion_state": promotion.get("status", "shadow"),
             "model_state": model_state.get("updated", False),
         },
+        "ai_engineering": _ai_engineering_summary(root_path),
         "safety": {
             "execution_disabled": True,
             "promotion_override": False,

@@ -40,8 +40,8 @@ Read this block after `AGENTS.md`. Do not scan the repository.
   `final_execution_eligible=false`; same-day independent reconciliation remains unavailable.
 - Primary blocker: Model V2 has no stable after-cost OOS edge; same-day independent
   reconciliation is a separate production-data blocker. UI score quantity is not evidence.
-- Next Action: run `MODEL-05A`, a leakage-safe OOS edge-recovery and abstention
-  diagnosis for T1 and Swing against the frozen point-in-time baseline.
+- Next Action: collect a genuinely post-lock labeled block and run `MODEL-05B`
+  without reusing training, calibration, or challenger-selection rows.
 - Parallel research foundation: raw 5m/15m, timestamp-safe sentiment, and licensed
   IEP/IEV/order-book pre-open analysis are approved directions but remain disabled.
 - Never bypass a gate, lower thresholds for signal quantity, fabricate evidence,
@@ -266,6 +266,11 @@ Model and production-data baseline last verified on 2026-09-08:
   universe, candidate-alignment, outcome, probability, and sample checks. No
   outer report is claimed because the required post-lock market sessions do not
   exist yet.
+- The AI-engineering governance layer now adds a fail-closed advisory registry,
+  artifact explainability and abstention summaries, labeled-window model-drift
+  readiness, and a reproducible model card. The Daily Pipeline builds these reports
+  automatically, while MLflow remains shadow-only and every registry entry starts as
+  `candidate`; no lifecycle transition authorizes trading.
 
 This baseline may be replaced only by a newer versioned experiment using the same
 point-in-time, after-cost, leakage-safe evidence contract.
@@ -770,6 +775,11 @@ Stable implementation details belong in runbooks. Runtime metrics belong in repo
 This PRD stays compact enough for reset recovery.
 
 ## 14. Decision Log
+
+- 2026-11-30: adopted an advisory-only AI engineering lifecycle. Registry metadata,
+  explainability, drift, and model-card reports are automated, but production-stage
+  model metadata still requires locked outer evidence, stable drift, the promotion
+  gate, and manual approval. `EXECUTION_DISABLED` remains independent and mandatory.
 
 - 2026-09-08: added a read-only scheduled monitor for five missing official IDX
   membership archive candidates. The baseline probe returned HTTP 404 for all five.
