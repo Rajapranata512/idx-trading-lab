@@ -53,7 +53,7 @@
   }
 
   function isSupportedQuestion(question) {
-    return /(ma50|ma20|breadth|average return|avg ret|median atr|atr|risk|regime|market regime|risk off|risk on|kill|switch|pengaman|safety|signal|sinyal|funnel|candidate|kandidat|fresh|terbaru|tanggal|data|pipeline|update|model|t1|swing|mlflow|shadow|blocked|drift|performa|performance|win rate|profit factor|expectancy|drawdown|backtest|auc|ece|calibration|holdout|gate|execution disabled|broker|databricks|lakehouse|bronze|silver|gold|cara baca|overview|dashboard|arti|jelaskan|help|bantuan|read)/i.test(String(question || ""));
+    return /(ma50|ma20|breadth|average return|avg ret|median atr|atr|risk|regime|market regime|risk off|risk on|kill|switch|pengaman|safety|signal|sinyal|funnel|candidate|kandidat|fresh|terbaru|tanggal|data|pipeline|update|model|t1|swing|mlflow|shadow|blocked|drift|performa|performance|win rate|profit factor|expectancy|drawdown|backtest|auc|ece|calibration|holdout|gate|execution disabled|execution|broker|databricks|lakehouse|bronze|silver|gold|operations|operasional|reconciliation|rekonsiliasi|lineage|quality|kualitas|cara baca|overview|dashboard|arti|jelaskan|help|bantuan|read)/i.test(String(question || ""));
   }
 
   function isSensitiveQuestion(question) {
@@ -71,6 +71,7 @@
       killSwitch: backtest.kill_switch?.active ? "ACTIVE" : "OK",
       signals: Number(data?.topT1?.length || 0) + Number(data?.topSwing?.length || 0),
       quality: quality.status || (quality.pass === false ? "blocked" : "unknown"),
+      qualityPass: quality.pass,
       dataDate: quality.stats?.max_data_date || quality.max_data_date,
       generatedAt: quality.generated_at || data?.monitoring?.generated_at,
       regimeThresholds: regime.thresholds || {},
@@ -127,6 +128,27 @@
     if (/\b(apa|what|define|definition|arti|jelaskan)\b.*\b(swing|swing mode)\b|\b(swing)\b.*\b(apa|what|meaning|arti)\b/.test(q)) return lang === "en"
       ? "Swing is the longer-horizon strategy in this dashboard. Its outcome is evaluated across the configured multi-session horizon, with the same entry, stop, target, cost, and risk-gate rules. Swing is evaluated independently from T1."
       : "Swing adalah strategi dengan horizon lebih panjang di dashboard ini. Outcomenya dievaluasi selama beberapa sesi sesuai konfigurasi, menggunakan aturan entry, stop, target, biaya, dan risk gate yang sama. Swing dievaluasi secara terpisah dari T1.";
+    if (/(what is|apa itu|arti|define|definisi).*(signal|sinyal)/.test(q)) return lang === "en"
+      ? "A signal is a research candidate that passed the configured ranking and model checks. It is not automatically an executable order; regime, risk, data-quality, and kill-switch gates still apply."
+      : "Signal adalah kandidat riset yang melewati pemeriksaan ranking dan model yang dikonfigurasi. Signal bukan order yang otomatis dieksekusi; regime, risiko, kualitas data, dan kill switch tetap berlaku.";
+    if (/(what is|apa itu|arti|define|definisi).*(execution disabled|execution|paper trading|broker)/.test(q)) return lang === "en"
+      ? "Execution Disabled means the system can display research signals and paper-trading information, but it cannot submit broker orders. This is a mandatory safety boundary."
+      : "Execution Disabled berarti sistem dapat menampilkan signal riset dan informasi paper trading, tetapi tidak dapat mengirim order broker. Ini adalah batas keamanan wajib.";
+    if (/(what is|apa itu|arti|define|definisi).*(gate|risk gate|quality gate)/.test(q)) return lang === "en"
+      ? "A gate is a pass/fail control. Model quality, market regime, data quality, risk, and kill-switch gates can block a candidate. A high model score cannot override a failed gate."
+      : "Gate adalah pemeriksaan lulus/gagal. Gate model, regime pasar, kualitas data, risiko, dan kill switch dapat memblokir kandidat. Score model yang tinggi tidak dapat melewati gate yang gagal.";
+    if (/(what is|apa itu|arti|define|definisi).*(data quality|kualitas data|freshness|data freshness)/.test(q)) return lang === "en"
+      ? `Data quality checks whether required values, duplicates, anomalies, and provider checks are acceptable. Freshness checks whether the market-data date is current for the expected IDX session. Current quality status: ${c.quality}. ${sourceLine(c, lang)}`
+      : `Kualitas data memeriksa kelengkapan nilai, duplikasi, anomali, dan status provider. Freshness memeriksa apakah tanggal data pasar sesuai sesi IDX yang diharapkan. Status kualitas saat ini: ${c.quality}. ${sourceLine(c, lang)}`;
+    if (/(what is|apa itu|arti|define|definisi).*(mlflow)/.test(q)) return lang === "en"
+      ? "MLflow records experiments, model identity, metrics, and artifacts so model runs can be reproduced and compared. In this project it is shadow-only metadata tracking; it does not promote a model or activate trading."
+      : "MLflow mencatat eksperimen, identitas model, metrik, dan artifact agar run model dapat direproduksi dan dibandingkan. Di project ini MLflow hanya untuk metadata shadow; tidak mempromosikan model atau mengaktifkan trading.";
+    if (/(what is|apa itu|arti|define|definisi).*(databricks|lakehouse|bronze|silver|gold|lineage)/.test(q)) return lang === "en"
+      ? "Databricks Lakehouse is the governed data platform for this project. Bronze keeps ingested inputs, Silver validates and cleans them, Gold publishes analytical features, and lineage records how outputs were produced. DuckDB remains the parity reference."
+      : "Databricks Lakehouse adalah platform data terkelola project ini. Bronze menyimpan input ingestion, Silver memvalidasi dan membersihkannya, Gold menerbitkan feature analitik, dan lineage mencatat asal-usul output. DuckDB tetap menjadi referensi parity.";
+    if (/(what is|apa itu|arti|define|definisi).*(operations|operasional|reconciliation|rekonsiliasi)/.test(q)) return lang === "en"
+      ? "Operations covers event risk, data reconciliation, pipeline runs, paper fills, and operational warnings. It helps explain whether a signal is operationally usable, not whether it is guaranteed to profit."
+      : "Operations mencakup event risk, rekonsiliasi data, run pipeline, paper fills, dan peringatan operasional. Bagian ini menjelaskan apakah signal layak secara operasional, bukan menjamin keuntungan.";
     if (/(what is|apa itu|arti|define|definisi).*(win rate|profit factor|expectancy|drawdown|auc|ece|calibration|holdout)/.test(q)) return lang === "en"
       ? "Win rate is the share of profitable outcomes. Profit factor compares gross gains with gross losses. Expectancy is the average result per trade after the configured cost assumptions. Maximum drawdown is the largest peak-to-trough decline. AUC measures ranking discrimination, ECE measures probability calibration, and holdout is an untouched evaluation window."
       : "Win rate adalah persentase outcome yang menghasilkan keuntungan. Profit factor membandingkan total keuntungan dengan total kerugian. Expectancy adalah rata-rata hasil per trade setelah biaya yang dikonfigurasi. Maximum drawdown adalah penurunan terbesar dari puncak ke titik terendah. AUC mengukur kemampuan membedakan ranking, ECE mengukur kalibrasi probabilitas, dan holdout adalah window evaluasi yang tidak dipakai saat pelatihan.";
