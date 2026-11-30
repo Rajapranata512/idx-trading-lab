@@ -1,6 +1,6 @@
 # PRD - IDX Trading Lab
 
-Revision: 2026-11-29
+Revision: 2026-11-30
 
 Owner: Project repository
 Status: Active, research/shadow, not final decision
@@ -27,7 +27,10 @@ Read this block after `AGENTS.md`. Do not scan the repository.
   validation, commit, PR, merge, configured CI/data refresh, and passive Vercel sync
   without asking for `lanjutkan` again. Telegram, secrets, manual workflow dispatch,
   model rollout, and broker execution remain separately authorized.
-- Evidence: production run `31824308667` published manifest schema v2 for 11
+- Evidence: Daily Pipeline run `46406809398` completed successfully from merged
+  commit `1fca0143d5976d9e552d520a0b18e6e435fcecff`, including Databricks publish,
+  MLflow shadow tracking, website export, and result commit steps.
+  The earlier production run `31824308667` published manifest schema v2 for 11
   research artifacts and dataset
   `1cb9682a3d166001a21ada14abfa13ce1e9abc1e258a133fb389e22d6e6fa5c2`
   from source revision `6f49421`. GitHub and Vercel expose the same manifest.
@@ -236,27 +239,15 @@ Model and production-data baseline last verified on 2026-09-08:
   order is authorized.
 - The 5m/15m, sentiment, and pre-open auction foundations remain disabled until licensed
   data, qualified artifacts, timestamp-safe evidence, and real shadow sessions exist.
-- Databricks Lakehouse foundation is merged to `main` through PR #30 at `67f92450`
-  and deployed as a development-only workspace bundle. It includes strict `EXECUTION_DISABLED`
-  configuration, idempotent Bronze retry handling, fail-closed Silver validation,
-  Gold feature publication with frozen DuckDB parity, monitoring manifests, MLflow
-  shadow-only tracking, sanitized website snapshots, and a four-stage serverless Asset
-  Bundle with no schedule. Local validation passes 287 Python tests and 16 JavaScript tests.
-  The merge-triggered
-  Daily Pipeline run `46258681793` passed all stages, including Databricks asset validation,
-  and produced automated main commit `0505ec26`; Vercel reports that commit successfully
-  deployed. Workspace job `401651699731898` has no schedule and completed bounded run
-  `926763733334073` after repair of the MLflow-only task. Bronze/Silver/Gold processed
-  56,333 frozen rows; DuckDB/Databricks parity passed with zero missing rows, schema
-  differences, or value mismatches; MLflow shadow run
-  `4007dee3a36a4d5ca9669a6dad46450a` completed without model registration or promotion.
-  The manifest confirms zero broker orders, zero promotion override, and unchanged risk
-  gates. DuckDB remains primary; deployment and parity evidence are preserved as bounded
-  JSON reports, and no recurring Databricks schedule is enabled. The daily workflow now
-  contains a guarded upload/deploy/run/download path for Databricks. The connector was
-  verified by workflow run `46289578424` and Databricks run `99159653634388`: all four
-  research stages succeeded, parity passed, and the public snapshot reported
-  `source_backend=databricks`. The bundle remains unscheduled and execution disabled.
+- Databricks Lakehouse foundation is merged to `main` and the serverless MLflow
+  bootstrap is now verified by successful Daily Pipeline run `46406809398`. The fix
+  supplies an explicit project root for serverless Python execution, syncs the tracked
+  model-state report despite the reports ignore rule, and sets the Databricks MLflow
+  registry explicitly to `databricks-uc` so Spark Connect does not read the unavailable
+  `spark.mlflow.modelRegistryUri`. The workflow completed asset validation, local
+  research, governance reports, Databricks publish, MLflow shadow tracking, website
+  export, and result publication. The bundle remains unscheduled, `EXECUTION_DISABLED`,
+  and shadow-only; no model registration, promotion, or broker order is authorized.
 - MODEL-05B evaluator scaffolding is implemented in
   `src/model_v2/outer_evaluation.py`, with the CLI in
   `scripts/evaluate_model_v2_outer.py` and focused regression coverage in
