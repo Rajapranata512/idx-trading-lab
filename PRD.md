@@ -627,6 +627,8 @@ Status: deployed to the public website through PR #48; advisory-only feature.
   blocked/no-trade behavior in plain language.
 - Keep answers deterministic and bounded to dashboard data; do not provide profit
   guarantees, direct buy/sell instructions, threshold changes, broker actions, or gate bypasses.
+- Gate unsupported questions instead of guessing; store the question locally with language,
+  page, timestamp, and `unanswered` status for later knowledge-base review.
 - Add regression coverage for factual context and safety responses.
 
 Exit evidence: Vercel serves HTTP 200 with `Explain Dashboard` and
