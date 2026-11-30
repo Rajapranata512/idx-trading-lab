@@ -48,11 +48,13 @@ def test_asset_bundle_has_shadow_tags_and_no_automatic_schedule():
         "gold_parity",
         "monitoring_manifest",
         "mlflow_shadow",
+        "mlflow_model_v2",
     ]
     assert all(task["environment_key"] == "default" for task in job["tasks"])
     assert job["tasks"][1]["depends_on"] == [{"task_key": "bronze_silver"}]
     assert job["tasks"][2]["depends_on"] == [{"task_key": "gold_parity"}]
     assert job["tasks"][3]["depends_on"] == [{"task_key": "monitoring_manifest"}]
+    assert job["tasks"][4]["depends_on"] == [{"task_key": "monitoring_manifest"}]
     bronze_parameters = job["tasks"][0]["spark_python_task"]["parameters"]
     assert bronze_parameters[bronze_parameters.index("--run-id") + 1] == "{{job.run_id}}"
 
@@ -68,6 +70,7 @@ def test_bundle_includes_all_bounded_workspace_artifacts():
         "parity_output",
         "manifest_output",
         "mlflow_experiment",
+        "model_state_source",
     ):
         assert name in variables
     for script in (
@@ -75,6 +78,7 @@ def test_bundle_includes_all_bounded_workspace_artifacts():
         "run_databricks_gold_parity.py",
         "finalize_databricks_research_run.py",
         "track_databricks_pipeline_shadow.py",
+        "track_model_v2_mlflow.py",
     ):
         assert (ROOT / "scripts" / script).is_file()
 
@@ -85,6 +89,7 @@ def test_bundle_includes_all_bounded_workspace_artifacts():
             "run_databricks_gold_parity.py",
             "finalize_databricks_research_run.py",
             "track_databricks_pipeline_shadow.py",
+            "track_model_v2_mlflow.py",
         )
     ]
     assert all("raise SystemExit" not in text for text in script_text)
@@ -98,6 +103,9 @@ def test_ci_has_guarded_databricks_publish_after_local_validation():
     assert "Publish validated snapshot to Databricks" in workflow
     assert "databricks/setup-cli@main" in workflow
     assert "databricks fs cp data/raw/prices_daily.csv" in workflow
+    assert "databricks fs cp reports/model_v2_state.json" in workflow
+    assert "model_state_source" in workflow
+    assert "Track Model V2 state in Databricks MLflow" not in workflow
     assert 'volume_base="/Volumes/workspace/idx_trading_lab"' in workflow
     assert 'dbfs_base="dbfs:${volume_base}"' in workflow
     assert "databricks bundle deploy" in workflow

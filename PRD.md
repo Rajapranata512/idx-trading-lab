@@ -269,8 +269,10 @@ Model and production-data baseline last verified on 2026-09-08:
 - The AI-engineering governance layer now adds a fail-closed advisory registry,
   artifact explainability and abstention summaries, labeled-window model-drift
   readiness, and a reproducible model card. The Daily Pipeline builds these reports
-  automatically, while MLflow remains shadow-only and every registry entry starts as
-  `candidate`; no lifecycle transition authorizes trading.
+  automatically. Model-state tracking runs inside the Databricks Asset Bundle using
+  workspace identity because the GitHub connector token has no direct MLflow REST
+  scope. MLflow remains shadow-only and every registry entry starts as `candidate`;
+  no lifecycle transition authorizes trading.
 
 This baseline may be replaced only by a newer versioned experiment using the same
 point-in-time, after-cost, leakage-safe evidence contract.
@@ -779,7 +781,8 @@ This PRD stays compact enough for reset recovery.
 - 2026-11-30: adopted an advisory-only AI engineering lifecycle. Registry metadata,
   explainability, drift, and model-card reports are automated, but production-stage
   model metadata still requires locked outer evidence, stable drift, the promotion
-  gate, and manual approval. `EXECUTION_DISABLED` remains independent and mandatory.
+  gate, and manual approval. Model-state MLflow tracking is workspace-native rather
+  than GitHub-token-native. `EXECUTION_DISABLED` remains independent and mandatory.
 
 - 2026-09-08: added a read-only scheduled monitor for five missing official IDX
   membership archive candidates. The baseline probe returned HTTP 404 for all five.
