@@ -618,7 +618,9 @@ parity without changing model promotion, rollout, or execution state.
 
 ### Parallel Product Track - Explainable Dashboard Assistant
 
-Status: deployed to the public website through PR #60; advisory-only feature.
+Status: deterministic assistant is deployed through PR #60. Hybrid RAG is implemented
+in PR #62 but remains AI-disabled by default until server-only credentials and the
+external production rate-limit gate are configured; the feature remains advisory-only.
 
 - Explain Overview, Signals, Performance, Risk & Regime, Model V2, Operations, and
   Observability using the current public dashboard snapshot.
@@ -641,13 +643,13 @@ Status: deployed to the public website through PR #60; advisory-only feature.
   evidence, timeout, provider failure, or unsafe output must fail back to deterministic mode.
 - Add regression coverage for factual context and safety responses.
 
-Exit evidence: PR #60 (`bb8e15a`) passed Vercel, JavaScript, and Python checks and was
-merged on 2026-12-01. Vercel serves HTTP 200 with `dashboard-assistant.js` containing
-focused Indonesian and English definitions for AUC, ECE, score, P(win), E[R], threshold,
-and other dashboard metrics. The focused dashboard-assistant suite passes 14 tests,
-including single-question routing, bilingual answers, exploratory context, safety,
-unsupported-question, and false-positive coverage. The assistant explains the live
-snapshot without exposing code, GitHub operations, secrets, or execution controls.
+Exit evidence: PR #60 (`bb8e15a`) deployed the deterministic assistant on 2026-12-01.
+PR #62 adds the opt-in serverless Responses API boundary, shared bilingual input policy,
+bounded retrieval, strict aggregate-snapshot validation, output validation, request limits,
+provider timeout, and dedicated `restricted`/`no_context` replies. Its pre-merge Vercel,
+JavaScript, and Python checks pass; local validation passes 58 JavaScript and 304 Python
+tests. No credential or external setting was changed, so the public site continues using
+the deterministic fallback until the production enablement gate is completed.
 
 ### Phase 4 - Candidate Edge Redesign
 
