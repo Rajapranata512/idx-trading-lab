@@ -12,6 +12,14 @@ def _add_project_root(project_root: str | Path) -> None:
         sys.path.insert(0, root)
 
 
+def _configure_mlflow(mlflow: object, tracking_uri: str | None) -> None:
+    if not tracking_uri:
+        return
+    mlflow.set_tracking_uri(tracking_uri)
+    if tracking_uri == "databricks":
+        mlflow.set_registry_uri("databricks-uc")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Track a Model V2 state report in MLflow")
     parser.add_argument("--project-root", required=True)
@@ -24,8 +32,7 @@ def main() -> int:
 
     from src.model_tracking import log_model_state_report
 
-    if args.tracking_uri:
-        mlflow.set_tracking_uri(args.tracking_uri)
+    _configure_mlflow(mlflow, args.tracking_uri)
     result = log_model_state_report(args.report, mlflow, experiment_name=args.experiment)
     print(json.dumps(result, indent=2, ensure_ascii=True))
     return 0
