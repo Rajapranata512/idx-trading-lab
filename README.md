@@ -1,10 +1,22 @@
-# idx-trading-lab
+# IDX Trading Lab
 
-Production-oriented EOD research pipeline for Indonesian stocks (IDX):
+Explainable AI trading decision-support platform for Indonesian stocks (IDX),
+built as an AI Engineering, Data Engineering, and MLOps portfolio project.
 
-- ingest -> validate -> features -> score -> risk -> report -> notify
-- dual signal model: `T+1` and `Swing 1-4 weeks`
-- semi-auto execution workflow (manual order entry in Stockbit with Auto Order/Bracket)
+The platform combines a governed Databricks Lakehouse, reproducible feature and
+model pipelines, MLflow tracking, risk and data-quality gates, and a bilingual
+Dashboard Copilot that explains the public website without giving direct trading
+instructions.
+
+Public dashboard: <https://idx-trading-lab.vercel.app/>
+
+Core flow:
+
+`Data Ingestion -> Bronze/Silver/Gold -> Feature Engineering -> Model Training -> MLflow -> Model Registry -> Monitoring -> Dashboard -> Dashboard Copilot`
+
+Current runtime is research-only. `EXECUTION_DISABLED` remains active and Model
+V2 remains `SHADOW/BLOCKED`; the project does not submit broker orders or promise
+profit.
 
 ## Project control documents
 
@@ -15,9 +27,10 @@ Production-oriented EOD research pipeline for Indonesian stocks (IDX):
 
 ## What this project does
 
-This project does **not** execute broker orders directly.
-`PRD.md` defines a gated `FINAL_EXECUTION` end-state, but current runtime
-status remains `EXECUTION_DISABLED` until its model and execution contracts pass.
+This project generates explainable research outputs and gated decision-support
+signals. It does **not** execute broker orders directly. `PRD.md` defines a
+future gated `FINAL_EXECUTION` state, but the current runtime remains
+`EXECUTION_DISABLED`.
 
 It generates:
 
@@ -25,6 +38,76 @@ It generates:
 - suggested entry / stop / TP1 / TP2 / position size
 - HTML / CSV / JSON reports
 - optional Telegram summary
+
+It supports two independently evaluated modes:
+
+- `T1` / `T+1`: short-horizon next-session research signal;
+- `Swing`: multi-session research signal.
+
+The signal score is a ranking value, not a probability. `P(win)` is a calibrated
+model estimate under the configured label rules, and `E[R]` is an expected
+risk-multiple estimate after configured entry, stop, target, fee, and slippage
+assumptions. All outputs remain subject to regime, data-quality, and risk gates.
+
+## AI Engineer and MLOps capabilities
+
+- point-in-time feature engineering and label alignment;
+- separate calibration, threshold, holdout, and outer-evaluation windows;
+- T1 and Swing model evaluation as independent tracks;
+- MLflow experiment tracking and model identity metadata;
+- model lifecycle controls: `candidate -> validated -> shadow -> production`;
+- model card, explainability, abstention, and promotion-gate artifacts;
+- data drift, feature drift, prediction drift, and model monitoring foundations;
+- deterministic Dashboard Copilot responses grounded in the current dashboard snapshot.
+
+## Data Engineer capabilities
+
+- Databricks Lakehouse Bronze/Silver/Gold architecture;
+- data catalog and lineage metadata;
+- automated ingestion, validation, reconciliation, and quality gates;
+- DuckDB local warehouse and parity oracle for reproducible development;
+- point-in-time feature store foundation;
+- scheduled pipeline, CI validation, and Vercel dashboard publishing.
+
+## Dashboard Copilot
+
+The public website includes a bilingual (`Bahasa Indonesia` / `English`) assistant
+for dashboard users. It explains:
+
+- Overview, Signals, Performance, Risk & Regime, Model V2, and Operations;
+- signal funnel, regime, kill switch, score, `P(win)`, `E[R]`, and threshold;
+- model status, data freshness, pipeline freshness, and data-quality warnings;
+- why a question cannot be answered when the required dashboard context is absent.
+
+Unsupported questions are gated instead of guessed and are stored locally as
+unanswered questions for later knowledge-base review. The assistant does not
+expose credentials, raw datasets, broker actions, code, or GitHub operations.
+
+## Current model status
+
+Snapshot last verified on **2026-11-30**:
+
+| Track | Labeled rows | Status |
+| --- | ---: | --- |
+| T1 | 1,748 | Research-only; shadow/blocked |
+| Swing | 554 | Research-only; shadow/blocked |
+
+The model cannot be promoted until the locked-artifact outer evaluation has a
+chronological post-lock dataset with completed outcomes and sufficient
+out-of-sample evidence. Thresholds are not lowered to manufacture signals.
+
+## Portfolio evidence
+
+- focused JavaScript Dashboard Copilot tests, including bilingual, safety,
+  unsupported-question, context, and false-positive coverage;
+- Python regression and integration tests through GitHub Actions;
+- Databricks bundle and deployment documentation;
+- MLflow tracking and model-state artifacts;
+- data-quality, lineage, reconciliation, and model-card reports;
+- public Vercel dashboard deployment.
+
+The product source of truth, blockers, acceptance criteria, and next action are
+maintained in `PRD.md`.
 
 ## Data Engineer + AI Engineer foundation
 
