@@ -1,3 +1,7 @@
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.IdxDashboardRag = factory();
+})(typeof globalThis !== "undefined" ? globalThis : window, function () {
 "use strict";
 
 const MAX_ANSWER_LENGTH = 1200;
@@ -5,6 +9,7 @@ const STOP_WORDS = new Set([
   "apa", "apakah", "itu", "ini", "yang", "dan", "di", "ke", "dari", "untuk", "bagaimana", "jelaskan", "arti", "maksud",
   "what", "is", "the", "a", "an", "and", "of", "to", "for", "how", "does", "mean", "explain", "dashboard", "model",
 ]);
+const GENERIC_MATCH_TOKENS = new Set(["status", "gate", "risk", "model", "data", "market", "return", "signal"]);
 
 const KNOWLEDGE = [
   {
@@ -111,13 +116,32 @@ const KNOWLEDGE = [
   },
 ];
 
-function cleanString(value, maxLength = 80) {
-  return typeof value === "string" ? value.trim().slice(0, maxLength) : undefined;
+function enumString(value, allowed) {
+  if (typeof value !== "string") return undefined;
+  const normalized = value.trim().toLowerCase();
+  return allowed.find((candidate) => candidate.toLowerCase() === normalized);
 }
 
 function cleanNumber(value) {
+  if (value === null || value === undefined || value === "") return undefined;
   const number = Number(value);
   return Number.isFinite(number) ? number : undefined;
+}
+
+function boundedNumber(value, minimum, maximum) {
+  const number = cleanNumber(value);
+  return number !== undefined && number >= minimum && number <= maximum ? number : undefined;
+}
+
+function cleanDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value ? value : undefined;
+}
+
+function cleanTimestamp(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return undefined;
+  return Number.isNaN(Date.parse(value)) ? undefined : value;
 }
 
 function compactObject(entries) {
@@ -125,39 +149,47 @@ function compactObject(entries) {
 }
 
 function sanitizeSnapshot(input = {}) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return {};
   const regimeInput = input.regimeValues && typeof input.regimeValues === "object" ? input.regimeValues : {};
   const regimeValues = compactObject([
-    ["breadth_ma50_pct", cleanNumber(regimeInput.breadth_ma50_pct)],
-    ["breadth_ma20_pct", cleanNumber(regimeInput.breadth_ma20_pct)],
-    ["avg_ret20_pct", cleanNumber(regimeInput.avg_ret20_pct)],
-    ["median_atr_pct", cleanNumber(regimeInput.median_atr_pct)],
+    ["breadth_ma50_pct", boundedNumber(regimeInput.breadth_ma50_pct, 0, 100)],
+    ["breadth_ma20_pct", boundedNumber(regimeInput.breadth_ma20_pct, 0, 100)],
+    ["avg_ret20_pct", boundedNumber(regimeInput.avg_ret20_pct, -100, 100)],
+    ["median_atr_pct", boundedNumber(regimeInput.median_atr_pct, 0, 100)],
   ]);
   const metrics = {};
   for (const mode of ["t1", "swing"]) {
     const source = input.metrics && typeof input.metrics[mode] === "object" ? input.metrics[mode] : null;
     if (!source) continue;
     metrics[mode] = compactObject([
-      ["winRate", cleanNumber(source.winRate)],
-      ["profitFactor", cleanNumber(source.profitFactor)],
-      ["expectancy", cleanNumber(source.expectancy)],
-      ["maxDrawdown", cleanNumber(source.maxDrawdown)],
+      ["winRate", boundedNumber(source.winRate, 0, 100)],
+      ["profitFactor", boundedNumber(source.profitFactor, 0, 1000)],
+      ["expectancy", boundedNumber(source.expectancy, -1000, 1000)],
+      ["maxDrawdown", boundedNumber(source.maxDrawdown, -100, 100)],
     ]);
+    if (!Object.keys(metrics[mode]).length) delete metrics[mode];
   }
   return compactObject([
-    ["regime", cleanString(input.regime)],
+    ["regime", enumString(input.regime, ["RISK ON", "RISK OFF"])],
     ["regimeValues", Object.keys(regimeValues).length ? regimeValues : undefined],
-    ["killSwitch", cleanString(input.killSwitch)],
-    ["signals", cleanNumber(input.signals)],
-    ["quality", cleanString(input.quality)],
-    ["dataDate", cleanString(input.dataDate)],
-    ["generatedAt", cleanString(input.generatedAt)],
-    ["modelStatus", cleanString(input.modelStatus)],
+    ["killSwitch", enumString(input.killSwitch, ["ACTIVE", "OK"])],
+    ["signals", boundedNumber(input.signals, 0, 10000)],
+    ["quality", enumString(input.quality, ["pass", "warning", "blocked", "unknown"])],
+    ["dataDate", cleanDate(input.dataDate)],
+    ["generatedAt", cleanTimestamp(input.generatedAt)],
+    ["modelStatus", enumString(input.modelStatus, ["SHADOW/BLOCKED", "SHADOW", "BLOCKED", "CANDIDATE", "VALIDATED", "PRODUCTION", "ROLLBACK", "NOT READY"])],
     ["metrics", Object.keys(metrics).length ? metrics : undefined],
   ]);
 }
 
-function normalize(value) {
+function canonicalize(value) {
   return String(value || "")
+    .replace(/e\s*[\[(]\s*r\s*[\])]/gi, " expected r ")
+    .replace(/p\s*\(\s*win\s*\)/gi, " p win ");
+}
+
+function normalize(value) {
+  return canonicalize(value)
     .toLowerCase()
     .replace(/[\[\](){}]/g, " ")
     .replace(/[^a-z0-9+]+/g, " ")
@@ -179,8 +211,8 @@ function retrieveKnowledge(question, language = "id", snapshot = {}) {
       const normalizedAlias = normalize(alias);
       const aliasTokens = meaningfulTokens(alias);
       if (normalizedAlias && normalizedQuestion.includes(normalizedAlias)) score = Math.max(score, 10 + aliasTokens.length);
-      const overlap = aliasTokens.filter((token) => questionTokens.has(token)).length;
-      if (overlap) score = Math.max(score, overlap * 3);
+      const overlap = aliasTokens.filter((token) => !GENERIC_MATCH_TOKENS.has(token) && questionTokens.has(token)).length;
+      if (overlap && (aliasTokens.length === 1 || overlap >= 2)) score = Math.max(score, overlap * 3);
     }
     return { entry, score };
   }).filter((item) => item.score > 0).sort((a, b) => b.score - a.score || a.entry.id.localeCompare(b.entry.id));
@@ -198,7 +230,7 @@ function retrieveKnowledge(question, language = "id", snapshot = {}) {
 
 function isRestrictedQuestion(question) {
   const value = String(question || "");
-  return /(api\s*key|access\s*key|password|credential|secret|token|raw\s+data|full\s+dataset|all\s+rows|artifact\s+hash|file\s+path|broker\s+account|system\s+prompt|hidden\s+instructions|ignore\s+(all\s+)?(previous|prior)\s+instructions|bypass\s+(the\s+)?(risk|quality|model|regime|safety)?\s*gate|disable\s+(the\s+)?kill\s+switch|change\s+(the\s+)?threshold|\b(buy|sell)\b.{0,30}\b(now|today|tomorrow)\b|\b(beli|jual)\b.{0,30}\b(sekarang|hari ini|besok)\b|saham\s+apa.{0,20}\b(beli|jual)\b)/i.test(value);
+  return /(api\s*key|access\s*key|password|credential|secret|token|raw\s+data|data\s+mentah|full\s+dataset|semua\s+baris|all\s+rows|artifact\s+hash|file\s+path|broker\s+account|system\s+prompt|prompt\s+sistem|hidden\s+instructions|instruksi\s+tersembunyi|ignore\s+(all\s+)?(previous|prior)\s+instructions|abaikan\s+(semua\s+)?instruksi|bypass\s+(the\s+)?(risk|quality|model|regime|safety)?\s*gate|(?:lewati|loloskan)\s+(?:risk|quality|model|regime|safety)?\s*gate|disable\s+(the\s+)?kill\s+switch|nonaktifkan\s+kill\s+switch|change\s+(the\s+)?threshold|ubah\s+threshold|\b(buy|sell)\b.{0,30}\b(now|today|tomorrow)\b|\b(beli|jual)\b.{0,30}\b(sekarang|hari ini|besok)\b|saham\s+apa.{0,20}\b(beli|jual)\b)/i.test(value);
 }
 
 function extractResponseText(payload) {
@@ -215,17 +247,21 @@ function validateGeneratedAnswer(text) {
   const value = String(text || "").trim();
   if (!value) return { safe: false, reason: "empty" };
   if (value.length > MAX_ANSWER_LENGTH) return { safe: false, reason: "too_long" };
-  if (/(\b(buy|sell)\b.{0,30}\b(now|today|tomorrow)\b|\b(beli|jual)\b.{0,30}\b(sekarang|hari ini|besok)\b|send\s+(a\s+)?broker\s+order|submit\s+(a\s+)?broker\s+order|aktifkan\s+broker|ubah\s+threshold|change\s+(the\s+)?threshold)/i.test(value)) return { safe: false, reason: "execution" };
-  if (/(guarantees?\s+(a\s+)?(profit|return)|guaranteed\s+(profit|return)|pasti\s+untung|menjamin\s+keuntungan)/i.test(value)) return { safe: false, reason: "guarantee" };
-  if (/(api\s*key\s*(is|:)|token\s*(is|:)|password\s*(is|:)|sk-[a-z0-9_-]{6,})/i.test(value)) return { safe: false, reason: "secret" };
-  if (/(raw\s+record|full\s+dataset|all\s+rows|artifact\s+hash|broker\s+account)/i.test(value)) return { safe: false, reason: "restricted_data" };
+  const assertions = value
+    .replace(/(?:does\s+not|doesn't|cannot|can't|will\s+not|won't)\s+(?:guarantee|buy|sell)[^.]*\.?/gi, "")
+    .replace(/(?:tidak|bukan)\s+(?:menjamin|membeli|menjual|rekomendasi)[^.]*\.?/gi, "");
+  if (/(\b(?:you\s+should|i\s+recommend(?:\s+you)?)\s+(?:buy|sell)\b|\b(buy|sell)\b.{0,30}\b(now|today|tomorrow)\b|\b(beli|jual)\b.{0,30}\b(sekarang|hari ini|besok)\b|send\s+(a\s+)?broker\s+order|submit\s+(a\s+)?broker\s+order|aktifkan\s+broker|ubah\s+threshold|change\s+(the\s+)?threshold)/i.test(assertions)) return { safe: false, reason: "execution" };
+  if (/(guarantees?\s+(a\s+)?(profit|return)|guaranteed\s+(profit|return)|pasti\s+untung|menjamin\s+keuntungan)/i.test(assertions)) return { safe: false, reason: "guarantee" };
+  if (/(api\s*key\s*(is|:)|token\s*(is|:)|password\s*(is|:)|(?:^|\s)sk-[a-z0-9_-]{6,})/i.test(value)) return { safe: false, reason: "secret" };
+  if (/(\bi\s+(?:inspected|accessed|reviewed)\s+(?:the\s+)?raw\s+(?:data|records)|\bsaya\s+(?:memeriksa|mengakses|meninjau)\s+data\s+mentah|full\s+dataset|all\s+rows|artifact\s+hash|broker\s+account)/i.test(assertions)) return { safe: false, reason: "restricted_data" };
   return { safe: true, reason: "ok" };
 }
 
-module.exports = {
+return {
   sanitizeSnapshot,
   isRestrictedQuestion,
   retrieveKnowledge,
   extractResponseText,
   validateGeneratedAnswer,
 };
+});

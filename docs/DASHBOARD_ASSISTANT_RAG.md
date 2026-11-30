@@ -26,7 +26,10 @@ The browser does not send the full dashboard object. Only these aggregate fields
 
 Raw rows, ticker records, credentials, tokens, file paths, artifact hashes, internal labeled-row
 counts, broker details, and unapproved model metadata are excluded by both browser and server
-sanitizers. Provider errors are returned as bounded statuses without upstream response bodies.
+sanitizers. Enum, date, timestamp, range, object-shape, and total request-size validation prevents
+arbitrary text from being smuggled through an approved field. Provider errors are returned as
+bounded statuses without upstream response bodies, and the provider deadline covers both the
+HTTP request and response-body parsing.
 
 ## Environment Variables
 
@@ -68,6 +71,7 @@ in depth; they do not replace an external rate limit for a public cost-bearing A
 | `llm_unavailable` | Timeout, malformed response, or provider failure. | Use deterministic answer. |
 | `unsafe_output` | Generated text failed the output gate. | Use deterministic answer. |
 | `origin_not_allowed` | Request origin is absent or not allowed. | Use deterministic answer. |
+| `request_too_large` | The complete request body exceeds the server limit. | Reject without calling the provider. |
 
 ## Local Verification
 

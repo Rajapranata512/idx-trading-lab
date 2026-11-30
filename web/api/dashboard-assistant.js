@@ -11,6 +11,8 @@ const {
 const OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses";
 const DEFAULT_ALLOWED_ORIGIN = "https://idx-trading-lab.vercel.app";
 const MAX_QUESTION_LENGTH = 300;
+const MAX_BODY_BYTES = 4096;
+const DEFAULT_TIMEOUT_MS = 6500;
 
 function result(httpStatus, status, extra = {}) {
   return { httpStatus, body: { ok: httpStatus >= 200 && httpStatus < 300, status, ...extra } };
@@ -44,10 +46,14 @@ async function createGroundedAnswer({
   snapshot = {},
   fetchImpl = globalThis.fetch,
   env = process.env,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
 } = {}) {
   const value = typeof question === "string" ? question.trim() : "";
   const selectedLanguage = language === "en" ? "en" : "id";
   if (!value || value.length > MAX_QUESTION_LENGTH) {
+    return result(400, "invalid_request");
+  }
+  if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot)) {
     return result(400, "invalid_request");
   }
   if (isRestrictedQuestion(value)) {
@@ -68,6 +74,8 @@ async function createGroundedAnswer({
     return result(422, "no_context");
   }
 
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  const timeout = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
   try {
     const upstream = await fetchImpl(OPENAI_RESPONSES_URL, {
       method: "POST",
@@ -82,6 +90,7 @@ async function createGroundedAnswer({
         max_output_tokens: 250,
         store: false,
       }),
+      ...(controller ? { signal: controller.signal } : {}),
     });
     if (!upstream || !upstream.ok) return result(502, "llm_unavailable");
     const payload = await upstream.json();
@@ -97,13 +106,21 @@ async function createGroundedAnswer({
     });
   } catch {
     return result(502, "llm_unavailable");
+  } finally {
+    if (timeout) clearTimeout(timeout);
   }
 }
 
 function parseBody(body) {
-  if (body && typeof body === "object") return body;
+  if (body && typeof body === "object" && !Array.isArray(body)) return body;
   if (typeof body !== "string") return null;
   try { return JSON.parse(body); } catch { return null; }
+}
+
+function bodyBytes(body) {
+  try {
+    return Buffer.byteLength(typeof body === "string" ? body : JSON.stringify(body ?? null), "utf8");
+  } catch { return null; }
 }
 
 async function handler(request, response) {
@@ -115,8 +132,13 @@ async function handler(request, response) {
   if (!requestOrigin || requestOrigin !== allowedOrigin) {
     return response.status(403).json(result(403, "origin_not_allowed").body);
   }
+  const size = bodyBytes(request.body);
+  if (size === null) return response.status(400).json(result(400, "invalid_request").body);
+  if (size > MAX_BODY_BYTES) return response.status(413).json(result(413, "request_too_large").body);
   const body = parseBody(request.body);
-  if (!body) return response.status(400).json(result(400, "invalid_request").body);
+  if (!body || (body.snapshot !== undefined && (!body.snapshot || typeof body.snapshot !== "object" || Array.isArray(body.snapshot)))) {
+    return response.status(400).json(result(400, "invalid_request").body);
+  }
   const outcome = await createGroundedAnswer({
     question: body.question,
     language: body.language,
@@ -126,4 +148,4 @@ async function handler(request, response) {
 }
 
 module.exports = handler;
-module.exports._internal = { createGroundedAnswer, parseBody, providerInput, instructions };
+module.exports._internal = { createGroundedAnswer, parseBody, providerInput, instructions, bodyBytes };
