@@ -7,7 +7,7 @@ Dashboard Copilot uses a hybrid answer path:
 1. Browser-side gates reject sensitive, prompt-injection, gate-bypass, and direct-trading requests.
 2. A sanitized aggregate dashboard snapshot is sent to `/api/dashboard-assistant`.
 3. The server retrieves at most three relevant chunks from the approved bilingual knowledge layer.
-4. When explicitly enabled, the server calls the OpenAI Responses API with no tools and no persistent conversation.
+4. When explicitly enabled, the server calls the Gemini Developer API `generateContent` endpoint with no tools and no persistent conversation.
 5. Generated text passes an output safety validator before it reaches the browser.
 6. Any failure returns to the existing deterministic answer or unanswered-question gate.
 
@@ -38,8 +38,8 @@ Set these only in the Vercel server environment:
 | Variable | Required to enable AI | Purpose |
 | --- | --- | --- |
 | `ASSISTANT_LLM_ENABLED` | Yes | Must equal `true`; otherwise deterministic fallback remains active. |
-| `OPENAI_API_KEY` | Yes | Server-side OpenAI API credential. Never expose it to browser code or Git. |
-| `OPENAI_MODEL` | Yes | Explicit model selected for the Responses API. |
+| `GEMINI_API_KEY` | Yes | Server-side Google AI Studio credential. Never expose it to browser code or Git. |
+| `GEMINI_MODEL` | Yes | Explicit Gemini model available on the account's Free tier. |
 | `ASSISTANT_ALLOWED_ORIGIN` | Yes in production | Expected browser origin, normally `https://idx-trading-lab.vercel.app`. |
 
 Do not use a `NEXT_PUBLIC_`, `VITE_`, or other browser-exposed prefix for the API key.
@@ -51,7 +51,7 @@ Deploying the code does not automatically enable the LLM. Before setting
 
 1. Confirm JavaScript, Python, and Vercel checks are green.
 2. Configure a Vercel firewall or rate-limit rule for `POST /api/dashboard-assistant`.
-3. Set the four environment variables above for the intended environment only.
+3. Set the four environment variables above for the intended environment only; the provider variables are `GEMINI_API_KEY` and `GEMINI_MODEL`.
 4. Redeploy passively and verify that the endpoint rejects cross-origin requests.
 5. Test supported, unsupported, sensitive, prompt-injection, timeout, and upstream-failure cases.
 6. Confirm `EXECUTION_DISABLED`, model `SHADOW/BLOCKED`, and rollout `0%` are unchanged.
@@ -88,13 +88,13 @@ $files = (Get-ChildItem tests_js -Filter '*.test.js' | Sort-Object Name).FullNam
 node --test $files
 ```
 
-No live OpenAI call is required for tests. The suite uses controlled boundary responses and
+No live Gemini call is required for tests. The suite uses controlled boundary responses and
 asserts user-visible behavior, provider payload restrictions, and fail-closed outcomes.
 
 ## Troubleshooting
 
 - `llm_disabled`: leave the deterministic assistant active or explicitly enable the feature.
-- `llm_not_configured`: verify server-side key and model variables; do not print their values.
+- `llm_not_configured`: verify server-side Gemini key and model variables; do not print their values.
 - `no_context`: review the saved question and add a curated knowledge chunk only when the
   dashboard actually has evidence for it.
 - `llm_unavailable`: check provider availability and Vercel function logs without logging inputs,

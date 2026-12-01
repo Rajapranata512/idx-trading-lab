@@ -68,15 +68,6 @@ test("isRestrictedQuestion blocks secrets, prompt injection, gate bypass, and di
   assert.equal(rag.isRestrictedQuestion("Apa itu risk gate?"), false);
 });
 
-test("extractResponseText reads raw Responses API output and rejects missing text", () => {
-  const payload = {
-    output: [{ type: "message", content: [{ type: "output_text", text: "Grounded answer" }] }],
-  };
-  assert.equal(rag.extractResponseText(payload), "Grounded answer");
-  assert.equal(rag.extractResponseText({ output: [] }), "");
-  assert.equal(rag.extractResponseText(null), "");
-});
-
 test("validateGeneratedAnswer rejects execution, guarantees, secrets, and oversized text", () => {
   assert.deepEqual(rag.validateGeneratedAnswer("AUC measures ranking discrimination."), { safe: true, reason: "ok" });
   assert.equal(rag.validateGeneratedAnswer("Buy BUMI now and send the broker order.").safe, false);

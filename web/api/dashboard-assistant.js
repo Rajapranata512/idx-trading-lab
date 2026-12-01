@@ -4,11 +4,10 @@ const {
   sanitizeSnapshot,
   isRestrictedQuestion,
   retrieveKnowledge,
-  extractResponseText,
   validateGeneratedAnswer,
 } = require("../lib/dashboard-assistant-rag.js");
 
-const OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses";
+const GEMINI_API_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models";
 const DEFAULT_ALLOWED_ORIGIN = "https://idx-trading-lab.vercel.app";
 const MAX_QUESTION_LENGTH = 300;
 const MAX_BODY_BYTES = 4096;
@@ -40,6 +39,17 @@ function providerInput(question, language, chunks, snapshot) {
   });
 }
 
+function extractGeminiResponseText(payload) {
+  const parts = payload?.candidates?.[0]?.content?.parts;
+  if (!Array.isArray(parts)) return "";
+  return parts
+    .filter((part) => part?.thought !== true && typeof part?.text === "string")
+    .map((part) => part.text.trim())
+    .filter(Boolean)
+    .join("\n")
+    .trim();
+}
+
 async function createGroundedAnswer({
   question,
   language = "id",
@@ -62,8 +72,8 @@ async function createGroundedAnswer({
   if (String(env.ASSISTANT_LLM_ENABLED || "").toLowerCase() !== "true") {
     return result(503, "llm_disabled");
   }
-  const apiKey = String(env.OPENAI_API_KEY || "").trim();
-  const model = String(env.OPENAI_MODEL || "").trim();
+  const apiKey = String(env.GEMINI_API_KEY || "").trim();
+  const model = String(env.GEMINI_MODEL || "").trim();
   if (!apiKey || !model || typeof fetchImpl !== "function") {
     return result(503, "llm_not_configured");
   }
@@ -77,24 +87,25 @@ async function createGroundedAnswer({
   const controller = typeof AbortController === "function" ? new AbortController() : null;
   const timeout = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
   try {
-    const upstream = await fetchImpl(OPENAI_RESPONSES_URL, {
+    const upstream = await fetchImpl(`${GEMINI_API_BASE_URL}/${encodeURIComponent(model)}:generateContent`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
+        "x-goog-api-key": apiKey,
       },
       body: JSON.stringify({
-        model,
-        instructions: instructions(selectedLanguage),
-        input: providerInput(value, selectedLanguage, retrieved.chunks, safeSnapshot),
-        max_output_tokens: 250,
-        store: false,
+        systemInstruction: { parts: [{ text: instructions(selectedLanguage) }] },
+        contents: [{
+          role: "user",
+          parts: [{ text: providerInput(value, selectedLanguage, retrieved.chunks, safeSnapshot) }],
+        }],
+        generationConfig: { maxOutputTokens: 250 },
       }),
       ...(controller ? { signal: controller.signal } : {}),
     });
     if (!upstream || !upstream.ok) return result(502, "llm_unavailable");
     const payload = await upstream.json();
-    const answer = extractResponseText(payload);
+    const answer = extractGeminiResponseText(payload);
     if (!answer) return result(502, "llm_unavailable");
     const validation = validateGeneratedAnswer(answer);
     if (!validation.safe) return result(502, "unsafe_output");
@@ -148,4 +159,4 @@ async function handler(request, response) {
 }
 
 module.exports = handler;
-module.exports._internal = { createGroundedAnswer, parseBody, providerInput, instructions, bodyBytes };
+module.exports._internal = { createGroundedAnswer, parseBody, providerInput, instructions, bodyBytes, extractGeminiResponseText };

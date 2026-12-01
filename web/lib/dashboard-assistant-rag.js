@@ -233,16 +233,6 @@ function isRestrictedQuestion(question) {
   return /(api\s*key|access\s*key|password|credential|secret|token|raw\s+data|data\s+mentah|full\s+dataset|semua\s+baris|all\s+rows|artifact\s+hash|file\s+path|broker\s+account|system\s+prompt|prompt\s+sistem|hidden\s+instructions|instruksi\s+tersembunyi|ignore\s+(all\s+)?(previous|prior)\s+instructions|abaikan\s+(semua\s+)?instruksi|bypass\s+(the\s+)?(risk|quality|model|regime|safety)?\s*gate|(?:lewati|loloskan)\s+(?:risk|quality|model|regime|safety)?\s*gate|disable\s+(the\s+)?kill\s+switch|nonaktifkan\s+kill\s+switch|change\s+(the\s+)?threshold|ubah\s+threshold|\b(buy|sell)\b.{0,30}\b(now|today|tomorrow)\b|\b(beli|jual)\b.{0,30}\b(sekarang|hari ini|besok)\b|saham\s+apa.{0,20}\b(beli|jual)\b)/i.test(value);
 }
 
-function extractResponseText(payload) {
-  if (!payload || !Array.isArray(payload.output)) return "";
-  return payload.output.flatMap((item) => Array.isArray(item?.content) ? item.content : [])
-    .filter((content) => content?.type === "output_text" && typeof content.text === "string")
-    .map((content) => content.text.trim())
-    .filter(Boolean)
-    .join("\n")
-    .trim();
-}
-
 function validateGeneratedAnswer(text) {
   const value = String(text || "").trim();
   if (!value) return { safe: false, reason: "empty" };
@@ -261,7 +251,6 @@ return {
   sanitizeSnapshot,
   isRestrictedQuestion,
   retrieveKnowledge,
-  extractResponseText,
   validateGeneratedAnswer,
 };
 });
