@@ -115,6 +115,23 @@ test("unrelated status questions are no_context while E[R] reaches its approved 
   assert.deepEqual(expectedR.body.knowledge_ids, ["metric_expected_r"]);
 });
 
+test("signal-count questions reach Gemini with the current aggregate snapshot", async () => {
+  let request;
+  const result = await handler._internal.createGroundedAnswer({
+    question: "Mengapa signal hanya 2?",
+    language: "id",
+    snapshot: { signals: 2 },
+    env: enabledEnv,
+    fetchImpl: async (_url, options) => {
+      request = JSON.parse(options.body);
+      return { ok: true, async json() { return responsePayload("Dashboard saat ini menampilkan 2 signal; kandidat disaring oleh beberapa gate."); } };
+    },
+  });
+  assert.equal(result.body.status, "answered");
+  assert.deepEqual(result.body.knowledge_ids, ["dashboard_signals"]);
+  assert.equal(request.contents[0].parts[0].text.includes('"signals":2'), true);
+});
+
 test("handler rejects oversized and malformed bodies before provider work", async () => {
   const oversized = mockResponse();
   await handler({
