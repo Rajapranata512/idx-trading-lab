@@ -15,6 +15,7 @@ const data = {
 };
 
 test("answers dashboard questions from live snapshot context", () => { const result = assistant.answer("Mengapa regime Risk Off?", data); assert.match(result, /RISK OFF/); assert.match(result, /31,7/); assert.match(result, /27 Nov 2026/); });
+test("answers current-decision questions without issuing a trade instruction", () => { const result = assistant.answer("apa keputusan hari ini", data); assert.match(result, /research-only/); assert.match(result, /2 signal/); assert.match(result, /tidak ada eksekusi broker/i); assert.doesNotMatch(result, /disarankan|harus membeli|harus menjual/i); });
 test("explains safety state without offering execution", () => { const result = assistant.answer("Apa arti kill switch?", data); assert.match(result, /ACTIVE/); assert.match(result, /order broker/); });
 test("explains model status in clear Indonesian without internal row counts", () => { const result = assistant.answer("Bagaimana status model T1 dan Swing?", data); assert.match(result, /Belum siap production/); assert.doesNotMatch(result, /1\.748/); assert.doesNotMatch(result, /554/); assert.doesNotMatch(result, /artifact/); });
 test("supports clear English explanations without internal row counts", () => { const result = assistant.answer("What is the model status?", data, "en"); assert.match(result, /Not production-ready/); assert.doesNotMatch(result, /labeled rows/); assert.match(result, /Nov/); });

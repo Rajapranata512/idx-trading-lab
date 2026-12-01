@@ -50,6 +50,11 @@ test("retrieveKnowledge grounds signal-count questions in the dashboard snapshot
   assert.deepEqual(result.chunks[0].snapshot, { signals: 2 });
 });
 
+test("retrieveKnowledge recognizes current-decision questions", () => {
+  const result = rag.retrieveKnowledge("apa keputusan hari ini", "id", { signals: 6, regime: "RISK OFF" });
+  assert.equal(result.chunks[0].id, "dashboard_decision");
+});
+
 test("retrieveKnowledge does not match generic words alone", () => {
   const result = rag.retrieveKnowledge("Apa maksudnya ini?", "id", {});
   assert.deepEqual(result.chunks, []);

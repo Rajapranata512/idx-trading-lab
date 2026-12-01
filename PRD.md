@@ -663,6 +663,9 @@ grounded request returns `llm_disabled` until Gemini configuration is added.
   chunk and preserves deterministic fallback when provider retrieval has no context;
   focused JavaScript validation passes 23 tests. Deployment verification remains pending
   after the next passive Vercel deployment.
+  A follow-up current-decision question mapping now explains research-only status from
+  the live snapshot without issuing trade instructions; focused chatbot validation passes
+  46 tests locally.
 
 ### Phase 4 - Candidate Edge Redesign
 
