@@ -231,13 +231,14 @@
     "threshold_mismatch_ratio": 0.05,
     "threshold_coverage_ratio": 0.95,
     "research_evidence_eligible": true,
-    "lag_sessions": 5
+    "lag_sessions": 6
   },
   "artifacts": {
     "cache_path": "data/raw/deferred_eodhd_reference.csv",
-    "cache_sha256": "d75a20f410f92afd79fc6554679118e503aa08655a193a5dfb3935ae445bc655",
+    "cache_sha256": "2655c966f7a7915ead2c95063aa6762dab035eaca0cc4700a540ca06e07ae888",
     "state_path": "reports/deferred_eod_reconciliation_state.json",
     "details_path": "reports/deferred_eod_reconciliation_details.csv"
   },
-  "message": "Deferred reconciliation passed for research evidence; it is not same-day execution evidence"
+  "message": "Deferred reconciliation passed for research evidence; it is not same-day execution evidence",
+  "last_checked_at": "2026-12-01T03:00:28.391633+00:00"
 }

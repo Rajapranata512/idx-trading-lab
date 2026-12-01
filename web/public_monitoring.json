@@ -1,20 +1,20 @@
 {
   "schema_version": "1.0",
   "pipeline": "databricks_research_foundation",
-  "run_id": "575327705899275",
+  "run_id": "598030001458475",
   "status": "success",
   "runtime_mode": "EXECUTION_DISABLED",
-  "started_at": "2026-12-01T00:09:47.108509+00:00",
-  "finished_at": "2026-12-01T00:11:07.477970+00:00",
+  "started_at": "2026-12-01T03:02:15.800244+00:00",
+  "finished_at": "2026-12-01T03:03:31.583491+00:00",
   "stages": [
     {
       "name": "bronze_silver",
       "status": "success",
-      "started_at": "2026-12-01T00:09:47.108509+00:00",
+      "started_at": "2026-12-01T03:02:15.800244+00:00",
       "runtime_mode": "EXECUTION_DISABLED",
-      "run_id": "575327705899275",
+      "run_id": "598030001458475",
       "bronze_written": true,
-      "row_count": 56378,
+      "row_count": 56423,
       "stages": [
         "bronze_daily_prices",
         "silver_daily_prices"
@@ -24,14 +24,14 @@
         "broker_orders_submitted": false,
         "promotion_override": false
       },
-      "finished_at": "2026-12-01T00:10:25.699219+00:00"
+      "finished_at": "2026-12-01T03:02:50.403633+00:00"
     }
   ],
   "parity": {
     "status": "pass",
     "tolerance": 1e-09,
-    "reference_rows": 56378,
-    "candidate_rows": 56378,
+    "reference_rows": 56423,
+    "candidate_rows": 56423,
     "missing_candidate_columns": [],
     "extra_candidate_columns": [],
     "missing_in_candidate": 0,

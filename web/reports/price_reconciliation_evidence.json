@@ -1,26 +1,26 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-01T00:07:04.368613+00:00",
+  "updated_at": "2026-12-01T02:59:52.574111+00:00",
   "qualification": {
     "qualified": false,
     "required_consecutive_sessions": 5,
     "consecutive_passes": 0,
-    "latest_market_date": "2026-11-30",
+    "latest_market_date": "2026-12-01",
     "expected_session_dates": [
-      "2026-11-24",
       "2026-11-25",
       "2026-11-26",
       "2026-11-27",
-      "2026-11-30"
+      "2026-11-30",
+      "2026-12-01"
     ],
     "missing_session_dates": [
-      "2026-11-24",
       "2026-11-25",
       "2026-11-26"
     ],
     "failing_session_dates": [
       "2026-11-27",
-      "2026-11-30"
+      "2026-11-30",
+      "2026-12-01"
     ],
     "calendar_error": "",
     "enforcement_enabled": false
@@ -1536,6 +1536,33 @@
         "comparison_path": "data/raw/price_reconciliation/2026-11-30/comparison.csv",
         "comparison_sha256": "c5b2bc343c9338acc855fd6b5b05cee65400460d2565007bcb0ea70fde6f29c8",
         "summary_path": "data/raw/price_reconciliation/2026-11-30/summary.json"
+      }
+    },
+    {
+      "market_date": "2026-12-01",
+      "recorded_at": "2026-12-01T02:59:52.573748+00:00",
+      "eligible": false,
+      "reasons": [
+        "reconciliation_not_passed",
+        "unexpected_primary_source",
+        "unexpected_reference_source",
+        "coverage_below_threshold"
+      ],
+      "status": "unavailable",
+      "primary_source": "yfinance_primary",
+      "reference_source": "",
+      "coverage_ratio": 0.0,
+      "mismatch_ratio": 0.0,
+      "active_unresolved_count": 0,
+      "rows_compared": 0,
+      "evidence": {
+        "primary_path": "data/raw/price_reconciliation/2026-12-01/primary_yfinance_primary.csv",
+        "primary_sha256": "3ba124296e1a203b418105dc29c7fb7080dd2a42db210c1d34c60958452c0522",
+        "reference_path": "",
+        "reference_sha256": "",
+        "comparison_path": "data/raw/price_reconciliation/2026-12-01/comparison.csv",
+        "comparison_sha256": "c5b2bc343c9338acc855fd6b5b05cee65400460d2565007bcb0ea70fde6f29c8",
+        "summary_path": "data/raw/price_reconciliation/2026-12-01/summary.json"
       }
     }
   ]
