@@ -659,6 +659,10 @@ The follow-up provider migration uses `GEMINI_API_KEY`/`GEMINI_MODEL`, native
 passes 58 JavaScript and 304 Python tests. PR #64 merged as `1cd732ac` after Vercel,
 JavaScript, and Python checks passed. Production serves the migrated asset and a safe
 grounded request returns `llm_disabled` until Gemini configuration is added.
+  The follow-up signal-count retrieval fix adds a grounded `dashboard_signals` knowledge
+  chunk and preserves deterministic fallback when provider retrieval has no context;
+  focused JavaScript validation passes 23 tests. Deployment verification remains pending
+  after the next passive Vercel deployment.
 
 ### Phase 4 - Candidate Edge Redesign
 

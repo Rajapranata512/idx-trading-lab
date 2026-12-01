@@ -67,6 +67,12 @@ const KNOWLEDGE = [
     enText: "Swing is the multi-session mode. It is evaluated independently from T1 with its own entry, stop, target, cost, and risk-gate evidence.",
   },
   {
+    id: "dashboard_signals",
+    aliases: ["signal count", "jumlah signal", "mengapa signal", "why signal", "signal"],
+    idText: "Jumlah signal pada dashboard berasal dari snapshot saat ini. Signal funnel menyaring kandidat melalui ranking, score, kombinasi mode, threshold, regime, risk gate, kualitas data, dan kill switch. Tanpa rincian kandidat yang ditampilkan, chatbot tidak boleh mengklaim satu alasan spesifik untuk setiap signal.",
+    enText: "The dashboard signal count comes from the current snapshot. The signal funnel filters candidates through ranking, score, mode combination, thresholds, regime, risk gates, data quality, and the kill switch. Without candidate-level details, the assistant must not claim one specific reason for each signal.",
+  },
+  {
     id: "control_regime",
     aliases: ["regime", "risk on", "risk off", "market condition", "kondisi pasar", "ma50 breadth", "ma20 breadth"],
     idText: "Regime adalah filter kondisi pasar yang menggunakan breadth, return pasar, dan volatilitas. RISK OFF dapat menahan kandidat meskipun score model tinggi.",

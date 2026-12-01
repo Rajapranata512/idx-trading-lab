@@ -43,6 +43,13 @@ test("retrieveKnowledge finds bilingual metric aliases and stays narrow", () => 
   assert.match(threshold.chunks[0].text, /minimum/i);
 });
 
+test("retrieveKnowledge grounds signal-count questions in the dashboard snapshot", () => {
+  const result = rag.retrieveKnowledge("Mengapa signal hanya 2?", "id", { signals: 2 });
+  assert.equal(result.chunks[0].id, "dashboard_signals");
+  assert.match(result.chunks[0].text, /snapshot saat ini/i);
+  assert.deepEqual(result.chunks[0].snapshot, { signals: 2 });
+});
+
 test("retrieveKnowledge does not match generic words alone", () => {
   const result = rag.retrieveKnowledge("Apa maksudnya ini?", "id", {});
   assert.deepEqual(result.chunks, []);

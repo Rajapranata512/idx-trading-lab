@@ -307,7 +307,7 @@
       }
       const status = String(payload?.status || "llm_unavailable");
       if (status === "restricted") return { text: restrictedReply(lang), source: "deterministic", status };
-      if (status === "no_context") return { text: noContextReply(lang), source: "deterministic", status };
+      if (status === "no_context") return fallback(status);
       return fallback(status);
     } catch {
       return fallback("llm_unavailable");
