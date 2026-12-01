@@ -73,6 +73,12 @@ const KNOWLEDGE = [
     enText: "The dashboard signal count comes from the current snapshot. The signal funnel filters candidates through ranking, score, mode combination, thresholds, regime, risk gates, data quality, and the kill switch. Without candidate-level details, the assistant must not claim one specific reason for each signal.",
   },
   {
+    id: "dashboard_decision",
+    aliases: ["keputusan hari ini", "keputusan saat ini", "today decision", "current decision", "what is the decision"],
+    idText: "Dashboard ini bersifat research-only dan tidak memberikan keputusan beli atau jual. Status hari ini harus dibaca dari jumlah signal, regime, kill switch, kualitas data, dan gate. Jika ada gate yang memblokir, kesimpulannya adalah tidak ada keputusan eksekusi yang diizinkan.",
+    enText: "This dashboard is research-only and does not issue buy or sell decisions. Today's status must be read from the signal count, regime, kill switch, data quality, and gates. If any gate is blocking, no execution decision is authorized.",
+  },
+  {
     id: "control_regime",
     aliases: ["regime", "risk on", "risk off", "market condition", "kondisi pasar", "ma50 breadth", "ma20 breadth"],
     idText: "Regime adalah filter kondisi pasar yang menggunakan breadth, return pasar, dan volatilitas. RISK OFF dapat menahan kandidat meskipun score model tinggi.",
