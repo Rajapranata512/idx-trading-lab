@@ -620,8 +620,9 @@ parity without changing model promotion, rollout, or execution state.
 
 Status: Hybrid RAG is deployed through PR #62 but remains AI-disabled by default until
 server-only credentials and the external production rate-limit gate are configured;
-the deterministic assistant remains active and the feature remains advisory-only. A
-follow-up Gemini Free-tier provider migration is implemented locally and awaits CI/merge.
+the deterministic assistant remains active and the feature remains advisory-only. The
+Gemini Free-tier provider migration is merged, but provider use remains disabled until
+the server-only Vercel variables and external rate-limit gate are configured.
 
 - Explain Overview, Signals, Performance, Risk & Regime, Model V2, Operations, and
   Observability using the current public dashboard snapshot.
@@ -655,7 +656,9 @@ or external setting was changed, so the public site continues using the determin
 fallback until the production enablement gate is completed.
 The follow-up provider migration uses `GEMINI_API_KEY`/`GEMINI_MODEL`, native
 `generateContent`, and preserves the same fail-closed safety contract; local validation
-passes 58 JavaScript and 304 Python tests.
+passes 58 JavaScript and 304 Python tests. PR #64 merged as `1cd732ac` after Vercel,
+JavaScript, and Python checks passed. Production serves the migrated asset and a safe
+grounded request returns `llm_disabled` until Gemini configuration is added.
 
 ### Phase 4 - Candidate Edge Redesign
 
