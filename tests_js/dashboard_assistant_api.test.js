@@ -6,13 +6,13 @@ const handler = require("../web/api/dashboard-assistant.js");
 
 const enabledEnv = {
   ASSISTANT_LLM_ENABLED: "true",
-  OPENAI_API_KEY: "test-key",
-  OPENAI_MODEL: "test-model",
+  GEMINI_API_KEY: "test-key",
+  GEMINI_MODEL: "test-model",
   ASSISTANT_ALLOWED_ORIGIN: "https://idx-trading-lab.vercel.app",
 };
 
 function responsePayload(text) {
-  return { output: [{ type: "message", content: [{ type: "output_text", text }] }] };
+  return { candidates: [{ content: { parts: [{ text }] } }] };
 }
 
 function fakeFetch(payload, ok = true, status = 200) {
@@ -135,7 +135,7 @@ test("handler rejects oversized and malformed bodies before provider work", asyn
   assert.equal(calls, 0);
 });
 
-test("grounded success calls Responses API with bounded approved context", async () => {
+test("grounded success calls Gemini with bounded approved context", async () => {
   let request;
   const fetchImpl = async (url, options) => {
     request = { url, options, body: JSON.parse(options.body) };
@@ -153,11 +153,20 @@ test("grounded success calls Responses API with bounded approved context", async
   assert.equal(result.body.status, "answered");
   assert.equal(result.body.source, "llm_grounded");
   assert.deepEqual(result.body.knowledge_ids, ["metric_auc"]);
-  assert.equal(request.url, "https://api.openai.com/v1/responses");
-  assert.equal(request.body.store, false);
-  assert.equal(request.body.max_output_tokens, 250);
+  assert.equal(request.url, "https://generativelanguage.googleapis.com/v1beta/models/test-model:generateContent");
+  assert.equal(request.options.headers["x-goog-api-key"], "test-key");
+  assert.equal(request.body.generationConfig.maxOutputTokens, 250);
+  assert.equal(request.body.contents.length, 1);
+  assert.equal(request.body.contents[0].role, "user");
   assert.equal("tools" in request.body, false);
+  assert.equal(request.url.includes("test-key"), false);
   assert.doesNotMatch(JSON.stringify(request.body), /must-not-leak|rawRows|AAA/);
+});
+
+test("Gemini parser ignores thought parts and fails closed without candidate text", () => {
+  const parse = handler._internal.extractGeminiResponseText;
+  assert.equal(parse({ candidates: [{ content: { parts: [{ text: "internal reasoning", thought: true }, { text: "safe answer" }] } }] }), "safe answer");
+  assert.equal(parse({ candidates: [{ content: { parts: [{ functionCall: { name: "unsafe" } }] } }] }), "");
 });
 
 test("invalid text inside allowed snapshot fields is not sent upstream", async () => {
