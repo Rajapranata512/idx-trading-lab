@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T23:25:24.205389+00:00",
+  "generated_at": "2026-12-01T00:07:04.413802+00:00",
   "status": "warning",
   "pass": true,
   "reason_codes": [],
@@ -19,7 +19,7 @@
     "rows_total": 56378,
     "ticker_total": 60,
     "max_data_date": "2026-11-30",
-    "stale_days": 0,
+    "stale_days": 1,
     "missing_rows": 0,
     "duplicate_rows": 0,
     "missing_tickers_count": 0,
@@ -92,7 +92,7 @@
       "history_path": "reports/price_reconciliation_evidence.json",
       "session": {
         "market_date": "2026-11-30",
-        "recorded_at": "2026-11-30T23:25:24.159343+00:00",
+        "recorded_at": "2026-12-01T00:07:04.368074+00:00",
         "eligible": false,
         "reasons": [
           "reconciliation_not_passed",
@@ -109,7 +109,7 @@
         "rows_compared": 0,
         "evidence": {
           "primary_path": "data/raw/price_reconciliation/2026-11-30/primary_yfinance_primary.csv",
-          "primary_sha256": "7ff9514be3d27e0fb0623ab2774aa17bc331b13be0c379dc00686c7158fb0793",
+          "primary_sha256": "e57ff54d1a65e6d7c129f0c459652e8ca2c002a27c750346631b30bfd31d80d2",
           "reference_path": "",
           "reference_sha256": "",
           "comparison_path": "data/raw/price_reconciliation/2026-11-30/comparison.csv",
