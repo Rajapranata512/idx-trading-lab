@@ -262,7 +262,7 @@
     if (/(kill|switch|pengaman|safety)/.test(q)) return lang === "en"
       ? `The kill switch is ${c.killSwitch}. When ACTIVE, the system stops signals before execution. This control has priority over the model score. No broker order is enabled. ${sourceLine(c, lang)}`
       : `Kill switch saat ini ${c.killSwitch}. Saat ACTIVE, sistem menahan signal sebelum tahap eksekusi. Kontrol ini memiliki prioritas lebih tinggi daripada score model. Tidak ada order broker yang diaktifkan. ${sourceLine(c, lang)}`;
-    if (/(keputusan hari ini|keputusan saat ini|today decision|current decision|what is the decision)/.test(q)) return lang === "en"
+    if (/(keputusan hari ini|keputusan saat ini|today decision|current decision|what is the decision|today'?s dashboard status|today dashboard status|current dashboard status|dashboard status today)/.test(q)) return lang === "en"
       ? `This dashboard is research-only and does not issue buy or sell decisions. The current snapshot shows ${number(c.signals, lang)} signals, regime ${c.regime}, and kill switch ${c.killSwitch}. Read the result with data quality and gate status; no broker execution is authorized. ${sourceLine(c, lang)}`
       : `Dashboard ini bersifat research-only dan tidak memberikan keputusan beli atau jual. Snapshot saat ini menunjukkan ${number(c.signals, lang)} signal, regime ${c.regime}, dan kill switch ${c.killSwitch}. Bacalah bersama kualitas data dan status gate; tidak ada eksekusi broker yang diizinkan. ${sourceLine(c, lang)}`;
     if (/(signal|sinyal|funnel|candidate|kandidat)/.test(q)) return lang === "en"
