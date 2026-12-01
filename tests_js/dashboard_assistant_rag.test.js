@@ -55,6 +55,11 @@ test("retrieveKnowledge recognizes current-decision questions", () => {
   assert.equal(result.chunks[0].id, "dashboard_decision");
 });
 
+test("retrieveKnowledge recognizes English dashboard-status questions", () => {
+  const result = rag.retrieveKnowledge("What is today's dashboard status?", "en", { signals: 6, regime: "RISK OFF" });
+  assert.equal(result.chunks[0].id, "dashboard_decision");
+});
+
 test("retrieveKnowledge does not match generic words alone", () => {
   const result = rag.retrieveKnowledge("Apa maksudnya ini?", "id", {});
   assert.deepEqual(result.chunks, []);

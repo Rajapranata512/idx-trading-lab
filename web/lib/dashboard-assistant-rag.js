@@ -74,7 +74,7 @@ const KNOWLEDGE = [
   },
   {
     id: "dashboard_decision",
-    aliases: ["keputusan hari ini", "keputusan saat ini", "today decision", "current decision", "what is the decision"],
+    aliases: ["keputusan hari ini", "keputusan saat ini", "today decision", "current decision", "what is the decision", "today dashboard status", "today's dashboard status", "current dashboard status", "dashboard status today"],
     idText: "Dashboard ini bersifat research-only dan tidak memberikan keputusan beli atau jual. Status hari ini harus dibaca dari jumlah signal, regime, kill switch, kualitas data, dan gate. Jika ada gate yang memblokir, kesimpulannya adalah tidak ada keputusan eksekusi yang diizinkan.",
     enText: "This dashboard is research-only and does not issue buy or sell decisions. Today's status must be read from the signal count, regime, kill switch, data quality, and gates. If any gate is blocking, no execution decision is authorized.",
   },

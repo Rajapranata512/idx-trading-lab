@@ -666,6 +666,8 @@ grounded request returns `llm_disabled` until Gemini configuration is added.
   A follow-up current-decision question mapping now explains research-only status from
   the live snapshot without issuing trade instructions; focused chatbot validation passes
   46 tests locally.
+  English dashboard-status routing now uses the same current snapshot instead of the
+  generic Overview guide; focused chatbot validation passes 48 tests locally.
 
 ### Phase 4 - Candidate Edge Redesign
 
