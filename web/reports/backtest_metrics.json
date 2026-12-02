@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T09:03:44.847894",
+  "generated_at": "2026-12-02T11:10:51.225151",
   "equity_allocation_pct": 3.0,
   "min_live_score_t1": 95.0,
   "min_live_score_swing": 68.0,
@@ -92,10 +92,10 @@
     },
     "swing": {
       "WinRate": 45.74780058651026,
-      "ProfitFactor": 1.0869821155980035,
-      "Expectancy": 0.0037313183115883406,
+      "ProfitFactor": 1.0879087422427705,
+      "Expectancy": 0.0037710683100924737,
       "Trades": 341,
-      "CAGR": 2.6830757492278146,
+      "CAGR": 2.7138133564522215,
       "MaxDD": -15.795534070214368
     }
   },
@@ -388,9 +388,9 @@
     "reason": "All regime checks passed",
     "values": {
       "breadth_ma50_pct": 46.34146341463415,
-      "breadth_ma20_pct": 84.44444444444444,
-      "avg_ret20_pct": 10.156035179019609,
-      "median_atr_pct": 3.922010371540764,
+      "breadth_ma20_pct": 82.22222222222221,
+      "avg_ret20_pct": 10.142756231975962,
+      "median_atr_pct": 3.937635910869599,
       "sample_tickers": 45
     },
     "thresholds": {
@@ -432,8 +432,8 @@
       "swing": {
         "trades_recent": 80,
         "rolling_window": 80,
-        "rolling_pf": 0.48398467739982104,
-        "rolling_expectancy": -0.02121686075864254,
+        "rolling_pf": 0.4881054910950982,
+        "rolling_expectancy": -0.021047426390018678,
         "triggered": true,
         "reason": "triggered_by_rolling_pf_and_rolling_expectancy"
       }

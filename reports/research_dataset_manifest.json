@@ -52,7 +52,7 @@
       }
     },
     {
-      "byte_size": 6150326,
+      "byte_size": 6150327,
       "columns": [
         {
           "dtype": "str",
@@ -105,7 +105,7 @@
           "min": "2021-06-30T00:00:00+00:00"
         },
         "ingested_at": {
-          "max": "2026-12-02T09:03:33.292263+00:00",
+          "max": "2026-12-02T11:10:38.844786+00:00",
           "min": "2026-05-19T07:25:56.245063+00:00"
         }
       },
@@ -116,14 +116,14 @@
       "required": true,
       "role": "feature_price_input",
       "rows": 56468,
-      "sha256": "f388240e00f2605034f10fc617423810afb1ce0c01917974adaee5d9f1e18d1e",
+      "sha256": "00afa4e8409db26f45d78b398f8f430ac88b53537e7db5186bb756a1252733ff",
       "ticker_coverage": {
         "column": "ticker",
         "unique_count": 60
       }
     },
     {
-      "byte_size": 5698552,
+      "byte_size": 5698553,
       "columns": [
         {
           "dtype": "str",
@@ -168,7 +168,7 @@
           "min": "2021-06-30T00:00:00+00:00"
         },
         "ingested_at": {
-          "max": "2026-12-02T09:03:33.292263+00:00",
+          "max": "2026-12-02T11:10:38.844786+00:00",
           "min": "2026-05-19T07:25:56.245063+00:00"
         }
       },
@@ -179,7 +179,7 @@
       "required": true,
       "role": "raw_canonical_price_audit",
       "rows": 56468,
-      "sha256": "1215694093becaffef16e44810201ee108f0c169a015eb62b52b430593836b62",
+      "sha256": "ba783d389a298caface188eda74933773a84127d062e45db432175277e0c7c80",
       "ticker_coverage": {
         "column": "ticker",
         "unique_count": 60
@@ -273,8 +273,8 @@
           "min": "2026-06-29T00:00:00+00:00"
         },
         "ingested_at": {
-          "max": "2026-12-02T09:04:01.000554+00:00",
-          "min": "2026-12-02T09:04:01.000554+00:00"
+          "max": "2026-12-02T11:11:07.108858+00:00",
+          "min": "2026-12-02T11:11:07.108858+00:00"
         }
       },
       "format": "csv",
@@ -284,7 +284,7 @@
       "required": true,
       "role": "independent_delayed_price_reference",
       "rows": 4560,
-      "sha256": "8451f10b5251505a620547166a8601b1424d08e74a768cf49cea5c2e6bde9048",
+      "sha256": "dd4104e9a3ddc70e713580ee5571f057f2eda96f89bc576a1f6387c519c2f0e6",
       "ticker_coverage": {
         "column": "ticker",
         "unique_count": 45
@@ -350,7 +350,7 @@
       "path": "reports/deferred_eod_reconciliation.json",
       "required": true,
       "role": "independent_price_comparison_summary",
-      "sha256": "b8c478bfb80bcee05b0ace2c597388bb8cc5d49cce0ebc9eb6a6e0dcb60af692",
+      "sha256": "7461c720e14ec0c1dd2cc3824756f86df89c7d4fbf19fa2b998d8f8483c622ae",
       "top_level_keys": [
         "account",
         "artifacts",
@@ -372,7 +372,7 @@
       ]
     },
     {
-      "byte_size": 14985401,
+      "byte_size": 14993821,
       "columns": [
         {
           "dtype": "datetime64[us]",
@@ -577,8 +577,8 @@
           "min": "2021-06-30T00:00:00+00:00"
         },
         "ingested_at": {
-          "max": "2026-12-02T09:03:33.670538+00:00",
-          "min": "2026-12-02T09:03:33.670538+00:00"
+          "max": "2026-12-02T11:10:39.252863+00:00",
+          "min": "2026-12-02T11:10:39.252863+00:00"
         }
       },
       "format": "parquet",
@@ -588,7 +588,7 @@
       "required": true,
       "role": "model_feature_matrix",
       "rows": 56468,
-      "sha256": "50994ec5e98555ae056cd4b9b088b84b30063ab7ff43af86abaeb5e3b2baa9e0",
+      "sha256": "3641a152212ea333d245e969bd68c0598b6294bd2b3eb6047b9767d491b2904a",
       "ticker_coverage": {
         "column": "ticker",
         "unique_count": 60
@@ -788,7 +788,7 @@
       }
     }
   ],
-  "dataset_id": "a5b92eb260c6c44403e424a328f04ee7a278b81b671efd147ba41996275bc793",
+  "dataset_id": "35e74784dfbfbe3d876d9ee86de9d041316556354e3a191fb62bd6bfa47630b1",
   "feature_contract": {
     "canonical_input_columns": [
       "date",
@@ -862,5 +862,5 @@
     "contains_secrets": false,
     "final_execution_eligible": false
   },
-  "source_revision": "f64e539b2d566bc69b1b881db449d358c6fa79bd"
+  "source_revision": "fb294c05f0ac3ba3648f99fc43c2aef0adf737a1"
 }
