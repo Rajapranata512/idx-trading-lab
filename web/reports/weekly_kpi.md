@@ -1,24 +1,24 @@
 # Weekly KPI Dashboard
 
-- generated_at: 2026-12-01T03:00:25.557024
+- generated_at: 2026-12-02T08:01:38.656350
 - lookback_days: 7
 
 ## Run Stability
-- runs_total: 12
+- runs_total: 13
 - runs_failed: 0
 - error_rate_pct: 0.0
 - runs_live_allowed: 0
-- runs_risk_blocked: 12
+- runs_risk_blocked: 13
 
 ## Event Risk Feed
-- update_ok: 12
+- update_ok: 13
 - update_error: 0
 
 ## Strategy Snapshot (Swing)
-- ProfitFactor: 1.0834168823904426
-- Expectancy: 0.0035889032398383697
+- ProfitFactor: 1.0872909911462592
+- Expectancy: 0.0037445683110897167
 - MaxDD(%): -15.795534070214368
-- Trades: 340
+- Trades: 341
 
 ## Live Reconciliation
 - status: no_signals

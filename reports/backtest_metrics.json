@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T03:00:08.099911",
+  "generated_at": "2026-12-02T08:01:12.910987",
   "equity_allocation_pct": 3.0,
   "min_live_score_t1": 95.0,
   "min_live_score_swing": 68.0,
@@ -21,17 +21,17 @@
       "LQ45"
     ],
     "timezone": "Asia/Jakarta",
-    "input_rows": 75266,
-    "eligible_rows": 24187,
+    "input_rows": 75335,
+    "eligible_rows": 24256,
     "excluded_rows": 51079,
     "excluded_uncovered_rows": 46391,
     "excluded_non_member_rows": 4688,
-    "input_unique_dates": 1292,
+    "input_unique_dates": 1293,
     "input_unique_tickers": 60,
-    "eligible_unique_dates": 500,
+    "eligible_unique_dates": 501,
     "eligible_unique_tickers": 56,
     "input_date_min": "2021-07-28",
-    "input_date_max": "2026-12-01",
+    "input_date_max": "2026-12-02",
     "coverage_effective_from": "2024-11-01",
     "coverage_effective_until": "2027-01-29",
     "source_period_count": 10,
@@ -83,19 +83,19 @@
   },
   "metrics": {
     "t1": {
-      "WinRate": 34.17190775681342,
-      "ProfitFactor": 0.4806159628120068,
-      "Expectancy": -0.009049473726100503,
-      "Trades": 477,
-      "CAGR": -6.611734703950056,
+      "WinRate": 34.10041841004184,
+      "ProfitFactor": 0.4795059864706461,
+      "Expectancy": -0.009070789827595974,
+      "Trades": 478,
+      "CAGR": -6.626761614667798,
       "MaxDD": -12.743537028133852
     },
     "swing": {
-      "WinRate": 45.588235294117645,
-      "ProfitFactor": 1.0834168823904426,
-      "Expectancy": 0.0035889032398383697,
-      "Trades": 340,
-      "CAGR": 2.5724551624036973,
+      "WinRate": 45.74780058651026,
+      "ProfitFactor": 1.0872909911462592,
+      "Expectancy": 0.0037445683110897167,
+      "Trades": 341,
+      "CAGR": 2.6933219833826794,
       "MaxDD": -15.795534070214368
     }
   },
@@ -382,15 +382,15 @@
   },
   "regime": {
     "enabled": true,
-    "as_of_date": "2026-12-01",
-    "pass": false,
-    "status": "risk_off",
-    "reason": "Failed checks: breadth_ma50_ok",
+    "as_of_date": "2026-12-02",
+    "pass": true,
+    "status": "risk_on",
+    "reason": "All regime checks passed",
     "values": {
-      "breadth_ma50_pct": 36.58536585365854,
+      "breadth_ma50_pct": 46.34146341463415,
       "breadth_ma20_pct": 86.66666666666667,
-      "avg_ret20_pct": 9.765980960556847,
-      "median_atr_pct": 3.844923481836457,
+      "avg_ret20_pct": 10.222834323614872,
+      "median_atr_pct": 3.922010371540764,
       "sample_tickers": 45
     },
     "thresholds": {
@@ -400,7 +400,7 @@
       "max_median_atr_pct": 8.0
     },
     "checks": {
-      "breadth_ma50_ok": false,
+      "breadth_ma50_ok": true,
       "breadth_ma20_ok": true,
       "avg_ret20_ok": true,
       "median_atr_ok": true
@@ -424,16 +424,16 @@
       "t1": {
         "trades_recent": 80,
         "rolling_window": 80,
-        "rolling_pf": 0.4742210146333566,
-        "rolling_expectancy": -0.008580559633104367,
+        "rolling_pf": 0.47433044997813684,
+        "rolling_expectancy": -0.008576794424911171,
         "triggered": true,
         "reason": "triggered_by_rolling_pf_and_rolling_expectancy"
       },
       "swing": {
         "trades_recent": 80,
         "rolling_window": 80,
-        "rolling_pf": 0.4677513418430825,
-        "rolling_expectancy": -0.02190202345058283,
+        "rolling_pf": 0.4853582819649135,
+        "rolling_expectancy": -0.02116038263576792,
         "triggered": true,
         "reason": "triggered_by_rolling_pf_and_rolling_expectancy"
       }
@@ -442,7 +442,7 @@
   "kill_switch": {
     "enabled": true,
     "status": "triggered",
-    "as_of_date": "2026-12-01",
+    "as_of_date": "2026-12-02",
     "active": true,
     "active_modes": [
       "swing",
@@ -452,7 +452,7 @@
       "swing",
       "t1"
     ],
-    "cooldown_until": "2026-12-04",
+    "cooldown_until": "2026-12-05",
     "state_path": "reports/kill_switch_state.json"
   },
   "gate_pass_insample": {
@@ -470,13 +470,13 @@
   "gate_components": {
     "t1": {
       "model_gate_ok": false,
-      "regime_ok": false,
+      "regime_ok": true,
       "kill_switch_ok": false,
       "final_ok": false
     },
     "swing": {
       "model_gate_ok": false,
-      "regime_ok": false,
+      "regime_ok": true,
       "kill_switch_ok": false,
       "final_ok": false
     }
