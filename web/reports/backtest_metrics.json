@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T08:01:12.910987",
+  "generated_at": "2026-12-02T09:03:44.847894",
   "equity_allocation_pct": 3.0,
   "min_live_score_t1": 95.0,
   "min_live_score_swing": 68.0,
@@ -84,18 +84,18 @@
   "metrics": {
     "t1": {
       "WinRate": 34.10041841004184,
-      "ProfitFactor": 0.4795059864706461,
-      "Expectancy": -0.009070789827595974,
+      "ProfitFactor": 0.4791248389607935,
+      "Expectancy": -0.009084653355665526,
       "Trades": 478,
-      "CAGR": -6.626761614667798,
+      "CAGR": -6.63653357209305,
       "MaxDD": -12.743537028133852
     },
     "swing": {
       "WinRate": 45.74780058651026,
-      "ProfitFactor": 1.0872909911462592,
-      "Expectancy": 0.0037445683110897167,
+      "ProfitFactor": 1.0869821155980035,
+      "Expectancy": 0.0037313183115883406,
       "Trades": 341,
-      "CAGR": 2.6933219833826794,
+      "CAGR": 2.6830757492278146,
       "MaxDD": -15.795534070214368
     }
   },
@@ -388,8 +388,8 @@
     "reason": "All regime checks passed",
     "values": {
       "breadth_ma50_pct": 46.34146341463415,
-      "breadth_ma20_pct": 86.66666666666667,
-      "avg_ret20_pct": 10.222834323614872,
+      "breadth_ma20_pct": 84.44444444444444,
+      "avg_ret20_pct": 10.156035179019609,
       "median_atr_pct": 3.922010371540764,
       "sample_tickers": 45
     },
@@ -424,16 +424,16 @@
       "t1": {
         "trades_recent": 80,
         "rolling_window": 80,
-        "rolling_pf": 0.47433044997813684,
-        "rolling_expectancy": -0.008576794424911171,
+        "rolling_pf": 0.4719344809206873,
+        "rolling_expectancy": -0.008659629005126745,
         "triggered": true,
         "reason": "triggered_by_rolling_pf_and_rolling_expectancy"
       },
       "swing": {
         "trades_recent": 80,
         "rolling_window": 80,
-        "rolling_pf": 0.4853582819649135,
-        "rolling_expectancy": -0.02116038263576792,
+        "rolling_pf": 0.48398467739982104,
+        "rolling_expectancy": -0.02121686075864254,
         "triggered": true,
         "reason": "triggered_by_rolling_pf_and_rolling_expectancy"
       }
