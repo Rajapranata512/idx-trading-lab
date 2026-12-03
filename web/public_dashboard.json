@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-03T12:41:40.996813+00:00",
+  "generated_at": "2026-12-03T13:34:10.909225+00:00",
   "signals": {
-    "generated_at": "2026-12-03T12:37:47.723601",
+    "generated_at": "2026-12-03T13:30:26.682434",
     "total": 0,
     "avg_score": 0.0,
     "by_mode": {},
@@ -25,7 +25,7 @@
         "close": 3740.0,
         "volume": 59097600.0,
         "source": "split_adjusted_csv",
-        "ingested_at": "2026-12-03 12:37:10.951706",
+        "ingested_at": "2026-12-03 13:29:56.615623",
         "ret_1d": 0.04469273743016755,
         "ret_5d": 0.16149068322981375,
         "ret_20d": 0.021857923497267784,
@@ -106,7 +106,7 @@
         "close": 151.0,
         "volume": 2723874500.0,
         "source": "split_adjusted_csv",
-        "ingested_at": "2026-12-03 12:37:10.951706",
+        "ingested_at": "2026-12-03 13:29:56.615623",
         "ret_1d": 0.027210884353741527,
         "ret_5d": 0.15267175572519087,
         "ret_20d": 0.27966101694915246,
@@ -187,7 +187,7 @@
         "close": 292.0,
         "volume": 46521600.0,
         "source": "split_adjusted_csv",
-        "ingested_at": "2026-12-03 12:37:10.951706",
+        "ingested_at": "2026-12-03 13:29:56.615623",
         "ret_1d": 0.006896551724137945,
         "ret_5d": 0.140625,
         "ret_20d": -0.051948051948051965,
@@ -268,7 +268,7 @@
         "close": 1690.0,
         "volume": 28962300.0,
         "source": "split_adjusted_csv",
-        "ingested_at": "2026-12-03 12:37:10.951706",
+        "ingested_at": "2026-12-03 13:29:56.615623",
         "ret_1d": 0.008955223880596996,
         "ret_5d": 0.13422818791946312,
         "ret_20d": -0.04788732394366202,
@@ -431,8 +431,8 @@
     }
   },
   "funnel": {
-    "generated_at": "2026-12-03T12:37:47.808122",
-    "run_id": "20261203_123704",
+    "generated_at": "2026-12-03T13:30:26.768321",
+    "run_id": "20261203_132948",
     "gate_pass": {
       "t1": false,
       "swing": false
@@ -479,7 +479,7 @@
       "v2_profit_factor_r": 0.0
     },
     "score_funnel": {
-      "generated_at": "2026-12-03T12:37:18.558002",
+      "generated_at": "2026-12-03T13:29:57.576286",
       "thresholds": {
         "min_live_score_t1": 95.0,
         "min_live_score_swing": 68.0,
@@ -548,7 +548,7 @@
         "excluded_swing": 0
       },
       "profit_quality": {
-        "generated_at": "2026-12-03T12:37:18.545920",
+        "generated_at": "2026-12-03T13:29:57.564824",
         "stage": "score",
         "status": "ok",
         "enabled": true,
@@ -652,6 +652,33 @@
     "recent_trades": []
   },
   "runs": [
+    {
+      "file": "run_log_20261203.json",
+      "run_id": "20261203_132948",
+      "started_at": "2026-12-03T13:29:48.900063",
+      "ended_at": "2026-12-03T13:30:27.539288",
+      "source": "yfinance_primary",
+      "signals": 0,
+      "error_count": 0,
+      "warning_count": 1,
+      "events": 21,
+      "issues": [
+        {
+          "level": "WARN",
+          "message": "live_gate_blocked",
+          "detail": "No mode passed the live gate | Regime=risk_on | All regime checks passed | Kill switch=triggered",
+          "category": "protective_warning",
+          "category_label": "Protective warning",
+          "category_tone": "protective",
+          "summary": "Run completed. Trading was intentionally blocked by risk controls."
+        }
+      ],
+      "status": "warning",
+      "status_category": "protective_warning",
+      "status_category_label": "Protective warning",
+      "status_tone": "protective",
+      "status_note": "Run completed normally. Trading was intentionally held back by the system's risk controls."
+    },
     {
       "file": "run_log_20261203.json",
       "run_id": "20261203_123704",
@@ -819,33 +846,6 @@
       "run_id": "20261130_232516",
       "started_at": "2026-11-30T23:25:16.061470",
       "ended_at": "2026-11-30T23:26:22.186087",
-      "source": "yfinance_primary",
-      "signals": 0,
-      "error_count": 0,
-      "warning_count": 1,
-      "events": 21,
-      "issues": [
-        {
-          "level": "WARN",
-          "message": "live_gate_blocked",
-          "detail": "No mode passed the live gate | Regime=risk_off | Failed checks: breadth_ma50_ok | Kill switch=triggered",
-          "category": "protective_warning",
-          "category_label": "Protective warning",
-          "category_tone": "protective",
-          "summary": "Run completed. Trading was intentionally blocked by risk controls."
-        }
-      ],
-      "status": "warning",
-      "status_category": "protective_warning",
-      "status_category_label": "Protective warning",
-      "status_tone": "protective",
-      "status_note": "Run completed normally. Trading was intentionally held back by the system's risk controls."
-    },
-    {
-      "file": "run_log_20261130.json",
-      "run_id": "20261130_111125",
-      "started_at": "2026-11-30T11:11:25.464128",
-      "ended_at": "2026-11-30T11:12:42.458033",
       "source": "yfinance_primary",
       "signals": 0,
       "error_count": 0,
