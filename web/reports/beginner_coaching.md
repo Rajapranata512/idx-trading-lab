@@ -1,7 +1,7 @@
 # Beginner Coaching Note
 
-- generated_at: 2026-12-03T13:30:27.539175
-- run_id: 20261203_132948
+- generated_at: 2026-12-03T15:18:01.454536
+- run_id: 20261203_151700
 - status: NO_TRADE
 - action_reason: Mode blocked by risk gate
 
