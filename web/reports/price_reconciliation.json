@@ -21,22 +21,21 @@
       "qualified": false,
       "required_consecutive_sessions": 5,
       "consecutive_passes": 0,
-      "latest_market_date": "2026-12-02",
+      "latest_market_date": "2026-12-03",
       "expected_session_dates": [
-        "2026-11-26",
         "2026-11-27",
         "2026-11-30",
         "2026-12-01",
-        "2026-12-02"
+        "2026-12-02",
+        "2026-12-03"
       ],
-      "missing_session_dates": [
-        "2026-11-26"
-      ],
+      "missing_session_dates": [],
       "failing_session_dates": [
         "2026-11-27",
         "2026-11-30",
         "2026-12-01",
-        "2026-12-02"
+        "2026-12-02",
+        "2026-12-03"
       ],
       "calendar_error": "",
       "enforcement_enabled": false

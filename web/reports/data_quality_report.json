@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T11:10:39.236308+00:00",
+  "generated_at": "2026-12-03T12:37:10.930128+00:00",
   "status": "warning",
   "pass": true,
   "reason_codes": [],
@@ -16,9 +16,9 @@
     "reconciliation_ok": true
   },
   "stats": {
-    "rows_total": 56468,
+    "rows_total": 56513,
     "ticker_total": 60,
-    "max_data_date": "2026-12-02",
+    "max_data_date": "2026-12-03",
     "stale_days": 0,
     "missing_rows": 0,
     "duplicate_rows": 0,
@@ -64,22 +64,21 @@
           "qualified": false,
           "required_consecutive_sessions": 5,
           "consecutive_passes": 0,
-          "latest_market_date": "2026-12-02",
+          "latest_market_date": "2026-12-03",
           "expected_session_dates": [
-            "2026-11-26",
             "2026-11-27",
             "2026-11-30",
             "2026-12-01",
-            "2026-12-02"
+            "2026-12-02",
+            "2026-12-03"
           ],
-          "missing_session_dates": [
-            "2026-11-26"
-          ],
+          "missing_session_dates": [],
           "failing_session_dates": [
             "2026-11-27",
             "2026-11-30",
             "2026-12-01",
-            "2026-12-02"
+            "2026-12-02",
+            "2026-12-03"
           ],
           "calendar_error": "",
           "enforcement_enabled": false
@@ -91,8 +90,8 @@
       "qualified": false,
       "history_path": "reports/price_reconciliation_evidence.json",
       "session": {
-        "market_date": "2026-12-02",
-        "recorded_at": "2026-12-02T11:10:39.206934+00:00",
+        "market_date": "2026-12-03",
+        "recorded_at": "2026-12-03T12:37:10.895411+00:00",
         "eligible": false,
         "reasons": [
           "reconciliation_not_passed",
@@ -108,35 +107,34 @@
         "active_unresolved_count": 0,
         "rows_compared": 0,
         "evidence": {
-          "primary_path": "data/raw/price_reconciliation/2026-12-02/primary_yfinance_primary.csv",
-          "primary_sha256": "d8e6095ceef99d41fbcaa051aa581d37943b1c33d78faf9a796340f651f0e56e",
+          "primary_path": "data/raw/price_reconciliation/2026-12-03/primary_yfinance_primary.csv",
+          "primary_sha256": "c22ef6a37fd62588b696c5a8390a13d74886ffef34e1b4e5eb690773a973398a",
           "reference_path": "",
           "reference_sha256": "",
-          "comparison_path": "data/raw/price_reconciliation/2026-12-02/comparison.csv",
+          "comparison_path": "data/raw/price_reconciliation/2026-12-03/comparison.csv",
           "comparison_sha256": "c5b2bc343c9338acc855fd6b5b05cee65400460d2565007bcb0ea70fde6f29c8",
-          "summary_path": "data/raw/price_reconciliation/2026-12-02/summary.json"
+          "summary_path": "data/raw/price_reconciliation/2026-12-03/summary.json"
         }
       },
       "qualification": {
         "qualified": false,
         "required_consecutive_sessions": 5,
         "consecutive_passes": 0,
-        "latest_market_date": "2026-12-02",
+        "latest_market_date": "2026-12-03",
         "expected_session_dates": [
-          "2026-11-26",
           "2026-11-27",
           "2026-11-30",
           "2026-12-01",
-          "2026-12-02"
+          "2026-12-02",
+          "2026-12-03"
         ],
-        "missing_session_dates": [
-          "2026-11-26"
-        ],
+        "missing_session_dates": [],
         "failing_session_dates": [
           "2026-11-27",
           "2026-11-30",
           "2026-12-01",
-          "2026-12-02"
+          "2026-12-02",
+          "2026-12-03"
         ],
         "calendar_error": "",
         "enforcement_enabled": false

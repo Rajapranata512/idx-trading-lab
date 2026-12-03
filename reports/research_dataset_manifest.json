@@ -52,7 +52,7 @@
       }
     },
     {
-      "byte_size": 6150327,
+      "byte_size": 6155107,
       "columns": [
         {
           "dtype": "str",
@@ -101,11 +101,11 @@
       ],
       "date_coverage": {
         "date": {
-          "max": "2026-12-02T00:00:00+00:00",
+          "max": "2026-12-03T00:00:00+00:00",
           "min": "2021-06-30T00:00:00+00:00"
         },
         "ingested_at": {
-          "max": "2026-12-02T11:10:38.844786+00:00",
+          "max": "2026-12-03T12:37:10.425397+00:00",
           "min": "2026-05-19T07:25:56.245063+00:00"
         }
       },
@@ -115,15 +115,15 @@
       "path": "data/processed/prices_daily_adjusted.csv",
       "required": true,
       "role": "feature_price_input",
-      "rows": 56468,
-      "sha256": "00afa4e8409db26f45d78b398f8f430ac88b53537e7db5186bb756a1252733ff",
+      "rows": 56513,
+      "sha256": "090108e66107d656a051e2424ede04330432e419340f1c0b21982bbc1dfd0052",
       "ticker_coverage": {
         "column": "ticker",
         "unique_count": 60
       }
     },
     {
-      "byte_size": 5698553,
+      "byte_size": 5702973,
       "columns": [
         {
           "dtype": "str",
@@ -164,11 +164,11 @@
       ],
       "date_coverage": {
         "date": {
-          "max": "2026-12-02T00:00:00+00:00",
+          "max": "2026-12-03T00:00:00+00:00",
           "min": "2021-06-30T00:00:00+00:00"
         },
         "ingested_at": {
-          "max": "2026-12-02T11:10:38.844786+00:00",
+          "max": "2026-12-03T12:37:10.425397+00:00",
           "min": "2026-05-19T07:25:56.245063+00:00"
         }
       },
@@ -178,8 +178,8 @@
       "path": "data/raw/prices_daily.csv",
       "required": true,
       "role": "raw_canonical_price_audit",
-      "rows": 56468,
-      "sha256": "ba783d389a298caface188eda74933773a84127d062e45db432175277e0c7c80",
+      "rows": 56513,
+      "sha256": "e77cb467f69e7980c8e10f661868fcab47ea06513ca2d23f654ba7b20c3000f3",
       "ticker_coverage": {
         "column": "ticker",
         "unique_count": 60
@@ -228,7 +228,7 @@
       }
     },
     {
-      "byte_size": 393426,
+      "byte_size": 397936,
       "columns": [
         {
           "dtype": "str",
@@ -269,12 +269,12 @@
       ],
       "date_coverage": {
         "date": {
-          "max": "2026-12-01T00:00:00+00:00",
+          "max": "2026-12-03T00:00:00+00:00",
           "min": "2026-06-29T00:00:00+00:00"
         },
         "ingested_at": {
-          "max": "2026-12-02T11:11:07.108858+00:00",
-          "min": "2026-12-02T11:11:07.108858+00:00"
+          "max": "2026-12-03T12:37:55.121311+00:00",
+          "min": "2026-12-03T12:37:51.497844+00:00"
         }
       },
       "format": "csv",
@@ -283,8 +283,8 @@
       "path": "data/raw/deferred_eodhd_reference.csv",
       "required": true,
       "role": "independent_delayed_price_reference",
-      "rows": 4560,
-      "sha256": "dd4104e9a3ddc70e713580ee5571f057f2eda96f89bc576a1f6387c519c2f0e6",
+      "rows": 4612,
+      "sha256": "497d5ea9de7365b27f3bd6e382b8dba93168b97e6d9eaed67717ba1d92a184a1",
       "ticker_coverage": {
         "column": "ticker",
         "unique_count": 45
@@ -342,7 +342,7 @@
       }
     },
     {
-      "byte_size": 5840,
+      "byte_size": 6001,
       "format": "json",
       "hash_mode": "normalized_utf8_lf",
       "json_type": "dict",
@@ -350,7 +350,7 @@
       "path": "reports/deferred_eod_reconciliation.json",
       "required": true,
       "role": "independent_price_comparison_summary",
-      "sha256": "7461c720e14ec0c1dd2cc3824756f86df89c7d4fbf19fa2b998d8f8483c622ae",
+      "sha256": "8a9ac1cd48735e84b6cd587341a27bb91f7c9f1b2b06d9c3fe2865694c382c52",
       "top_level_keys": [
         "account",
         "artifacts",
@@ -358,7 +358,6 @@
         "batch",
         "final_execution_eligible",
         "generated_at",
-        "last_checked_at",
         "last_successful_batch",
         "message",
         "mode",
@@ -372,7 +371,7 @@
       ]
     },
     {
-      "byte_size": 14993821,
+      "byte_size": 14990542,
       "columns": [
         {
           "dtype": "datetime64[us]",
@@ -573,12 +572,12 @@
       ],
       "date_coverage": {
         "date": {
-          "max": "2026-12-02T00:00:00+00:00",
+          "max": "2026-12-03T00:00:00+00:00",
           "min": "2021-06-30T00:00:00+00:00"
         },
         "ingested_at": {
-          "max": "2026-12-02T11:10:39.252863+00:00",
-          "min": "2026-12-02T11:10:39.252863+00:00"
+          "max": "2026-12-03T12:37:10.951706+00:00",
+          "min": "2026-12-03T12:37:10.951706+00:00"
         }
       },
       "format": "parquet",
@@ -587,8 +586,8 @@
       "path": "data/processed/features.parquet",
       "required": true,
       "role": "model_feature_matrix",
-      "rows": 56468,
-      "sha256": "3641a152212ea333d245e969bd68c0598b6294bd2b3eb6047b9767d491b2904a",
+      "rows": 56513,
+      "sha256": "afe6f73f144cdd712b3b8d8b4acb5d676769caf1ae9fe5667b2245fa623b914a",
       "ticker_coverage": {
         "column": "ticker",
         "unique_count": 60
@@ -788,7 +787,7 @@
       }
     }
   ],
-  "dataset_id": "35e74784dfbfbe3d876d9ee86de9d041316556354e3a191fb62bd6bfa47630b1",
+  "dataset_id": "e29c9ca9c84a06b8c71ad8a347e05d9c339d141dd727a53b7cb477f75b31fd76",
   "feature_contract": {
     "canonical_input_columns": [
       "date",
@@ -862,5 +861,5 @@
     "contains_secrets": false,
     "final_execution_eligible": false
   },
-  "source_revision": "fb294c05f0ac3ba3648f99fc43c2aef0adf737a1"
+  "source_revision": "7a830505233426e3639b84f231f2da00e190c18b"
 }
