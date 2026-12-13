@@ -132,6 +132,7 @@ async function createGroundedAnswer({
             max_tokens: 250,
             temperature: 0.2,
             stream: false,
+            chat_template_kwargs: { enable_thinking: false },
           },
         }
       : {
