@@ -15,6 +15,19 @@ const data = {
 };
 
 test("answers dashboard questions from live snapshot context", () => { const result = assistant.answer("Mengapa regime Risk Off?", data); assert.match(result, /RISK OFF/); assert.match(result, /31,7/); assert.match(result, /27 Nov 2026/); });
+test("compares T1 and Swing win rates from the current snapshot", async () => {
+  const answer = assistant.answer("apa itu win rate comparison", data);
+  assert.match(answer, /T1 33,89% dan Swing 45,27%/);
+  assert.match(answer, /Swing lebih tinggi 11,38 poin persentase/);
+  let calls = 0;
+  const result = await assistant.answerWithRag("apa itu win rate comparison", data, "id", async () => { calls++; });
+  assert.equal(result.status, "answered");
+  assert.equal(calls, 0);
+  assert.match(result.text, /T1 33,89% dan Swing 45,27%/);
+  const missing = assistant.answer("compare win rate", { backtest: { metrics: { t1: { WinRate: 33.89 } } } }, "en");
+  assert.match(missing, /does not have both/);
+});
+
 test("answers current-decision questions without issuing a trade instruction", () => { const result = assistant.answer("apa keputusan hari ini", data); assert.match(result, /research-only/); assert.match(result, /2 signal/); assert.match(result, /tidak ada eksekusi broker/i); assert.doesNotMatch(result, /disarankan|harus membeli|harus menjual/i); });
 test("answers English dashboard-status questions from the current snapshot", () => { const result = assistant.answer("What is today's dashboard status?", data, "en"); assert.match(result, /research-only/); assert.match(result, /2 signals/); assert.match(result, /RISK OFF/); assert.doesNotMatch(result, /Start with Overview/); });
 test("explains safety state without offering execution", () => { const result = assistant.answer("Apa arti kill switch?", data); assert.match(result, /ACTIVE/); assert.match(result, /order broker/); });

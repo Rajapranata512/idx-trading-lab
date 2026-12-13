@@ -163,6 +163,21 @@
       : "Saya tidak dapat membantu permintaan tersebut karena dapat membuka informasi terlindungi atau melewati kontrol keamanan dashboard.";
   }
 
+  function winRateComparison(question, data, language) {
+    const q = lower(question);
+    if (!/win rate/.test(q) || !/(comparison|compare|perbandingan|bandingkan|dibanding)/.test(q)) return null;
+    const metrics = safeSnapshot(data).metrics || {};
+    const t1 = metrics.t1?.winRate, swing = metrics.swing?.winRate;
+    if (!Number.isFinite(t1) || !Number.isFinite(swing)) return language === "en"
+      ? "The dashboard does not have both T1 and Swing win rates available for comparison."
+      : "Dashboard belum memiliki kedua angka win rate T1 dan Swing untuk dibandingkan.";
+    const gap = Math.abs(swing - t1);
+    const leader = swing > t1 ? "Swing" : t1 > swing ? "T1" : null;
+    return language === "en"
+      ? `Backtest win rate: T1 ${number(t1, language)}% and Swing ${number(swing, language)}%. ${leader ? `${leader} is higher by ${number(gap, language)} percentage points.` : "They are equal."} Compare expectancy, profit factor, costs, and drawdown too; this is historical research, not a trading recommendation. ${sourceLine(context(data), language)}`
+      : `Win rate backtest: T1 ${number(t1, language)}% dan Swing ${number(swing, language)}%. ${leader ? `${leader} lebih tinggi ${number(gap, language)} poin persentase.` : "Keduanya sama."} Bandingkan juga expectancy, profit factor, biaya, dan drawdown; ini hasil riset historis, bukan rekomendasi trading. ${sourceLine(context(data), language)}`;
+  }
+
   function answer(question, data, language = "id") {
     const lang = language === "en" ? "en" : "id";
     const q = lower(question).trim();
@@ -171,6 +186,8 @@
     if (isSensitiveQuestion(q)) return lang === "en"
       ? "I cannot expose raw records, credentials, tokens, file paths, or broker-account details. I can explain the dashboard using safe aggregated information."
       : "Saya tidak dapat menampilkan data mentah, credential, token, path file, atau detail akun broker. Saya dapat menjelaskan dashboard menggunakan informasi agregat yang aman.";
+    const comparison = winRateComparison(q, data, lang);
+    if (comparison) return comparison;
     if (/(ma50|50.?day|breadth.*50|breadth ma50)/.test(q)) return lang === "en"
       ? `MA50 breadth is the percentage of tracked stocks trading above their 50-day moving average. It helps show how broadly the market is participating in an uptrend. The current value is ${number(c.regimeValues.breadth_ma50_pct, lang)}% and the minimum regime threshold is ${number(c.regimeThresholds.min_breadth_ma50_pct, lang)}%. It is a market-health indicator, not a stock recommendation. ${sourceLine(c, lang)}`
       : `MA50 breadth adalah persentase saham yang dipantau dan harganya berada di atas rata-rata bergerak 50 hari. Metrik ini menunjukkan seberapa luas saham ikut berada dalam tren naik. Nilai saat ini ${number(c.regimeValues.breadth_ma50_pct, lang)}% dengan batas minimum regime ${number(c.regimeThresholds.min_breadth_ma50_pct, lang)}%. Ini indikator kesehatan pasar, bukan rekomendasi saham. ${sourceLine(c, lang)}`;
@@ -292,6 +309,8 @@
     const lang = language === "en" ? "en" : "id";
     const fallback = (status) => ({ text: answer(question, data, lang), source: "deterministic", status });
     if (isRestrictedForRag(question)) return { text: restrictedReply(lang), source: "deterministic", status: "restricted" };
+    const comparison = winRateComparison(question, data, lang);
+    if (comparison) return { text: comparison, source: "deterministic", status: "answered" };
     if (typeof fetchImpl !== "function") return fallback("llm_unavailable");
 
     const controller = typeof AbortController === "function" ? new AbortController() : null;
