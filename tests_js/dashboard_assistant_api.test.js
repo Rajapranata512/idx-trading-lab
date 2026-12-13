@@ -15,6 +15,10 @@ function responsePayload(text) {
   return { candidates: [{ content: { parts: [{ text }] } }] };
 }
 
+function nvidiaResponsePayload(text) {
+  return { choices: [{ message: { content: text } }] };
+}
+
 function fakeFetch(payload, ok = true, status = 200) {
   return async () => ({ ok, status, async json() { return payload; } });
 }
@@ -178,6 +182,34 @@ test("grounded success calls Gemini with bounded approved context", async () => 
   assert.equal("tools" in request.body, false);
   assert.equal(request.url.includes("test-key"), false);
   assert.doesNotMatch(JSON.stringify(request.body), /must-not-leak|rawRows|AAA/);
+});
+
+test("NVIDIA provider uses OpenAI-compatible request and parses chat content", async () => {
+  let request;
+  const result = await handler._internal.createGroundedAnswer({
+    question: "Apa itu AUC?",
+    language: "id",
+    env: {
+      ASSISTANT_LLM_ENABLED: "true",
+      LLM_PROVIDER: "nvidia",
+      NVIDIA_API_KEY: "nvidia-test-key",
+      NVIDIA_MODEL: "openai/gpt-oss-20b",
+    },
+    fetchImpl: async (url, options) => {
+      request = { url, options, body: JSON.parse(options.body) };
+      return { ok: true, status: 200, async json() { return nvidiaResponsePayload("AUC mengukur kemampuan model membedakan ranking outcome."); } };
+    },
+  });
+
+  assert.equal(result.httpStatus, 200);
+  assert.equal(result.body.status, "answered");
+  assert.equal(result.body.source, "llm_grounded");
+  assert.equal(request.url, "https://integrate.api.nvidia.com/v1/chat/completions");
+  assert.equal(request.options.headers.Authorization, "Bearer nvidia-test-key");
+  assert.equal(request.body.model, "openai/gpt-oss-20b");
+  assert.equal(request.body.messages[0].role, "system");
+  assert.equal(request.body.messages[1].role, "user");
+  assert.equal(request.body.max_tokens, 250);
 });
 
 test("Gemini parser ignores thought parts and fails closed without candidate text", () => {

@@ -654,11 +654,13 @@ validation passed 58 JavaScript and 304 Python tests. Production serves the shar
 asset and API contract, while a grounded test request returns `llm_disabled`. No credential
 or external setting was changed, so the public site continues using the deterministic
 fallback until the production enablement gate is completed.
-The follow-up provider migration uses `GEMINI_API_KEY`/`GEMINI_MODEL`, native
-`generateContent`, and preserves the same fail-closed safety contract; local validation
-passes 58 JavaScript and 304 Python tests. PR #64 merged as `1cd732ac` after Vercel,
-JavaScript, and Python checks passed. Production serves the migrated asset and a safe
-grounded request returns `llm_disabled` until Gemini configuration is added.
+The follow-up provider migration supports server-side NVIDIA NIM through
+`LLM_PROVIDER=nvidia`, `NVIDIA_API_KEY`, and `NVIDIA_MODEL` using the OpenAI-compatible
+`/v1/chat/completions` contract, while retaining Gemini compatibility. The same
+fail-closed safety contract and deterministic browser fallback are preserved; focused
+JavaScript validation passes 49 tests. Production configuration still requires the
+owner to add the NVIDIA credential in Vercel and redeploy; no credential or external
+setting was changed by the agent.
   The follow-up signal-count retrieval fix adds a grounded `dashboard_signals` knowledge
   chunk and preserves deterministic fallback when provider retrieval has no context;
   focused JavaScript validation passes 23 tests. Deployment verification remains pending
@@ -666,6 +668,9 @@ grounded request returns `llm_disabled` until Gemini configuration is added.
   A follow-up current-decision question mapping now explains research-only status from
   the live snapshot without issuing trade instructions; focused chatbot validation passes
   46 tests locally.
+   The assistant widget UI was compacted responsively: smaller toggle, 350px desktop
+   panel, and a capped 330px mobile panel so it obscures less dashboard content; the
+   change is local and awaits the normal branch validation/deployment path.
   English dashboard-status routing now uses the same current snapshot instead of the
   generic Overview guide; focused chatbot validation passes 48 tests locally.
 
