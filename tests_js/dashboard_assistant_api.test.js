@@ -210,6 +210,7 @@ test("NVIDIA provider uses OpenAI-compatible request and parses chat content", a
   assert.equal(request.body.messages[0].role, "system");
   assert.equal(request.body.messages[1].role, "user");
   assert.equal(request.body.max_tokens, 250);
+  assert.deepEqual(request.body.chat_template_kwargs, { enable_thinking: false });
 });
 
 test("Gemini parser ignores thought parts and fails closed without candidate text", () => {
