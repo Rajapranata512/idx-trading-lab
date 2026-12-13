@@ -8,6 +8,8 @@ const {
 } = require("../lib/dashboard-assistant-rag.js");
 
 const GEMINI_API_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models";
+const NVIDIA_API_BASE_URL = "https://integrate.api.nvidia.com/v1";
+const DEFAULT_NVIDIA_MODEL = "openai/gpt-oss-20b";
 const DEFAULT_ALLOWED_ORIGIN = "https://idx-trading-lab.vercel.app";
 const MAX_QUESTION_LENGTH = 300;
 const MAX_BODY_BYTES = 4096;
@@ -50,6 +52,37 @@ function extractGeminiResponseText(payload) {
     .trim();
 }
 
+function extractNvidiaResponseText(payload) {
+  const content = payload?.choices?.[0]?.message?.content;
+  if (typeof content === "string") return content.trim();
+  if (!Array.isArray(content)) return "";
+  return content
+    .filter((part) => typeof part?.text === "string")
+    .map((part) => part.text.trim())
+    .filter(Boolean)
+    .join("\n")
+    .trim();
+}
+
+function providerConfig(env) {
+  const explicitProvider = String(env.LLM_PROVIDER || "").trim().toLowerCase();
+  const provider = explicitProvider || (String(env.NVIDIA_API_KEY || "").trim() ? "nvidia" : "gemini");
+  if (provider === "nvidia") {
+    return {
+      provider,
+      apiKey: String(env.NVIDIA_API_KEY || "").trim(),
+      model: String(env.NVIDIA_MODEL || DEFAULT_NVIDIA_MODEL).trim(),
+      baseUrl: String(env.NVIDIA_API_BASE_URL || NVIDIA_API_BASE_URL).replace(/\/$/, ""),
+    };
+  }
+  return {
+    provider: "gemini",
+    apiKey: String(env.GEMINI_API_KEY || "").trim(),
+    model: String(env.GEMINI_MODEL || "").trim(),
+    baseUrl: GEMINI_API_BASE_URL,
+  };
+}
+
 async function createGroundedAnswer({
   question,
   language = "id",
@@ -72,9 +105,8 @@ async function createGroundedAnswer({
   if (String(env.ASSISTANT_LLM_ENABLED || "").toLowerCase() !== "true") {
     return result(503, "llm_disabled");
   }
-  const apiKey = String(env.GEMINI_API_KEY || "").trim();
-  const model = String(env.GEMINI_MODEL || "").trim();
-  if (!apiKey || !model || typeof fetchImpl !== "function") {
+  const config = providerConfig(env);
+  if (!config.apiKey || !config.model || typeof fetchImpl !== "function") {
     return result(503, "llm_not_configured");
   }
 
@@ -87,25 +119,41 @@ async function createGroundedAnswer({
   const controller = typeof AbortController === "function" ? new AbortController() : null;
   const timeout = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
   try {
-    const upstream = await fetchImpl(`${GEMINI_API_BASE_URL}/${encodeURIComponent(model)}:generateContent`, {
+    const request = config.provider === "nvidia"
+      ? {
+          url: `${config.baseUrl}/chat/completions`,
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.apiKey}` },
+          body: {
+            model: config.model,
+            messages: [
+              { role: "system", content: instructions(selectedLanguage) },
+              { role: "user", content: providerInput(value, selectedLanguage, retrieved.chunks, safeSnapshot) },
+            ],
+            max_tokens: 250,
+            temperature: 0.2,
+            stream: false,
+          },
+        }
+      : {
+          url: `${config.baseUrl}/${encodeURIComponent(config.model)}:generateContent`,
+          headers: { "Content-Type": "application/json", "x-goog-api-key": config.apiKey },
+          body: {
+            systemInstruction: { parts: [{ text: instructions(selectedLanguage) }] },
+            contents: [{ role: "user", parts: [{ text: providerInput(value, selectedLanguage, retrieved.chunks, safeSnapshot) }] }],
+            generationConfig: { maxOutputTokens: 250 },
+          },
+        };
+    const upstream = await fetchImpl(request.url, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey,
-      },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: instructions(selectedLanguage) }] },
-        contents: [{
-          role: "user",
-          parts: [{ text: providerInput(value, selectedLanguage, retrieved.chunks, safeSnapshot) }],
-        }],
-        generationConfig: { maxOutputTokens: 250 },
-      }),
+      headers: request.headers,
+      body: JSON.stringify(request.body),
       ...(controller ? { signal: controller.signal } : {}),
     });
     if (!upstream || !upstream.ok) return result(502, "llm_unavailable");
     const payload = await upstream.json();
-    const answer = extractGeminiResponseText(payload);
+    const answer = config.provider === "nvidia"
+      ? extractNvidiaResponseText(payload)
+      : extractGeminiResponseText(payload);
     if (!answer) return result(502, "llm_unavailable");
     const validation = validateGeneratedAnswer(answer);
     if (!validation.safe) return result(502, "unsafe_output");
@@ -159,4 +207,7 @@ async function handler(request, response) {
 }
 
 module.exports = handler;
-module.exports._internal = { createGroundedAnswer, parseBody, providerInput, instructions, bodyBytes, extractGeminiResponseText };
+module.exports._internal = {
+  createGroundedAnswer, parseBody, providerInput, instructions, bodyBytes,
+  extractGeminiResponseText, extractNvidiaResponseText, providerConfig,
+};
