@@ -670,11 +670,12 @@ setting was changed by the agent.
   46 tests locally.
    The assistant widget UI was compacted responsively: smaller toggle, 350px desktop
    panel, and a capped 330px mobile panel so it obscures less dashboard content; the
-   change is local and awaits the normal branch validation/deployment path.
+   change is deployed and verified in production.
    The widget toggle is now a compact logo button with accessible open/close labels;
    clicking it expands the panel and clicking it again collapses the panel. An explicit
    hidden-state display rule now ensures the collapsed panel is actually removed from
-   the visual layout.
+   the visual layout; PR #71 and PR #72 passed repository checks and production
+   verification confirmed the logo opens and closes the panel.
   English dashboard-status routing now uses the same current snapshot instead of the
   generic Overview guide; focused chatbot validation passes 48 tests locally.
 
