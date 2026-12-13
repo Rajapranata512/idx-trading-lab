@@ -672,7 +672,9 @@ setting was changed by the agent.
    panel, and a capped 330px mobile panel so it obscures less dashboard content; the
    change is local and awaits the normal branch validation/deployment path.
    The widget toggle is now a compact logo button with accessible open/close labels;
-   clicking it expands the panel and clicking it again collapses the panel.
+   clicking it expands the panel and clicking it again collapses the panel. An explicit
+   hidden-state display rule now ensures the collapsed panel is actually removed from
+   the visual layout.
   English dashboard-status routing now uses the same current snapshot instead of the
   generic Overview guide; focused chatbot validation passes 48 tests locally.
 
