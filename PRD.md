@@ -668,6 +668,9 @@ setting was changed by the agent.
   A follow-up current-decision question mapping now explains research-only status from
   the live snapshot without issuing trade instructions; focused chatbot validation passes
   46 tests locally.
+   The assistant widget UI was compacted responsively: smaller toggle, 350px desktop
+   panel, and a capped 330px mobile panel so it obscures less dashboard content; the
+   change is local and awaits the normal branch validation/deployment path.
   English dashboard-status routing now uses the same current snapshot instead of the
   generic Overview guide; focused chatbot validation passes 48 tests locally.
 
