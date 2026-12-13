@@ -320,7 +320,7 @@
   }
 
   function mount(options = {}) {
-    const toggle = document.getElementById("assistantToggle"), panel = document.getElementById("assistantPanel"), form = document.getElementById("assistantForm"), input = document.getElementById("assistantInput"), messages = document.getElementById("assistantMessages");
+    const toggle = document.getElementById("assistantToggle"), panel = document.getElementById("assistantPanel"), form = document.getElementById("assistantForm"), input = document.getElementById("assistantInput"), messages = document.getElementById("assistantMessages"), shell = toggle?.closest(".assistant-shell");
     if (!toggle || !panel || !form || !input || !messages) return;
     let language = "id";
     const addMessage = (text, role) => { const item = document.createElement("div"); item.className = `assistant-message ${role}`; item.textContent = text; messages.appendChild(item); messages.scrollTop = messages.scrollHeight; };
@@ -358,7 +358,7 @@
       if (introMessage) introMessage.textContent = language === "en" ? "I can explain dashboard numbers and statuses in simple language. Choose English or Bahasa Indonesia, then ask a question." : "Saya bisa menjelaskan angka dan status dashboard dengan bahasa sederhana. Pilih Bahasa Indonesia atau English lalu ajukan pertanyaan.";
       updateBacklog(getUnansweredQuestions());
     };
-    toggle.addEventListener("click", () => { const open = panel.hidden; panel.hidden = !open; toggle.setAttribute("aria-expanded", String(open)); if (open) input.focus(); });
+    toggle.addEventListener("click", () => { const open = panel.hidden; panel.hidden = !open; toggle.setAttribute("aria-expanded", String(open)); toggle.setAttribute("aria-label", open ? "Tutup Dashboard Copilot" : "Buka Dashboard Copilot"); toggle.setAttribute("title", open ? "Tutup Dashboard Copilot" : "Buka Dashboard Copilot"); shell?.classList.toggle("is-open", open); if (open) input.focus(); });
     form.addEventListener("submit", (event) => { event.preventDefault(); ask(input.value); input.value = ""; });
     panel.querySelectorAll("[data-assistant-question]").forEach((button) => button.addEventListener("click", () => ask(button.dataset.assistantQuestion)));
     panel.querySelectorAll("[data-assistant-language]").forEach((button) => button.addEventListener("click", () => setLanguage(button.dataset.assistantLanguage)));

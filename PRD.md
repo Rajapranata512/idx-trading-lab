@@ -671,6 +671,8 @@ setting was changed by the agent.
    The assistant widget UI was compacted responsively: smaller toggle, 350px desktop
    panel, and a capped 330px mobile panel so it obscures less dashboard content; the
    change is local and awaits the normal branch validation/deployment path.
+   The widget toggle is now a compact logo button with accessible open/close labels;
+   clicking it expands the panel and clicking it again collapses the panel.
   English dashboard-status routing now uses the same current snapshot instead of the
   generic Overview guide; focused chatbot validation passes 48 tests locally.
 
